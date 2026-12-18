@@ -1,0 +1,16 @@
+:root{--bg:#0B0B0C;--fg:#F4EFE6;--accent:#C6A15B;--muted:#3A3A3D;--display:'Cormorant Garamond',Georgia,serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+a{color:var(--accent)}.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;flex-wrap:wrap;gap:12px}
+.logo{font:600 22px var(--display);letter-spacing:4px;color:var(--fg);text-decoration:none}
+nav a{color:var(--fg);opacity:.8;text-decoration:none;margin-left:18px;font-size:14px}.lang a{margin-left:10px;font-size:13px}
+.hero{padding:72px 0 56px}.kicker{color:var(--accent);letter-spacing:4px;font-size:12px;text-transform:uppercase}
+h1{font:500 clamp(36px,6vw,64px)/1.1 var(--display);margin:12px 0 16px}h2{font:500 clamp(28px,4vw,40px)/1.2 var(--display);margin:0 0 12px}
+.sub{max-width:640px;opacity:.85;font-size:18px}.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:14px 22px;border-radius:6px;background:var(--accent);color:#111;text-decoration:none;font-weight:600;min-height:44px}.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--accent)}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;border-top:1px solid var(--muted);border-bottom:1px solid var(--muted);padding:18px 0;font-size:14px}
+section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--muted)}th{font-size:13px;opacity:.7;font-weight:500}td.n{text-align:right;white-space:nowrap}td.n small{display:block;opacity:.6}
+.tw{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.card{border:1px solid var(--muted);border-radius:10px;padding:20px}.card h3{font:600 20px var(--display);margin:0 0 6px;color:var(--accent)}
+details{border-bottom:1px solid var(--muted);padding:14px 0}summary{cursor:pointer;font-weight:600}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input{padding:12px;border-radius:6px;border:1px solid var(--muted);background:#151517;color:var(--fg);font:inherit}
+footer{padding:40px 0;font-size:13px;opacity:.7;border-top:1px solid var(--muted)}

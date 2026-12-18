@@ -1,0 +1,17 @@
+{"currency": "GBP", "usd_rate": 1.30, "note": "Mirror of the Black Crown price sheet (Dec 2026 draft). Update both together.",
+ "routes": [
+  {"id": "lhr", "cat": "airport", "name": {"en": "Heathrow ↔ central London", "pt": "Heathrow ↔ centro de Londres", "es": "Heathrow ↔ centro de Londres"}, "v": 160, "s": 175},
+  {"id": "lgw", "cat": "airport", "name": {"en": "Gatwick ↔ central London", "pt": "Gatwick ↔ centro de Londres", "es": "Gatwick ↔ centro de Londres"}, "v": 195, "s": 205},
+  {"id": "stn", "cat": "airport", "name": {"en": "Stansted ↔ central London", "pt": "Stansted ↔ centro de Londres", "es": "Stansted ↔ centro de Londres"}, "v": 210, "s": 220},
+  {"id": "ltn", "cat": "airport", "name": {"en": "Luton ↔ central London", "pt": "Luton ↔ centro de Londres", "es": "Luton ↔ centro de Londres"}, "v": 200, "s": 210},
+  {"id": "lcy", "cat": "airport", "name": {"en": "London City Airport ↔ central London", "pt": "London City ↔ centro de Londres", "es": "London City ↔ centro de Londres"}, "v": 120, "s": 130},
+  {"id": "fab", "cat": "jet", "name": {"en": "Farnborough private jets ↔ central London", "pt": "Farnborough (jatos privados) ↔ Londres", "es": "Farnborough (jets privados) ↔ Londres"}, "v": 220, "s": 230},
+  {"id": "bqh", "cat": "jet", "name": {"en": "Biggin Hill private jets ↔ central London", "pt": "Biggin Hill (jatos privados) ↔ Londres", "es": "Biggin Hill (jets privados) ↔ Londres"}, "v": 170, "s": 180},
+  {"id": "sou", "cat": "cruise", "name": {"en": "Southampton cruise terminal ↔ central London", "pt": "Terminal de cruzeiros de Southampton ↔ Londres", "es": "Terminal de cruceros de Southampton ↔ Londres"}, "v": 320, "s": 330},
+  {"id": "sou-lhr", "cat": "cruise", "name": {"en": "Southampton cruise terminal ↔ Heathrow", "pt": "Southampton ↔ Heathrow", "es": "Southampton ↔ Heathrow"}, "v": 280, "s": 290},
+  {"id": "sou-tour", "cat": "cruise", "name": {"en": "Southampton ↔ London via Stonehenge or Windsor", "pt": "Southampton ↔ Londres via Stonehenge ou Windsor", "es": "Southampton ↔ Londres vía Stonehenge o Windsor"}, "v": 495, "s": 520},
+  {"id": "dov", "cat": "cruise", "name": {"en": "Dover cruise terminal ↔ central London", "pt": "Dover ↔ centro de Londres", "es": "Dover ↔ centro de Londres"}, "v": 330, "s": 340},
+  {"id": "hour", "cat": "hourly", "name": {"en": "Chauffeur by the hour (min 4 h), per hour", "pt": "Motorista à hora (mín. 4 h), por hora", "es": "Chófer por horas (mín. 4 h), por hora"}, "v": 65, "s": 75},
+  {"id": "day", "cat": "hourly", "name": {"en": "Full day (10 h)", "pt": "Dia completo (10 h)", "es": "Día completo (10 h)"}, "v": 550, "s": 650},
+  {"id": "event", "cat": "event", "name": {"en": "Event day: Ascot, Wimbledon, Goodwood, Silverstone", "pt": "Dia de evento: Ascot, Wimbledon, Goodwood, Silverstone", "es": "Día de evento: Ascot, Wimbledon, Goodwood, Silverstone"}, "v": 650, "s": 750}
+ ]}
