@@ -1,14 +1,39 @@
 {
-  "name": "Black Crown Executive Chauffeurs",
-  "short": "Black Crown",
-  "domain": "https://www.example.com",
-  "phone": "+44 0000 000000",
-  "whatsapp": "440000000000",
-  "email": "bookings@example.com",
-  "chauffeur": "Rui Oliveira",
-  "years": 9,
-  "languages": ["en", "pt", "es"],
-  "areas": ["London", "Heathrow", "Gatwick", "Stansted", "Luton", "London City Airport", "Southampton", "Dover", "Farnborough", "Biggin Hill"],
-  "licence": "Licensed private hire operator (Hertsmere Borough Council, licence 375)",
-  "brand": {"bg": "#0B0B0C", "fg": "#F4EFE6", "accent": "#C6A15B", "muted": "#3A3A3D", "display": "Cormorant Garamond", "body": "Inter"}
+ "name": "Black Crown Executive Chauffeurs",
+ "short": "Black Crown",
+ "domain": "https://www.example.com",
+ "phone": "+44 0000 000000",
+ "whatsapp": "440000000000",
+ "email": "bookings@example.com",
+ "chauffeur": "Rui Oliveira",
+ "years": 9,
+ "languages": [
+  "en",
+  "pt",
+  "es"
+ ],
+ "areas": [
+  "London",
+  "Heathrow",
+  "Gatwick",
+  "Stansted",
+  "Luton",
+  "London City Airport",
+  "Southampton",
+  "Dover",
+  "Farnborough",
+  "Biggin Hill"
+ ],
+ "licence": "Licensed private hire operator (Hertsmere Borough Council, licence 375)",
+ "brand": {
+  "concept": "L · Geometric Mono",
+  "bg": "#0A0A0A",
+  "fg": "#FAFAFA",
+  "accent": "#FAFAFA",
+  "muted": "#2B2B2B",
+  "display": "Syncopate",
+  "body": "Inter",
+  "fonts": "Syncopate:wght@400;700",
+  "mark": "<svg  viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"Geometric crown of three triangles\"><path d=\"M18 88 L30 36 L48 88 Z\" fill=\"#FAFAFA\"/><path d=\"M42 88 L60 24 L78 88 Z\" fill=\"#FAFAFA\"/><path d=\"M72 88 L90 36 L102 88 Z\" fill=\"#FAFAFA\"/><rect x=\"18\" y=\"94\" width=\"84\" height=\"6\" fill=\"#FAFAFA\"/></svg>"
+ }
 }
