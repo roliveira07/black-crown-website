@@ -23,3 +23,9 @@ Runs inside a Google Sheet in Rui's Gmail account. No software to buy.
 Trade-partner and agency jobs can be added as rows by hand with **Source = Trade partner / Agency**: they get confirmations and reminders but never a review request.
 
 Limits: a free Gmail account can send about 100 emails a day, far more than needed.
+
+## After updating the code
+1. Paste the new Code.gs over the old one and save.
+2. Run `setup()` once and approve any new permissions (otherwise every email will fail).
+3. Deploy → Manage deployments → edit → Version: New version → Deploy. The web app URL stays the same.
+4. In the Partners tab, fill in your own row (name, phone, car and plate, expiry dates).

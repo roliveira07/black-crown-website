@@ -14,7 +14,7 @@ eval(fs.readFileSync(__dirname+'/../Code.gs','utf8')+';global.T={setup,doPost,on
 T.setup();
 const tm=new Date(Date.now()+864e5); const ds=tm.toISOString().slice(0,10);
 console.log('honeypot:',T.doPost({parameter:{website:'x',name:'Bot',email:'b@x'}}), 'rows', rows.length-1);
-console.log('post:',T.doPost({parameter:{name:'Test Client',email:'ana@example.com',phone:'+351',date:ds,time:'09:00',from:'Heathrow T5',to:'The Savoy',pax:'3 / 4 cases',flight:'BA208',vehicle:'V-Class',lang:'pt'}}));
+console.log('post:',T.doPost({parameter:{name:'Test Client',email:'client@example.com',phone:'+351',date:ds,time:'09:00',from:'Heathrow T5',to:'The Savoy',pax:'3 / 4 cases',flight:'BA208',vehicle:'V-Class',lang:'pt'}}));
 const r=2; rows[r-1][T.COLS.indexOf('Price £')]=160; rows[r-1][T.COLS.indexOf('Status')]='Confirmed';
 prow.push(['Sam Partner','+44 7000','j@x','V-Class','Mercedes V-Class AB12 CDE',new Date(Date.now()+10*864e5),'','','', 'Hertsmere','Yes','Yes','']);
 const ed=(c,v)=>{rows[r-1][T.COLS.indexOf(c)]=v;T.onStatusEdit({range:{getSheet:()=>sheet,getColumn:()=>T.COLS.indexOf(c)+1,getRow:()=>r},value:v})};

@@ -45,7 +45,7 @@ function setup(){
     SpreadsheetApp.newDataValidation().requireValueInList(['Website','Direct','Trade partner','Agency'],true).build());
   var ps = ss.getSheetByName(PARTNERS) || ss.insertSheet(PARTNERS);
   ps.getRange(1,1,1,PCOLS.length).setValues([PCOLS]).setFontWeight('bold'); ps.setFrozenRows(1);
-  if (ps.getLastRow() < 2) ps.appendRow(['Rui (owner)','','','V-Class','Mercedes V-Class (add plate)','','','','','Hertsmere','n/a','Yes','']);
+  if (ps.getLastRow() < 2) ps.appendRow(['Owner','','','V-Class','Mercedes V-Class (add plate)','','','','','Hertsmere','n/a','Yes','']);
   ps.getRange(2,PCOLS.indexOf('Active')+1,500,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes','No'],true).build());
   ScriptApp.getProjectTriggers().forEach(function(t){ ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('onStatusEdit').forSpreadsheet(ss).onEdit().create();
