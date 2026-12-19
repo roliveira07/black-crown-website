@@ -5,13 +5,15 @@
  *  - Rui sets Status = Confirmed (and Price)   -> client gets the booking confirmation
  *  - the afternoon before pickup               -> client gets the day-before reminder with chauffeur details
  *  - ~3 h after drop-off, direct clients only  -> client gets the Google review request
+ *  - Assigned partner chosen                    -> chauffeur, phone and car fill in from the Partners tab; margin is calculated
+ *  - daily                                      -> Rui is warned 30 days before any licence, MOT or insurance expires
  * Setup: see README.md in this folder. Run setup() once.
  */
 var SETTINGS = {
   BUSINESS: 'Black Crown Executive Chauffeurs',
   ALERT_EMAIL: '[owner email]',      // where new requests are sent
   SIGNATURE: 'Rui, Black Crown Executive Chauffeurs',
-  DEFAULT_CHAUFFEUR: 'Rui',
+  DEFAULT_CHAUFFEUR: 'your Black Crown chauffeur',
   DEFAULT_CHAUFFEUR_PHONE: '',                 // e.g. +44 7...
   REVIEW_LINK: '',                             // Google review link, once the Business Profile is verified
   REMINDER_HOUR: 15,                           // send day-before reminders from 15:00
@@ -20,8 +22,12 @@ var SETTINGS = {
 };
 var SHEET = 'Bookings';
 var COLS = ['ID','Received','Status','Source','Language','Name','Email','Phone','Pickup date','Pickup time','From','To',
-  'Passengers & cases','Flight / ship','Vehicle','Notes','Price £','Chauffeur','Chauffeur phone','Car & plate',
-  'Ack sent','Confirm sent','Reminder sent','Review sent'];
+  'Passengers & cases','Flight / ship','Vehicle','Notes','Price £','Assigned partner','Partner rate £','Margin £',
+  'Chauffeur','Chauffeur phone','Car & plate','Ack sent','Confirm sent','Reminder sent','Review sent'];
+var PARTNERS = 'Partners';
+var PCOLS = ['Name','Phone','Email','Vehicle','Car & plate','PHV driver licence expiry','Vehicle licence expiry','MOT expiry',
+  'Insurance expiry','Licensing council','Agreement signed','Active','Last warned'];
+var EXPIRY_COLS = ['PHV driver licence expiry','Vehicle licence expiry','MOT expiry','Insurance expiry'];
 var STATUSES = ['New','Quoted','Confirmed','Completed','Cancelled'];
 
 function col_(name){ return COLS.indexOf(name) + 1; }
@@ -37,6 +43,10 @@ function setup(){
     SpreadsheetApp.newDataValidation().requireValueInList(STATUSES,true).build());
   sh.getRange(2,col_('Source'),1000,1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['Website','Direct','Trade partner','Agency'],true).build());
+  var ps = ss.getSheetByName(PARTNERS) || ss.insertSheet(PARTNERS);
+  ps.getRange(1,1,1,PCOLS.length).setValues([PCOLS]).setFontWeight('bold'); ps.setFrozenRows(1);
+  if (ps.getLastRow() < 2) ps.appendRow(['Rui (owner)','','','V-Class','Mercedes V-Class (add plate)','','','','','Hertsmere','n/a','Yes','']);
+  ps.getRange(2,PCOLS.indexOf('Active')+1,500,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes','No'],true).build());
   ScriptApp.getProjectTriggers().forEach(function(t){ ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('onStatusEdit').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('hourly').timeBased().everyHours(1).create();
@@ -67,10 +77,40 @@ function out_(s){ return ContentService.createTextOutput(s); }
 
 /** Installable onEdit: Status -> Confirmed sends the confirmation. */
 function onStatusEdit(e){
-  var r = e.range; if (r.getSheet().getName()!==SHEET || r.getColumn()!==col_('Status') || r.getRow()<2) return;
-  if (e.value !== 'Confirmed') return;
-  var row = read_(r.getRow());
-  if (row['Email'] && !row['Confirm sent']) { send_(row,'confirm'); write_(r.getRow(),'Confirm sent',new Date()); }
+  var r = e.range; if (r.getSheet().getName()!==SHEET || r.getRow()<2) return;
+  var i = r.getRow(), c = r.getColumn();
+  if (c===col_('Assigned partner')) {
+    var p = partner_(e.value);
+    if (p) { write_(i,'Chauffeur',String(p['Name']).replace(' (owner)','')); write_(i,'Chauffeur phone',p['Phone']); write_(i,'Car & plate',p['Car & plate']); }
+  }
+  if (c===col_('Price £') || c===col_('Partner rate £') || c===col_('Assigned partner')) {
+    var row0 = read_(i), price = Number(row0['Price £']), rate = Number(row0['Partner rate £']);
+    write_(i,'Margin £', price && rate ? price - rate : '');
+  }
+  if (c===col_('Status') && e.value === 'Confirmed') {
+    var row = read_(i);
+    if (row['Email'] && !row['Confirm sent']) { send_(row,'confirm'); write_(i,'Confirm sent',new Date()); }
+  }
+}
+function partner_(name){
+  var ps = SpreadsheetApp.getActive().getSheetByName(PARTNERS); if (!ps || !name) return null;
+  var v = ps.getRange(2,1,Math.max(ps.getLastRow()-1,1),PCOLS.length).getValues();
+  for (var k=0;k<v.length;k++) if (String(v[k][0])===String(name)) { var o={}; PCOLS.forEach(function(c,j){ o[c]=v[k][j]; }); return o; }
+  return null;
+}
+/** Daily check: warn Rui 30 days before any partner's (or his own) licence, MOT or insurance expires. */
+function checkExpiries_(now){
+  var ps = SpreadsheetApp.getActive().getSheetByName(PARTNERS); if (!ps || ps.getLastRow()<2) return;
+  var today = Utilities.formatDate(now, SETTINGS.TZ, 'yyyy-MM-dd'), n = ps.getLastRow(), lines = [];
+  for (var i=2;i<=n;i++){
+    var v = ps.getRange(i,1,1,PCOLS.length).getValues()[0], o = {}; PCOLS.forEach(function(c,j){ o[c]=v[j]; });
+    if (o['Active']==='No' || dateStr_(o['Last warned'])===today) continue;
+    var soon = EXPIRY_COLS.filter(function(c){ var d = o[c] instanceof Date ? o[c] : (o[c] ? new Date(o[c]) : null);
+      return d && !isNaN(d) && (d - now) < 30*864e5; }).map(function(c){ return c + ': ' + dateStr_(o[c]); });
+    if (soon.length) { lines.push(o['Name'] + ': ' + soon.join(', ')); ps.getRange(i,PCOLS.indexOf('Last warned')+1).setValue(now); }
+  }
+  if (lines.length) MailApp.sendEmail(SETTINGS.ALERT_EMAIL, 'Expiring soon: licences, MOT or insurance',
+    'These expire within 30 days (or already have). Do not dispatch until renewed:\n\n' + lines.join('\n'));
 }
 
 /** Hourly: day-before reminders and review requests. */
@@ -79,6 +119,7 @@ function hourly(){
   var now = new Date(), tz = SETTINGS.TZ;
   var tomorrow = Utilities.formatDate(new Date(now.getTime()+864e5), tz, 'yyyy-MM-dd');
   var hour = Number(Utilities.formatDate(now, tz, 'H'));
+  if (hour === 8) checkExpiries_(now);
   for (var i=2;i<=n;i++){
     var row = read_(i); if (!row['Email']) continue;
     var d = dateStr_(row['Pickup date']);
