@@ -18,5 +18,6 @@ section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-alig
 details{border-bottom:1px solid var(--muted);padding:14px 0}summary{cursor:pointer;font-weight:600}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{padding:12px;border-radius:6px;border:1px solid var(--muted);background:#151517;color:var(--fg);font:inherit}
 @media(max-width:640px){nav>a{display:none}}
+.qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:8px!important}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:20px;border:1px solid var(--accent);border-radius:10px}.qlab{font-size:13px;opacity:.7}.qprice{font:700 40px var(--display)}.qusd{opacity:.7;font-size:14px}.qnote{font-size:13px;opacity:.7}
 footer{padding:40px 0;font-size:13px;opacity:.7;border-top:1px solid var(--muted)}
 h1,h2,.logo{font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}

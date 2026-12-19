@@ -5,6 +5,7 @@
   "desc": "Private Mercedes V-Class and S-Class chauffeur in London. Fixed all-inclusive prices for Heathrow, Gatwick, Southampton cruise terminal and private jets. English, Portuguese and Spanish spoken.",
   "nav": [
    "Prices",
+   "Quote",
    "Cruise",
    "Why us",
    "FAQ",
@@ -96,7 +97,21 @@
   "f_vehicle": "Vehicle",
   "f_notes": "Notes (child seat, extra stop…)",
   "f_ok": "Thank you. Your request has been sent: check your email for our acknowledgement. We confirm your fixed price shortly, usually within the hour.",
-  "f_err": "Sorry, the request could not be sent. Please message us on WhatsApp."
+  "f_err": "Sorry, the request could not be sent. Please message us on WhatsApp.",
+  "q_h": "Instant fixed quote",
+  "q_sub": "Choose your journey and see the price straight away. No surprises on the day.",
+  "q_route": "Journey",
+  "q_vehicle": "Vehicle",
+  "q_hours": "Hours (minimum 4)",
+  "q_return": "Return journey",
+  "q_stops": "Extra stops",
+  "q_night": "Pickup between 23:00 and 05:00",
+  "q_total": "Your fixed price",
+  "q_book": "Book this journey",
+  "q_note": "Includes parking, airport charges, Congestion Charge, meet and greet and waiting time. Child seats free.",
+  "q_v": "V-Class (up to 6 passengers)",
+  "q_s": "S-Class (up to 3 passengers)",
+  "q_summary": "Quote"
  },
  "pt": {
   "lang": "pt",
@@ -104,6 +119,7 @@
   "desc": "Motorista privado em Londres com Mercedes Classe V e Classe S. Preços fixos para Heathrow, Gatwick, cruzeiros em Southampton e jatos privados. Falamos português.",
   "nav": [
    "Preços",
+   "Orçamento",
    "Cruzeiros",
    "Porquê nós",
    "Perguntas",
@@ -183,7 +199,21 @@
   "f_vehicle": "Viatura",
   "f_notes": "Notas (cadeira de criança, paragem extra…)",
   "f_ok": "Obrigado. O seu pedido foi enviado: verifique o seu email. Confirmamos o preço fixo em breve, normalmente dentro de uma hora.",
-  "f_err": "Desculpe, não foi possível enviar o pedido. Envie-nos uma mensagem no WhatsApp."
+  "f_err": "Desculpe, não foi possível enviar o pedido. Envie-nos uma mensagem no WhatsApp.",
+  "q_h": "Orçamento fixo imediato",
+  "q_sub": "Escolha o percurso e veja o preço na hora. Sem surpresas no dia.",
+  "q_route": "Percurso",
+  "q_vehicle": "Viatura",
+  "q_hours": "Horas (mínimo 4)",
+  "q_return": "Ida e volta",
+  "q_stops": "Paragens extra",
+  "q_night": "Recolha entre as 23:00 e as 05:00",
+  "q_total": "O seu preço fixo",
+  "q_book": "Reservar este percurso",
+  "q_note": "Inclui estacionamento, taxas de aeroporto, Congestion Charge, receção e tempo de espera. Cadeiras de criança grátis.",
+  "q_v": "Classe V (até 6 passageiros)",
+  "q_s": "Classe S (até 3 passageiros)",
+  "q_summary": "Orçamento"
  },
  "es": {
   "lang": "es",
@@ -191,6 +221,7 @@
   "desc": "Chófer privado en Londres con Mercedes Clase V y Clase S. Precios fijos para Heathrow, Gatwick, cruceros en Southampton y jets privados. Hablamos español.",
   "nav": [
    "Precios",
+   "Presupuesto",
    "Cruceros",
    "Por qué nosotros",
    "Preguntas",
@@ -270,6 +301,20 @@
   "f_vehicle": "Vehículo",
   "f_notes": "Notas (silla infantil, parada extra…)",
   "f_ok": "Gracias. Su solicitud se ha enviado: revise su email. Le confirmamos el precio fijo en breve, normalmente en menos de una hora.",
-  "f_err": "Lo sentimos, no se pudo enviar la solicitud. Escríbanos por WhatsApp."
+  "f_err": "Lo sentimos, no se pudo enviar la solicitud. Escríbanos por WhatsApp.",
+  "q_h": "Presupuesto fijo al instante",
+  "q_sub": "Elija su trayecto y vea el precio al momento. Sin sorpresas el día del viaje.",
+  "q_route": "Trayecto",
+  "q_vehicle": "Vehículo",
+  "q_hours": "Horas (mínimo 4)",
+  "q_return": "Ida y vuelta",
+  "q_stops": "Paradas extra",
+  "q_night": "Recogida entre las 23:00 y las 05:00",
+  "q_total": "Su precio fijo",
+  "q_book": "Reservar este trayecto",
+  "q_note": "Incluye aparcamiento, tasas de aeropuerto, Congestion Charge, recepción y tiempo de espera. Sillas infantiles gratis.",
+  "q_v": "Clase V (hasta 6 pasajeros)",
+  "q_s": "Clase S (hasta 3 pasajeros)",
+  "q_summary": "Presupuesto"
  }
 }
