@@ -30,23 +30,23 @@
 - Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show
 
 ## Cruise pages
-- Southampton cruise transfers to London & Heathrow: https://www.example.com/cruise/southampton/
-- Dover cruise port transfers to London: https://www.example.com/cruise/dover/
-- London Tilbury cruise terminal transfers: https://www.example.com/cruise/tilbury/
+- Southampton cruise transfers to London & Heathrow: https://roliveira07.github.io/black-crown-website/docs/cruise/southampton/
+- Dover cruise port transfers to London: https://roliveira07.github.io/black-crown-website/docs/cruise/dover/
+- London Tilbury cruise terminal transfers: https://roliveira07.github.io/black-crown-website/docs/cruise/tilbury/
 
 ## Event pages (2027)
-- Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://www.example.com/events/royal-ascot/
-- Wimbledon (Monday 28 June – Sunday 11 July 2027): https://www.example.com/events/wimbledon/
-- Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://www.example.com/events/goodwood/
-- British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://www.example.com/events/silverstone/
-- Weddings (Any date, all year): https://www.example.com/events/weddings/
+- Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://roliveira07.github.io/black-crown-website/docs/events/royal-ascot/
+- Wimbledon (Monday 28 June – Sunday 11 July 2027): https://roliveira07.github.io/black-crown-website/docs/events/wimbledon/
+- Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://roliveira07.github.io/black-crown-website/docs/events/goodwood/
+- British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://roliveira07.github.io/black-crown-website/docs/events/silverstone/
+- Weddings (Any date, all year): https://roliveira07.github.io/black-crown-website/docs/events/weddings/
 
 ## Airport pages
-- Heathrow chauffeur to central London: https://www.example.com/airports/heathrow/
-- Gatwick chauffeur to central London: https://www.example.com/airports/gatwick/
-- Stansted chauffeur to central London: https://www.example.com/airports/stansted/
-- Luton Airport chauffeur to central London: https://www.example.com/airports/luton/
-- London City Airport chauffeur: https://www.example.com/airports/london-city/
-- St Pancras Eurostar chauffeur: https://www.example.com/airports/st-pancras/
-- Farnborough Airport chauffeur (private jets): https://www.example.com/airports/farnborough/
-- London Biggin Hill chauffeur (private jets): https://www.example.com/airports/biggin-hill/
+- Heathrow chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/heathrow/
+- Gatwick chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/gatwick/
+- Stansted chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/stansted/
+- Luton Airport chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/luton/
+- London City Airport chauffeur: https://roliveira07.github.io/black-crown-website/docs/airports/london-city/
+- St Pancras Eurostar chauffeur: https://roliveira07.github.io/black-crown-website/docs/airports/st-pancras/
+- Farnborough Airport chauffeur (private jets): https://roliveira07.github.io/black-crown-website/docs/airports/farnborough/
+- London Biggin Hill chauffeur (private jets): https://roliveira07.github.io/black-crown-website/docs/airports/biggin-hill/
