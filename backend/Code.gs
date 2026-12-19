@@ -1,0 +1,136 @@
+/**
+ * Black Crown booking backend (Google Apps Script, free).
+ * Lives in a Google Sheet owned by Rui's Gmail. The website form posts here.
+ *  - every request -> new row in "Bookings", email alert to Rui, instant "request received" email to the client
+ *  - Rui sets Status = Confirmed (and Price)   -> client gets the booking confirmation
+ *  - the afternoon before pickup               -> client gets the day-before reminder with chauffeur details
+ *  - ~3 h after drop-off, direct clients only  -> client gets the Google review request
+ * Setup: see README.md in this folder. Run setup() once.
+ */
+var SETTINGS = {
+  BUSINESS: 'Black Crown Executive Chauffeurs',
+  ALERT_EMAIL: '[owner email]',      // where new requests are sent
+  SIGNATURE: 'Rui, Black Crown Executive Chauffeurs',
+  DEFAULT_CHAUFFEUR: 'Rui',
+  DEFAULT_CHAUFFEUR_PHONE: '',                 // e.g. +44 7...
+  REVIEW_LINK: '',                             // Google review link, once the Business Profile is verified
+  REMINDER_HOUR: 15,                           // send day-before reminders from 15:00
+  REVIEW_DELAY_HOURS: 3,
+  TZ: 'Europe/London'
+};
+var SHEET = 'Bookings';
+var COLS = ['ID','Received','Status','Source','Language','Name','Email','Phone','Pickup date','Pickup time','From','To',
+  'Passengers & cases','Flight / ship','Vehicle','Notes','Price £','Chauffeur','Chauffeur phone','Car & plate',
+  'Ack sent','Confirm sent','Reminder sent','Review sent'];
+var STATUSES = ['New','Quoted','Confirmed','Completed','Cancelled'];
+
+function col_(name){ return COLS.indexOf(name) + 1; }
+function sheet_(){ return SpreadsheetApp.getActive().getSheetByName(SHEET); }
+
+/** Run once: creates the sheet layout and the two automatic triggers. */
+function setup(){
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
+  sh.getRange(1,1,1,COLS.length).setValues([COLS]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  sh.getRange(2,col_('Status'),1000,1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES,true).build());
+  sh.getRange(2,col_('Source'),1000,1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Website','Direct','Trade partner','Agency'],true).build());
+  ScriptApp.getProjectTriggers().forEach(function(t){ ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onStatusEdit').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('hourly').timeBased().everyHours(1).create();
+}
+
+/** Website form posts here. */
+function doPost(e){
+  var p = (e && e.parameter) || {};
+  if (p.website) return out_('ok');                    // honeypot: bots fill the hidden field
+  if (!p.name || !(p.email || p.phone)) return out_('missing');
+  var lang = ['en','pt','es'].indexOf(p.lang) >= 0 ? p.lang : 'en';
+  var id = 'BC-' + Utilities.formatDate(new Date(), SETTINGS.TZ, 'yyMMdd-HHmmss');
+  var row = {};
+  COLS.forEach(function(c){ row[c] = ''; });
+  row['ID']=id; row['Received']=new Date(); row['Status']='New'; row['Source']='Website'; row['Language']=lang;
+  row['Name']=p.name; row['Email']=p.email||''; row['Phone']=p.phone||''; row['Pickup date']=p.date||''; row['Pickup time']=p.time||'';
+  row['From']=p.from||''; row['To']=p.to||''; row['Passengers & cases']=p.pax||''; row['Flight / ship']=p.flight||'';
+  row['Vehicle']=p.vehicle||'V-Class'; row['Notes']=p.notes||'';
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { sheet_().appendRow(COLS.map(function(c){ return row[c]; })); } finally { lock.releaseLock(); }
+  MailApp.sendEmail(SETTINGS.ALERT_EMAIL, 'New booking request ' + id + ': ' + row['Name'] + ', ' + row['Pickup date'],
+    COLS.slice(0,16).map(function(c){ return c + ': ' + row[c]; }).join('\n') + '\n\nOpen the Bookings sheet, add the price and set Status to Confirmed.');
+  if (row['Email']) { send_(row, 'ack'); markSent_(id, 'Ack sent'); }
+  return out_('ok');
+}
+function doGet(){ return out_('Black Crown booking endpoint is running.'); }
+function out_(s){ return ContentService.createTextOutput(s); }
+
+/** Installable onEdit: Status -> Confirmed sends the confirmation. */
+function onStatusEdit(e){
+  var r = e.range; if (r.getSheet().getName()!==SHEET || r.getColumn()!==col_('Status') || r.getRow()<2) return;
+  if (e.value !== 'Confirmed') return;
+  var row = read_(r.getRow());
+  if (row['Email'] && !row['Confirm sent']) { send_(row,'confirm'); write_(r.getRow(),'Confirm sent',new Date()); }
+}
+
+/** Hourly: day-before reminders and review requests. */
+function hourly(){
+  var sh = sheet_(), n = sh.getLastRow(); if (n<2) return;
+  var now = new Date(), tz = SETTINGS.TZ;
+  var tomorrow = Utilities.formatDate(new Date(now.getTime()+864e5), tz, 'yyyy-MM-dd');
+  var hour = Number(Utilities.formatDate(now, tz, 'H'));
+  for (var i=2;i<=n;i++){
+    var row = read_(i); if (!row['Email']) continue;
+    var d = dateStr_(row['Pickup date']);
+    if (row['Status']==='Confirmed' && !row['Reminder sent'] && d===tomorrow && hour>=SETTINGS.REMINDER_HOUR){
+      send_(row,'reminder'); write_(i,'Reminder sent',now);
+    }
+    var pickup = pickupDate_(row);
+    var direct = row['Source']==='Website' || row['Source']==='Direct';
+    if (SETTINGS.REVIEW_LINK && direct && !row['Review sent'] && pickup && (row['Status']==='Completed' || row['Status']==='Confirmed')
+        && now - pickup > SETTINGS.REVIEW_DELAY_HOURS*36e5 && now - pickup < 3*864e5){
+      send_(row,'review'); write_(i,'Review sent',now);
+    }
+  }
+}
+
+function read_(i){ var v=sheet_().getRange(i,1,1,COLS.length).getValues()[0], o={}; COLS.forEach(function(c,k){ o[c]=v[k]; }); return o; }
+function write_(i,c,v){ sheet_().getRange(i,col_(c)).setValue(v); }
+function markSent_(id,c){ var sh=sheet_(), ids=sh.getRange(2,1,Math.max(sh.getLastRow()-1,1),1).getValues();
+  for (var k=0;k<ids.length;k++) if (ids[k][0]===id) { write_(k+2,c,new Date()); return; } }
+function dateStr_(d){ if (d instanceof Date) return Utilities.formatDate(d, SETTINGS.TZ, 'yyyy-MM-dd'); return String(d||'').slice(0,10); }
+function pickupDate_(row){ var d=dateStr_(row['Pickup date']); if(!d) return null;
+  var t=row['Pickup time'] instanceof Date ? Utilities.formatDate(row['Pickup time'],SETTINGS.TZ,'HH:mm') : String(row['Pickup time']||'12:00');
+  var x=new Date(d+'T'+(t.length===5?t:'12:00')+':00'); return isNaN(x)?null:x; }
+
+/** Message templates (EN / PT / ES), matching the client message templates doc. */
+function send_(row, kind){
+  var L = row['Language']||'en', m = MSG[kind][L] || MSG[kind].en;
+  var v = {
+    name: row['Name'], date: dateStr_(row['Pickup date']), time: row['Pickup time'] instanceof Date ? Utilities.formatDate(row['Pickup time'],SETTINGS.TZ,'HH:mm') : row['Pickup time'],
+    from: row['From'], to: row['To'], pax: row['Passengers & cases'], flight: row['Flight / ship'] || '-', vehicle: row['Vehicle'],
+    price: row['Price £'] ? '£' + row['Price £'] : '-', chauffeur: row['Chauffeur'] || SETTINGS.DEFAULT_CHAUFFEUR,
+    cphone: row['Chauffeur phone'] || SETTINGS.DEFAULT_CHAUFFEUR_PHONE, car: row['Car & plate'] || ('Mercedes ' + row['Vehicle']),
+    review: SETTINGS.REVIEW_LINK, sig: SETTINGS.SIGNATURE, id: row['ID']
+  };
+  var fill = function(s){ return s.replace(/\{(\w+)\}/g, function(_,k){ return v[k]==null?'':v[k]; }); };
+  MailApp.sendEmail({to: row['Email'], subject: fill(m.s), body: fill(m.b), name: SETTINGS.BUSINESS, replyTo: SETTINGS.ALERT_EMAIL});
+}
+var MSG = {
+  ack: {
+    en:{s:'We received your booking request ({id})', b:'Hello {name},\n\nThank you for your request for {date} at {time}, {from} to {to}. We will confirm your fixed price and booking shortly, usually within the hour.\n\n{sig}'},
+    pt:{s:'Recebemos o seu pedido de reserva ({id})', b:'Olá {name},\n\nObrigado pelo seu pedido para {date} às {time}, de {from} para {to}. Confirmamos o preço fixo e a reserva em breve, normalmente dentro de uma hora.\n\n{sig}'},
+    es:{s:'Hemos recibido su solicitud de reserva ({id})', b:'Hola {name},\n\nGracias por su solicitud para el {date} a las {time}, de {from} a {to}. Le confirmaremos el precio fijo y la reserva en breve, normalmente en menos de una hora.\n\n{sig}'}},
+  confirm: {
+    en:{s:'Booking confirmed: {date} {time}', b:'Confirmed, {name}. Your booking:\nDate and time: {date}, {time}\nFrom: {from} ({flight})\nTo: {to}\nPassengers and cases: {pax}\nVehicle: Mercedes {vehicle}\nPrice: {price}, fixed, all-inclusive\n\nWe will message you the day before with your chauffeur\'s details. Free cancellation up to 24 hours before pickup.\n\nThank you for choosing Black Crown.\n{sig}'},
+    pt:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. A sua reserva:\nData e hora: {date}, {time}\nDe: {from} ({flight})\nPara: {to}\nPassageiros e malas: {pax}\nViatura: Mercedes {vehicle}\nPreço: {price}, fixo, tudo incluído\n\nEnviamos na véspera os dados do motorista. Cancelamento grátis até 24 horas antes.\n\nObrigado por escolher a Black Crown.\n{sig}'},
+    es:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. Su reserva:\nFecha y hora: {date}, {time}\nDesde: {from} ({flight})\nHasta: {to}\nPasajeros y maletas: {pax}\nVehículo: Mercedes {vehicle}\nPrecio: {price}, fijo, todo incluido\n\nLe enviaremos los datos del chófer el día anterior. Cancelación gratuita hasta 24 horas antes.\n\nGracias por elegir Black Crown.\n{sig}'}},
+  reminder: {
+    en:{s:'Tomorrow: your chauffeur at {time}', b:'Hello {name}, a reminder of your transfer tomorrow, {date}, at {time}, from {from}.\nYour chauffeur is {chauffeur}, driving a {car}. Chauffeur\'s mobile: {cphone}.\nAt airports and ports your chauffeur waits in arrivals with a sign bearing your name, and tracks your flight or ship.\n\nSee you tomorrow.\n{sig}'},
+    pt:{s:'Amanhã: o seu motorista às {time}', b:'Olá {name}, lembramos o seu transfere de amanhã, {date}, às {time}, a partir de {from}.\nO seu motorista é {chauffeur}, numa {car}. Telemóvel do motorista: {cphone}.\nEm aeroportos e portos, o motorista espera nas chegadas com uma placa com o seu nome e acompanha o seu voo ou navio.\n\nAté amanhã.\n{sig}'},
+    es:{s:'Mañana: su chófer a las {time}', b:'Hola {name}, le recordamos su traslado de mañana, {date}, a las {time}, desde {from}.\nSu chófer es {chauffeur}, en una {car}. Móvil del chófer: {cphone}.\nEn aeropuertos y puertos, el chófer le espera en llegadas con un cartel con su nombre y sigue su vuelo o barco.\n\nHasta mañana.\n{sig}'}},
+  review: {
+    en:{s:'Thank you for travelling with Black Crown', b:'Thank you for travelling with Black Crown, {name}. I hope the journey was comfortable.\nIf you have a moment, a short Google review helps a small family business more than anything: {review}\n\nHave a wonderful stay, and I\'ll be glad to drive you again.\n{sig}'},
+    pt:{s:'Obrigado por viajar com a Black Crown', b:'Obrigado por viajar com a Black Crown, {name}. Espero que a viagem tenha sido confortável.\nSe tiver um minuto, uma pequena avaliação no Google ajuda imenso uma pequena empresa familiar: {review}\n\nBoa estadia, e terei todo o gosto em levá-lo novamente.\n{sig}'},
+    es:{s:'Gracias por viajar con Black Crown', b:'Gracias por viajar con Black Crown, {name}. Espero que el viaje haya sido cómodo.\nSi tiene un momento, una breve reseña en Google ayuda muchísimo a una pequeña empresa familiar: {review}\n\nQue disfrute de su estancia; será un placer llevarle de nuevo.\n{sig}'}}
+};

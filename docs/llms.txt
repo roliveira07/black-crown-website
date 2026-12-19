@@ -33,3 +33,10 @@
 - Southampton cruise transfers to London & Heathrow: https://www.example.com/cruise/southampton/
 - Dover cruise port transfers to London: https://www.example.com/cruise/dover/
 - London Tilbury cruise terminal transfers: https://www.example.com/cruise/tilbury/
+
+## Event pages (2027)
+- Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://www.example.com/events/royal-ascot/
+- Wimbledon (Monday 28 June – Sunday 11 July 2027): https://www.example.com/events/wimbledon/
+- Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://www.example.com/events/goodwood/
+- British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://www.example.com/events/silverstone/
+- Weddings (Any date, all year): https://www.example.com/events/weddings/

@@ -20,7 +20,7 @@ h1{{font:500 {"clamp(26px,4.2vw,46px)" if b["display"]=="Syncopate" else "clamp(
 section{{padding:64px 0}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:12px 8px;border-bottom:1px solid var(--muted)}}th{{font-size:13px;opacity:.7;font-weight:500}}td.n{{text-align:right;white-space:nowrap}}td.n small{{display:block;opacity:.6}}
 .tw{{overflow-x:auto}}.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}}.card{{border:1px solid var(--muted);border-radius:10px;padding:20px}}.card h3{{font:600 20px var(--display);margin:0 0 6px;color:var(--accent)}}
 details{{border-bottom:1px solid var(--muted);padding:14px 0}}summary{{cursor:pointer;font-weight:600}}
-form{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}}label{{display:flex;flex-direction:column;font-size:14px;gap:6px}}input{{padding:12px;border-radius:6px;border:1px solid var(--muted);background:#151517;color:var(--fg);font:inherit}}
+form{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}}label{{display:flex;flex-direction:column;font-size:14px;gap:6px}}input,select{{padding:12px;border-radius:6px;border:1px solid var(--muted);background:#151517;color:var(--fg);font:inherit}}
 @media(max-width:640px){{nav>a{{display:none}}}}
 footer{{padding:40px 0;font-size:13px;opacity:.7;border-top:1px solid var(--muted)}}
 """
@@ -55,10 +55,15 @@ def page(L, brand=None, mark=None, word='BLACK CROWN', fonts=None, inline=False)
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
 <section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
-<form id=bf><label>{e(c['f_name'])}<input name=n required></label><label>{e(c['f_date'])}<input name=d type=datetime-local required></label><label>{e(c['f_from'])}<input name=f required></label><label>{e(c['f_to'])}<input name=t required></label><label>{e(c['f_pax'])}<input name=p></label><label>{e(c['f_flight'])}<input name=fl></label>
-<button class=btn type=submit>{e(c['f_send'])}</button></form><p><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
+<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required></label><label>{e(c['f_to'])}<input name=to required></label><label>{e(c['f_pax'])}<input name=pax></label><label>{e(c['f_flight'])}<input name=flight></label><label>{e(c['f_vehicle'])}<select name=vehicle><option>V-Class</option><option>S-Class</option></select></label><label>{e(c['f_notes'])}<input name=notes></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
+<button class=btn type=submit>{e(c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(c['footer'])}</footer></div>
-<script>document.getElementById('bf').addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(ev.target),t=[];d.forEach(function(v,k){{if(v)t.push(v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent('Booking request:\\n'+t.join('\\n'));}});</script>
+<script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
+f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
+if(!ep){{var t=[];d.forEach(function(v,k){{if(v&&k!=='lang'&&k!=='website')t.push(v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent('Booking request:\\n'+t.join('\\n'));return;}}
+var b=f.querySelector('button');b.disabled=true;
+fetch(ep,{{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}}).then(function(){{f.style.display='none';m.textContent={json.dumps(c['f_ok'])};m.style.display='block';}})
+.catch(function(){{b.disabled=false;m.textContent={json.dumps(c['f_err'])};m.style.display='block';}});}});}})();</script>
 </body></html>"""
 def main():
     out = R/'docs'
