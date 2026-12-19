@@ -1,3 +1,7 @@
+@font-face{font-family:'Syncopate';font-weight:400;font-display:swap;src:url(fonts/syncopate-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Syncopate';font-weight:700;font-display:swap;src:url(fonts/syncopate-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 :root{--bg:#0A0A0A;--fg:#FAFAFA;--accent:#FAFAFA;--muted:#2B2B2B;--display:'Syncopate',Georgia,serif;--body:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
 a{color:var(--accent)}.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -15,3 +19,4 @@ details{border-bottom:1px solid var(--muted);padding:14px 0}summary{cursor:point
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{padding:12px;border-radius:6px;border:1px solid var(--muted);background:#151517;color:var(--fg);font:inherit}
 @media(max-width:640px){nav>a{display:none}}
 footer{padding:40px 0;font-size:13px;opacity:.7;border-top:1px solid var(--muted)}
+h1,h2,.logo{font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}

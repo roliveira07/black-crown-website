@@ -40,3 +40,13 @@
 - Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://www.example.com/events/goodwood/
 - British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://www.example.com/events/silverstone/
 - Weddings (Any date, all year): https://www.example.com/events/weddings/
+
+## Airport pages
+- Heathrow chauffeur to central London: https://www.example.com/airports/heathrow/
+- Gatwick chauffeur to central London: https://www.example.com/airports/gatwick/
+- Stansted chauffeur to central London: https://www.example.com/airports/stansted/
+- Luton Airport chauffeur to central London: https://www.example.com/airports/luton/
+- London City Airport chauffeur: https://www.example.com/airports/london-city/
+- St Pancras Eurostar chauffeur: https://www.example.com/airports/st-pancras/
+- Farnborough Airport chauffeur (private jets): https://www.example.com/airports/farnborough/
+- London Biggin Hill chauffeur (private jets): https://www.example.com/airports/biggin-hill/
