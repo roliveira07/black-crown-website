@@ -11,7 +11,7 @@
  */
 var SETTINGS = {
   BUSINESS: 'Black Crown Executive Chauffeurs',
-  ALERT_EMAIL: '[owner email]',      // where new requests are sent
+  ALERT_EMAIL: '',   // leave blank = the Google account that owns this script (no address in public code)
   SIGNATURE: 'Rui, Black Crown Executive Chauffeurs',
   DEFAULT_CHAUFFEUR: 'your Black Crown chauffeur',
   DEFAULT_CHAUFFEUR_PHONE: '',                 // e.g. +44 7...
@@ -67,7 +67,7 @@ function doPost(e){
   row['Vehicle']=p.vehicle||'V-Class'; row['Notes']=p.notes||'';
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try { sheet_().appendRow(COLS.map(function(c){ return row[c]; })); } finally { lock.releaseLock(); }
-  MailApp.sendEmail(SETTINGS.ALERT_EMAIL, 'New booking request ' + id + ': ' + row['Name'] + ', ' + row['Pickup date'],
+  MailApp.sendEmail(ownerEmail_(), 'New booking request ' + id + ': ' + row['Name'] + ', ' + row['Pickup date'],
     COLS.slice(0,16).map(function(c){ return c + ': ' + row[c]; }).join('\n') + '\n\nOpen the Bookings sheet, add the price and set Status to Confirmed.');
   if (row['Email']) { send_(row, 'ack'); markSent_(id, 'Ack sent'); }
   return out_('ok');
@@ -109,7 +109,7 @@ function checkExpiries_(now){
       return d && !isNaN(d) && (d - now) < 30*864e5; }).map(function(c){ return c + ': ' + dateStr_(o[c]); });
     if (soon.length) { lines.push(o['Name'] + ': ' + soon.join(', ')); ps.getRange(i,PCOLS.indexOf('Last warned')+1).setValue(now); }
   }
-  if (lines.length) MailApp.sendEmail(SETTINGS.ALERT_EMAIL, 'Expiring soon: licences, MOT or insurance',
+  if (lines.length) MailApp.sendEmail(ownerEmail_(), 'Expiring soon: licences, MOT or insurance',
     'These expire within 30 days (or already have). Do not dispatch until renewed:\n\n' + lines.join('\n'));
 }
 
@@ -155,7 +155,7 @@ function send_(row, kind){
     review: SETTINGS.REVIEW_LINK, sig: SETTINGS.SIGNATURE, id: row['ID']
   };
   var fill = function(s){ return s.replace(/\{(\w+)\}/g, function(_,k){ return v[k]==null?'':v[k]; }); };
-  MailApp.sendEmail({to: row['Email'], subject: fill(m.s), body: fill(m.b), name: SETTINGS.BUSINESS, replyTo: SETTINGS.ALERT_EMAIL});
+  MailApp.sendEmail({to: row['Email'], subject: fill(m.s), body: fill(m.b), name: SETTINGS.BUSINESS, replyTo: ownerEmail_()});
 }
 var MSG = {
   ack: {
@@ -175,3 +175,8 @@ var MSG = {
     pt:{s:'Obrigado por viajar com a Black Crown', b:'Obrigado por viajar com a Black Crown, {name}. Espero que a viagem tenha sido confortável.\nSe tiver um minuto, uma pequena avaliação no Google ajuda imenso uma pequena empresa familiar: {review}\n\nBoa estadia, e terei todo o gosto em levá-lo novamente.\n{sig}'},
     es:{s:'Gracias por viajar con Black Crown', b:'Gracias por viajar con Black Crown, {name}. Espero que el viaje haya sido cómodo.\nSi tiene un momento, una breve reseña en Google ayuda muchísimo a una pequeña empresa familiar: {review}\n\nQue disfrute de su estancia; será un placer llevarle de nuevo.\n{sig}'}}
 };
+
+/** Owner's address: the setting if filled in, otherwise the Google account running the script. */
+function ownerEmail_() {
+  return SETTINGS.ALERT_EMAIL || Session.getEffectiveUser().getEmail();
+}

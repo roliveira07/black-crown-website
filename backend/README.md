@@ -1,9 +1,9 @@
 # Black Crown booking system: setup (about 10 minutes, free)
 
-Runs inside a Google Sheet in Rui's Gmail account ([owner email]). No software to buy.
+Runs inside a Google Sheet in Rui's Gmail account. No software to buy.
 
 ## One-time setup
-1. Signed in as [owner email], create a new Google Sheet called **Black Crown bookings**.
+1. Signed in to Rui's business Google account, create a new Google Sheet called **Black Crown bookings**.
 2. In the sheet: **Extensions → Apps Script**. Delete the sample code and paste in everything from `Code.gs`.
 3. At the top of the code, fill in `DEFAULT_CHAUFFEUR_PHONE` (the bookings mobile shown to clients if no chauffeur is assigned). Leave `REVIEW_LINK` empty until the Google Business Profile is verified. Save.
 4. Choose the function **setup** in the toolbar and click **Run**. Google asks for permission (to edit the sheet and send email as Rui): click **Allow**. **Bookings** and **Partners** tabs with all the columns appear.
