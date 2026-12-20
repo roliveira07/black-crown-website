@@ -57,7 +57,7 @@ def shell(L,up,title,desc,canon,body,ld=None,alt=None):
     alts=''.join(f'<link rel="alternate" hreflang="{l}" href="{base}{p}">' for l,p in (alt or {}).items())
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | {co['name']}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{base}{canon}">{alts}
 <link rel="stylesheet" href="{up}styles.css"><style>{CSS_X}</style>{'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>' if ld else ''}</head><body>
-<div class=wrap><header><a class=logo href="{up}{L}/index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="{up}{L}/index.html#prices">{u['prices']}</a><a href="{up}{L}/airports/index.html">{u['airports']}</a><a href="{up}{L}/cruise/index.html">{u['cruise']}</a><a href="{up}{L}/events/index.html">{u['events']}</a><a href="#book">{u['book']}</a></nav></header>
+<div class=wrap><header><a class=logo href="{up}{L}/index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="{up}{L}/index.html#prices">{u['prices']}</a><a href="{up}{L}/airports/index.html">{u['airports']}</a><a href="{up}{L}/cruise/index.html">{u['cruise']}</a><a href="{up}{L}/events/index.html">{u['events']}</a><a href="{'#book' if 'id=book' in body else up+L+'/index.html#book'}">{u['book']}</a></nav></header>
 {body}<footer>© {co['name']} · {e(co['licence'])} · {u['foot']}</footer></div></body></html>"""
 def rows(L,ids,custom=None):
     u=UI[L]; return ''.join(f"<tr><td>{e(P[i]['name'][L])}</td><td class=n>£{P[i]['v']}<small>{u['approx']} ${usd(P[i]['v'])}</small></td><td class=n>£{P[i]['s']}<small>{u['approx']} ${usd(P[i]['s'])}</small></td></tr>" for i in ids)

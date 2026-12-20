@@ -2,12 +2,13 @@
 
 Static site, built in-house, served free by GitHub Pages from `docs/`.
 
-- `data/company.json` — name, contact, brand colours & fonts (swap the brand here once the logo is chosen)
+- `data/company.json` — name, contact, and which brand files the build uses
+- `brand/` — the locked brand kit (logo lock-ups, icons, `tokens.css`, fonts), vendored from the OS repo; see `brand/README.md`
 - `data/prices.json` — fixed prices (mirror of the Black Crown price sheet)
 - `data/content.json` — all copy in English, Portuguese and Spanish
 - `src/build.py` — builds `docs/` (pages, structured data for Google/AI answers, sitemap, robots.txt, llms.txt)
 
-Build: `python3 src/build.py` · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain.
+Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Test: `npm ci && npm run e2e` (Playwright, `tests/e2e/`; runs in CI on every change) · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain.
 
 Placeholders to replace before going live: `domain`, `phone`, `whatsapp`, `email` in `data/company.json`.
 

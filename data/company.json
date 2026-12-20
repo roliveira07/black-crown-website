@@ -25,15 +25,43 @@
  ],
  "licence": "Licensed private hire operator (Hertsmere Borough Council, licence 375)",
  "brand": {
-  "concept": "L · Geometric Mono",
-  "bg": "#0A0A0A",
-  "fg": "#FAFAFA",
-  "accent": "#FAFAFA",
-  "muted": "#2B2B2B",
-  "display": "Syncopate",
-  "body": "Inter",
-  "fonts": "Syncopate:wght@400;700",
-  "mark": "<svg  viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"Geometric crown of three triangles\"><path d=\"M18 88 L30 36 L48 88 Z\" fill=\"#FAFAFA\"/><path d=\"M42 88 L60 24 L78 88 Z\" fill=\"#FAFAFA\"/><path d=\"M72 88 L90 36 L102 88 Z\" fill=\"#FAFAFA\"/><rect x=\"18\" y=\"94\" width=\"84\" height=\"6\" fill=\"#FAFAFA\"/></svg>"
+  "concept": "Crown of the Road: Camber (logo locked 2026-12-20; colour Graphite metal)",
+  "brand_css": "tokens/tokens.css",
+  "display": "Tenor Sans",
+  "body": "Jost",
+  "font_files": [
+   [
+    "Tenor Sans",
+    "tenor-sans-latin-400-normal.woff2",
+    400
+   ],
+   [
+    "Jost",
+    "jost-latin-400-normal.woff2",
+    400
+   ],
+   [
+    "Jost",
+    "jost-latin-500-normal.woff2",
+    500
+   ]
+  ],
+  "header_logo": "logo/lockup-horizontal-ivory.svg",
+  "logo_alt": "Black Crown",
+  "hero_mark": "logo/symbol-black.svg",
+  "theme_color": "#0B0B0C",
+  "og_image": "og-image-1200x630.png",
+  "icons": [
+   "favicon.ico",
+   "favicon.svg",
+   "favicon-16.svg",
+   "favicon-32.svg",
+   "apple-touch-icon.png",
+   "icon-192.png",
+   "icon-512.png",
+   "icon-maskable-512.png",
+   "og-image-1200x630.png"
+  ]
  },
  "booking_endpoint": ""
 }

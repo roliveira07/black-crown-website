@@ -1,28 +1,73 @@
-"""Cross-cutting finish: self-hosted fonts, legal links in every footer, form consent line. Run last."""
-import pathlib, re, shutil, json
-R=pathlib.Path(__file__).resolve().parent.parent; D=R/'docs'
-co=json.load(open(R/'data/company.json'))
-FS=pathlib.Path('/home/claude/fonts/node_modules/@fontsource')
-fonts=[('Syncopate','syncopate',[400,700]),('Inter','inter',[400,600])]
-(D/'fonts').mkdir(exist_ok=True); face=''
-for name,pkg,ws in fonts:
-    for w in ws:
-        src=FS/pkg/'files'/f'{pkg}-latin-{w}-normal.woff2'
-        if src.exists(): shutil.copy(src,D/'fonts'/src.name)
-        face+=f"@font-face{{font-family:'{name}';font-weight:{w};font-display:swap;src:url(fonts/{src.name}) format('woff2')}}\n"
+"""Cross-cutting finish: brand (tokens, self-hosted fonts, logo lock-up, hero mark, icons, manifest), legal links in every footer,
+form consent line. Run last. Brand files come from brand/ (vendored kit); see brand/README.md."""
+import pathlib, re, shutil, json, os
+R=pathlib.Path(__file__).resolve().parent.parent; D=R/'docs'; K=R/'brand'
+co=json.load(open(R/'data/company.json')); b=co['brand']; base=co['domain'].rstrip('/')
+
+# 1. Brand files into docs/: icons at the root, tokens + logo under docs/brand/, fonts under docs/fonts/.
+for name in b['icons']: shutil.copy(K/'icons'/name, D/name)
+man=json.loads((K/'icons/site.webmanifest').read_text())
+for i in man['icons']: i['src']=i['src'].lstrip('/')  # relative to the manifest, so it works under /black-crown-website/docs/
+man.update(start_url='./', scope='./', theme_color=b['theme_color'], background_color=b['theme_color'])
+(D/'site.webmanifest').write_text(json.dumps(man, indent=1)+'\n')
+(D/'brand/logo').mkdir(parents=True, exist_ok=True)
+for svg in (b['header_logo'], b['hero_mark']): shutil.copy(K/svg, D/'brand'/svg)
+tokens=(K/b['brand_css']).read_text().replace('url("/brand/logo/', 'url("logo/')  # resolve next to docs/brand/tokens.css
+(D/'brand/tokens.css').write_text(tokens)
+(D/'fonts').mkdir(exist_ok=True); keep=set(); face=''
+for family,file,weight in b['font_files']:
+    shutil.copy(K/'fonts'/file, D/'fonts'/file); keep.add(file)
+    face+=f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;font-display:swap;src:url(fonts/{file}) format('woff2')}}\n"
+for old in (D/'fonts').iterdir():
+    if old.name not in keep: old.unlink()
 css=(D/'styles.css').read_text()
-extra='h1,h2,.logo{font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}\n' if co['brand'].get('display')=='Syncopate' else ''
-if '@font-face' not in css: (D/'styles.css').write_text(face+css+extra)
+if '@font-face' not in css: (D/'styles.css').write_text(face+css)
+
+# 2. Every page: head links, logo lock-up, dark hero band, footer links, consent line.
+def head(up):
+    return (f'<link rel="stylesheet" href="{up}brand/tokens.css">'
+            f'<link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">'
+            f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png"><link rel="manifest" href="{up}site.webmanifest">'
+            f'<meta name="theme-color" content="{b["theme_color"]}"><meta property="og:image" content="{base}/{b["og_image"]}">'
+            '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+LOGO=re.compile(r'<a class=logo href="([^"]*)">.*?</a>', re.S)
+LANGS=co['languages']
+def variants(f):
+    """The same page in each language that exists: {'en': docs/x/index.html, 'pt': docs/pt/x/index.html, ...}."""
+    parts=f.relative_to(D).parts; key=parts[1:] if parts[0] in LANGS[1:] else parts
+    out={L: D.joinpath(*(key if L=='en' else (L,)+key)) for L in LANGS}
+    return {L:p for L,p in out.items() if p.exists()}
+def langs(f, h):
+    v=variants(f)
+    if len(v)<2: return h
+    if 'hreflang=' not in h:  # reciprocal alternates (PT/ES pages already list EN; EN subpages did not)
+        url=lambda p: base+'/'+('' if p.parent==D else p.parent.relative_to(D).as_posix()+'/')
+        alt=''.join(f'<link rel="alternate" hreflang="{L}" href="{url(p)}">' for L,p in v.items())
+        h=re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1)+alt, h, count=1)
+    if 'class=lang' not in h:  # language switch that keeps the reader on the same page
+        sw=''.join(f'<a href="{os.path.relpath(p, f.parent)}" hreflang="{L}" lang="{L}">{L.upper()}</a>' for L,p in v.items())
+        h=h.replace('</nav>',f'<span class=lang>{sw}</span></nav>',1)
+    return h
 n=0
 for f in D.rglob('*.html'):
     h=f.read_text(); depth=len(f.relative_to(D).parts)-1; up='../'*depth
+    h=langs(f, h)
     h=re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">','',h)
     h=re.sub(r'<link href="https://fonts.googleapis.com/css2[^"]*" rel="?stylesheet"?>','',h)
+    if 'rel="manifest"' not in h:
+        h=re.sub(r'<link rel="stylesheet" href="[^"]*styles\.css">', lambda m: head(up)+m.group(0), h, count=1)
+    h=LOGO.sub(lambda m: f'<a class=logo href="{m.group(1)}"><img src="{up}brand/{b["header_logo"]}" alt="{b["logo_alt"]}" width="184" height="40"></a>', h, count=1)
+    if '<div class=top>' not in h:
+        # header (+ breadcrumb + hero) sit in a full-width dark studio-lit band; the rest of the page is ivory
+        h=h.replace('<div class=wrap><header>','<div class=top><div class=wrap><header>',1)
+        m=re.search(r'(<div class=trust>|<section|<main)', h[h.index('</header>'):])
+        i=h.index('</header>')+m.start(); h=h[:i]+'</div></div><div class=wrap>'+h[i:]
+        if '<div class=hero>' in h: h=h.replace('</header>','</header><div class="bc-mark-graphite hero-mark" aria-hidden="true"></div>',1)
     if 'legal/privacy' not in h:
         h=h.replace('</footer>',f' · <a href="{up}legal/privacy/index.html">Privacy</a> · <a href="{up}legal/terms/index.html">Booking terms</a></footer>',1)
     if 'id=bf' in h and 'bfconsent' not in h:
-        h=h.replace('<button class=btn type=submit>',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;opacity:.75;margin:0">By sending this request you agree to our <a href="{up}legal/terms/index.html">booking terms</a>. See how we use your details in our <a href="{up}legal/privacy/index.html">privacy notice</a>.</p><button class=btn type=submit>',1)
+        h=h.replace('<button class=btn type=submit>',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;margin:0">By sending this request you agree to our <a href="{up}legal/terms/index.html">booking terms</a>. See how we use your details in our <a href="{up}legal/privacy/index.html">privacy notice</a>.</p><button class=btn type=submit>',1)
     f.write_text(h); n+=1
-sm=(D/'sitemap.xml').read_text(); base=co['domain'].rstrip('/')
+sm=(D/'sitemap.xml').read_text()
 if '/legal/' not in sm: (D/'sitemap.xml').write_text(sm.replace('</urlset>',f'<url><loc>{base}/legal/privacy/</loc></url><url><loc>{base}/legal/terms/</loc></url></urlset>'))
 print('postbuild:',n,'pages')

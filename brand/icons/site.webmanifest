@@ -1,0 +1,12 @@
+{
+  "name": "Black Crown",
+  "short_name": "Black Crown",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
+  "display": "standalone"
+}

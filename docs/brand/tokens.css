@@ -1,0 +1,35 @@
+/* Black Crown brand tokens (logo locked 20 Dec 2026; colour "Graphite metal" chosen for now) */
+:root {
+  /* Core */
+  --bc-black: #0B0B0C;        /* logo, text, primary dark background */
+  --bc-ivory: #F4F1EA;        /* paper/light background, text and logo on dark */
+  --bc-white: #FFFFFF;        /* only where a pure white surface is unavoidable */
+
+  /* Graphite metal (finish colour, never for body text) */
+  --bc-graphite-900: #3A3D42; /* metal shadow */
+  --bc-graphite-500: #5A5E64;
+  --bc-graphite-300: #8C9096; /* metal highlight, also a flat accent */
+  --bc-graphite-100: #C4C8CD; /* specular highlight */
+
+  /* Neutrals for UI (derived, keep contrast ≥ 4.5:1 for text) */
+  --bc-ink-muted: #5C5A55;    /* secondary text on ivory (6.1:1) */
+  --bc-line: #D8D3C8;         /* hairlines and borders on ivory */
+  --bc-surface-dark-2: #141416; /* raised surface on black */
+
+  /* Polished graphite: use for the large mark in hero areas, metal buttons/badges sparingly */
+  --bc-graphite-gradient: linear-gradient(135deg, #3A3D42 0%, #8C9096 32%, #5A5E64 48%, #C4C8CD 60%, #4A4D52 78%, #7D8187 100%);
+  /* Studio-light background for dark hero sections */
+  --bc-hero-dark: radial-gradient(ellipse at 70% 20%, #33363B 0%, #0B0B0C 62%);
+
+  /* Type */
+  --bc-font-display: "Tenor Sans", "Helvetica Neue", Arial, sans-serif;  /* headings; matches the wordmark */
+  --bc-font-body: "Jost", "Helvetica Neue", Arial, sans-serif;            /* body/UI */
+  --bc-tracking-caps: 0.16em;  /* small uppercase labels, nav */
+}
+
+/* Logo in metal: put the SVG on an element as a mask and fill it with the gradient */
+.bc-mark-graphite {
+  background: var(--bc-graphite-gradient);
+  -webkit-mask: url("logo/symbol-black.svg") center / contain no-repeat;
+          mask: url("logo/symbol-black.svg") center / contain no-repeat;
+}
