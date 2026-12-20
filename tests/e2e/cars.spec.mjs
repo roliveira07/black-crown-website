@@ -1,12 +1,25 @@
 // Homepage hero: the V-Class and S-Class silhouettes drive in from the right once, land inside the screen,
 // never cause horizontal scroll or layout shift, and stand still when the reader prefers reduced motion.
 import { test, expect } from '@playwright/test';
+import { company } from './helpers.mjs';
 
 const HOMES = ['', 'pt/', 'es/'];
+const ENABLED = company.brand.cars.enabled; // off until real photos exist (brand/cars/README.md)
+
+test('with the cars switched off, nothing of them ships', async ({ page, request, baseURL }) => {
+  test.skip(ENABLED, 'cars are switched on');
+  for (const p of HOMES) {
+    await page.goto(p || './');
+    await expect(page.locator('.cars, .car')).toHaveCount(0);
+    await expect(page.locator('.hero h1')).toBeVisible(); // plain studio-lit hero
+  }
+  for (const f of [company.brand.cars.v.src, company.brand.cars.s.src]) expect((await request.get(new URL('brand/' + f, baseURL).href)).status(), f).toBe(404);
+});
 const finished = (page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
 
 for (const p of HOMES) {
   test.describe(`cars on /${p}`, () => {
+    test.skip(!ENABLED, 'cars are switched off in data/company.json until real photos exist');
     test('both cars arrive once, V-Class first, and land inside the screen', async ({ page }) => {
       await page.goto(p || './');
       const v = page.locator('.cars img.car-v'), s = page.locator('.cars img.car-s');
@@ -65,11 +78,25 @@ for (const p of HOMES) {
       expect(await page.locator('.trust').evaluate((e) => e.getBoundingClientRect().top)).toBe(trustBefore);
     });
 
-    test('reduced motion: the cars are already in place', async ({ page }) => {
+    test('reduced motion: the cars are already in place and nothing moves', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(p || './', { waitUntil: 'domcontentloaded' });
       const st = await page.evaluate(() => [...document.querySelectorAll('.car')].map((c) => ({ anims: c.getAnimations().length, transform: getComputedStyle(c).transform })));
       expect(st).toEqual([{ anims: 0, transform: 'none' }, { anims: 0, transform: 'none' }]);
+      // pixels, not just CSS: catches motion inside the images too (an <img> SVG can ignore the page's reduced-motion)
+      await page.evaluate(() => Promise.all([...document.querySelectorAll('.car')].map((i) => i.decode())));
+      const cars = page.locator('.cars');
+      await page.waitForTimeout(100); const early = await cars.screenshot({ animations: 'allow' });
+      await page.waitForTimeout(700); const late = await cars.screenshot({ animations: 'allow' });
+      expect(early.equals(late), 'frames at ~100 ms and ~800 ms differ').toBeTruthy();
+    });
+
+    test('with motion allowed the frames do differ (so the reduced-motion check can tell)', async ({ page }) => {
+      await page.goto(p || './', { waitUntil: 'domcontentloaded' });
+      const cars = page.locator('.cars');
+      await page.waitForTimeout(100); const early = await cars.screenshot({ animations: 'allow' });
+      await page.waitForTimeout(700); const late = await cars.screenshot({ animations: 'allow' });
+      expect(early.equals(late)).toBeFalsy();
     });
   });
 }

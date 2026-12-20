@@ -6,6 +6,8 @@ e = html.escape; P = {r['id']: r for r in pr['routes']}
 usd = lambda g: round(g * pr['usd_rate'])
 fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr']['v']), 'sou_v': P['sou']['v'], 'soulhr_v': P['sou-lhr']['v'], 'fab_v': P['fab']['v'], 'fab_s': P['fab']['s']}
 EXTRA_STOP=15; NIGHT=20
+# WhatsApp fallback of the booking form: one labelled line per field, labels from content.json (lang and the honeypot are left out)
+WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'f_notes'}
 def css(_brand=None):
   """Site stylesheet. Colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
   The old per-brand argument is ignored: the brand is locked (see brand/README.md)."""
@@ -96,7 +98,7 @@ document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();
 <footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
 <script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
 f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
-if(!ep){{var t=[];d.forEach(function(v,k){{if(v&&k!=='lang'&&k!=='website')t.push(v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent('Booking request:\\n'+t.join('\\n'));return;}}
+if(!ep){{var t=[],W={json.dumps(dict(head=c['wa_form'], **{k: c[f] for k, f in WA_LABELS.items()}), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent(W.head+'\\n'+t.join('\\n'));return;}}
 var b=f.querySelector('button');b.disabled=true;
 fetch(ep,{{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}}).then(function(){{f.style.display='none';m.textContent={json.dumps(c['f_ok'])};m.style.display='block';}})
 .catch(function(){{b.disabled=false;m.textContent={json.dumps(c['f_err'])};m.style.display='block';}});}});}})();</script>

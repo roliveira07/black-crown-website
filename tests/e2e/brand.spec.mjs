@@ -152,9 +152,10 @@ for (const p of SAMPLE) {
 }
 
 test('the brand files the site ships are the vendored kit', async ({ request, baseURL }) => {
-  for (const f of ['favicon-16.svg', 'favicon-32.svg', 'brand/tokens.css', 'brand/logo/symbol-black.svg', 'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/tenor-sans-latin-400-normal.woff2']) {
+  for (const f of ['favicon-16.svg', 'favicon-32.svg', 'brand/tokens.css', 'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/tenor-sans-latin-400-normal.woff2']) {
     expect((await request.get(new URL(f, baseURL).href)).status(), f).toBe(200);
   }
+  expect(await (await request.get(new URL('brand/tokens.css', baseURL).href)).text()).not.toContain('bc-mark-graphite'); // no mark on the site
   const css = await (await request.get(new URL('styles.css', baseURL).href)).text();
   expect(css).not.toMatch(/Syncopate|'Inter'|fonts\.googleapis|gold/i);
   expect(css).not.toMatch(/#[0-9a-f]{6}\b/i); // colours come from tokens.css only

@@ -12,9 +12,17 @@ for i in man['icons']: i['src']=i['src'].lstrip('/')  # relative to the manifest
 man.update(start_url='./', scope='./', theme_color=b['theme_color'], background_color=b['theme_color'])
 (D/'site.webmanifest').write_text(json.dumps(man, indent=1)+'\n')
 (D/'brand/logo').mkdir(parents=True, exist_ok=True)
-(D/'brand/cars').mkdir(parents=True, exist_ok=True)
-for svg in (b['header_logo'], b['hero_mark'], *b['cars'].values()): shutil.copy(K/svg, D/'brand'/svg)  # hero_mark: tokens.css mask
-tokens=(K/b['brand_css']).read_text().replace('url("/brand/logo/', 'url("logo/')  # resolve next to docs/brand/tokens.css
+shutil.copy(K/b['header_logo'], D/'brand'/b['header_logo'])
+for old in (D/'brand/logo').iterdir():
+    if old.name != pathlib.Path(b['header_logo']).name: old.unlink()
+# Hero cars: off until real photos exist (brand/cars/README.md). Off = nothing under docs/brand/cars ships.
+CARS=b['cars']['enabled']; shutil.rmtree(D/'brand/cars', ignore_errors=True)
+if CARS:
+    (D/'brand/cars').mkdir(parents=True)
+    for k in ('v','s'): shutil.copy(K/b['cars'][k]['src'], D/'brand'/b['cars'][k]['src'])
+# The graphite-mark rule in the kit's tokens.css is not used on the site: drop it from the published copy (the kit keeps it).
+tokens=re.sub(r'\n/\* Logo in metal:.*?\n\.bc-mark-graphite \{.*?\}\n', '\n', (K/b['brand_css']).read_text(), flags=re.S)
+assert 'bc-mark-graphite' not in tokens, 'tokens.css layout changed: update the strip above'
 (D/'brand/tokens.css').write_text(tokens)
 (D/'fonts').mkdir(exist_ok=True); keep=set(); face=''
 for family,file,weight in b['font_files']:
@@ -63,9 +71,9 @@ for f in D.rglob('*.html'):
         h=h.replace('<div class=wrap><header>','<div class=top><div class=wrap><header>',1)
         m=re.search(r'(<div class=trust>|<section|<main)', h[h.index('</header>'):])
         main='' if m.group(1)=='<main' else '<main id=main>'
-        home=f.parent in (D, D/'pt', D/'es')  # homepages: the two cars arrive in the hero (brand/cars/README.md)
-        cars=(f'<div class=cars aria-hidden="true"><img class="car car-v" src="{up}brand/{b["cars"]["v"]}" width="480" height="200" alt="">'
-              f'<img class="car car-s" src="{up}brand/{b["cars"]["s"]}" width="440" height="160" alt=""></div>') if home else ''
+        home=CARS and f.parent in (D, D/'pt', D/'es')  # homepages: the two cars arrive in the hero (brand/cars/README.md)
+        car=lambda k: (lambda c: f'<img class="car car-{k}" src="{up}brand/{c["src"]}" width="{c["w"]}" height="{c["h"]}" alt="">')(b['cars'][k])
+        cars=f'<div class=cars aria-hidden="true">{car("v")}{car("s")}</div>' if home else ''
         i=h.index('</header>')+m.start(); h=h[:i]+cars+'</div></div><div class=wrap>'+main+h[i:]
         h=h.replace('<main class=legal>','<main id=main class=legal>',1) if not main else h.replace('<footer>','</main><footer>',1)
         h=h.replace('<body>',f'<body>\n<a class=skip href="#main">{T["ui_skip"]}</a>',1)

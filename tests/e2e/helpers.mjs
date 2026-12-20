@@ -9,6 +9,7 @@ const json = (p) => JSON.parse(readFileSync(path.join(SITE, p), 'utf8'));
 
 export const company = json('data/company.json');
 export const prices = json('data/prices.json');
+export const content = json('data/content.json');
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 
 // Surcharges used by the instant quote. They are not in prices.json yet; values from knowledge/pricing.md (OS repo).

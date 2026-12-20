@@ -1,7 +1,7 @@
 // Booking form on the homepages: validation, honeypot, WhatsApp fallback and the booking endpoint POST.
 // Fixture data is obviously fake (example.com, an Ofcom drama number, a made-up flight).
 import { test, expect } from '@playwright/test';
-import { company } from './helpers.mjs';
+import { company, content } from './helpers.mjs';
 
 const FAKE = {
   name: 'Test Passenger', email: 'test.passenger@example.com', phone: '07700 900123', date: '2027-03-01', time: '09:30',
@@ -65,10 +65,13 @@ for (const lang of ['en', 'pt', 'es']) {
       const url = new URL(req.url());
       expect(url.pathname).toBe(`/${company.whatsapp}`);
       const text = url.searchParams.get('text');
-      expect(text.startsWith('Booking request:\n')).toBeTruthy();
-      for (const v of Object.values(FAKE)) expect(text).toContain(v);
-      expect(text).toContain('V-Class');
-      expect(text.split('\n')).not.toContain(lang); // lang and honeypot are not sent to WhatsApp
+      const c = content[lang];
+      const LABEL = { name: 'f_name', email: 'f_mail', phone: 'f_phone', date: 'f_date', time: 'f_time', from: 'f_from', to: 'f_to', pax: 'f_pax', flight: 'f_flight', notes: 'f_notes' };
+      // one labelled line per field, header and labels in the page language; the vehicle as the visitor saw it
+      expect(text.split('\n')).toEqual([c.wa_form,
+        ...['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight'].map((k) => `${c[LABEL[k]]}: ${FAKE[k]}`),
+        `${c.f_vehicle}: ${c.q_v}`, `${c.f_notes}: ${FAKE.notes}`]);
+      if (lang !== 'en') expect(text.match(/\b(Booking|request|Name|Phone|Date|Time|Pickup|Destination|Passengers|Flight|Vehicle|Notes|V-Class)\b/)?.[0] ?? null).toBeNull();
     });
 
     test('with an endpoint, submit POSTs the form fields and shows the confirmation', async ({ page }) => {

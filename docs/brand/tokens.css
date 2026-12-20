@@ -27,9 +27,3 @@
   --bc-tracking-caps: 0.16em;  /* small uppercase labels, nav */
 }
 
-/* Logo in metal: put the SVG on an element as a mask and fill it with the gradient */
-.bc-mark-graphite {
-  background: var(--bc-graphite-gradient);
-  -webkit-mask: url("logo/symbol-black.svg") center / contain no-repeat;
-          mask: url("logo/symbol-black.svg") center / contain no-repeat;
-}
