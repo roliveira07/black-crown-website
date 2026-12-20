@@ -81,11 +81,11 @@ for (const [start, lang, expected] of [
 }
 
 // Tap targets: everything a thumb uses is at least 44px tall (and lang links 44px wide).
-for (const start of ['', 'pt/', 'cruise/dover/', 'pt/airports/heathrow/', 'es/events/goodwood/', 'events/', 'legal/terms/']) {
+for (const start of ['', 'pt/', 'cruise/', 'cruise/dover/', 'airports/', 'pt/airports/', 'es/airports/', 'pt/airports/heathrow/', 'events/', 'pt/events/', 'es/events/', 'es/events/goodwood/', 'legal/terms/']) {
   test(`tap targets are at least 44px on /${start}`, async ({ page }) => {
     await page.goto(start || './');
     const small = await page.evaluate(() => {
-      const sel = 'header nav a, header .lang a, .btn, summary, .crumb a, .portnav a, #qr, #qv, #qs, .chk, #bf input:not([type=hidden]):not([name=website]), #bf select';
+      const sel = 'header nav a, header .lang a, .btn, summary, .crumb a, .portnav a, .card p>a:only-child, td>a, footer a, #qr, #qv, #qs, .chk, #bf input:not([type=hidden]):not([name=website]), #bf select';
       return [...document.querySelectorAll(sel)].filter((el) => el.offsetParent !== null).map((el) => {
         const r = el.getBoundingClientRect();
         return { what: el.tagName + ' ' + el.textContent.trim().slice(0, 30), h: r.height, w: r.width, lang: el.closest('.lang') !== null };
@@ -94,3 +94,22 @@ for (const start of ['', 'pt/', 'cruise/dover/', 'pt/airports/heathrow/', 'es/ev
     expect(small).toEqual([]);
   });
 }
+
+// Every link, button and summary a thumb has to hit on its own (not a link inside a sentence) is at least 44px tall on a phone.
+test.describe('standalone tap targets at 390px', () => {
+  test.skip(({ viewport }) => viewport.width > 400, 'phone layout only');
+  for (const p of sitemapPaths) {
+    test(`/${p}`, async ({ page }) => {
+      await page.goto(p || './');
+      const small = await page.evaluate(() => {
+        const inSentence = (el) => [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.replace(/[·|:\s]/g, '').length > 0);
+        return [...document.querySelectorAll('a, button, summary')]
+          .filter((el) => el.offsetParent !== null && !el.classList.contains('skip') && !inSentence(el))
+          // largest single fragment: an inline link that wraps after a button has an empty first fragment, which inflates the union box
+          .map((el) => ({ what: `${el.tagName} "${el.textContent.trim().slice(0, 40)}"`, h: Math.round(Math.max(...[...el.getClientRects()].map((r) => r.height))) }))
+          .filter((t) => t.h < 44);
+      });
+      expect(small).toEqual([]);
+    });
+  }
+});

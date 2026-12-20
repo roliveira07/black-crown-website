@@ -10,13 +10,16 @@ def css(_brand=None):
   """Site stylesheet. Colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
   The old per-brand argument is ignored: the brand is locked (see brand/README.md)."""
   return BRAND_CSS
+# .logo img margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
+# edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
+# rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
 BRAND_CSS = """:root{--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc-black);--muted:var(--bc-line);--display:var(--bc-font-display);--body:var(--bc-font-body)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}::selection{background:var(--bc-black);color:var(--bc-ivory)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px 24px}
-.logo{display:block;line-height:0;padding:8px 0}.logo img{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0598)}
+.logo{display:block;line-height:0;padding:8px 0}.logo img{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0571)}
 nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1024px){header,nav{flex-wrap:nowrap;white-space:nowrap}}
 .skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}nav a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
 .lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
@@ -31,13 +34,14 @@ h1{font:400 clamp(34px,5.6vw,58px)/1.12 var(--bc-font-display);margin:14px 0 18p
 section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--bc-line)}th{font:500 12px/1.4 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}td.n{text-align:right;white-space:nowrap}td.n small{display:block;color:var(--bc-ink-muted)}
 .tw{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.card{border:1px solid var(--bc-line);border-radius:2px;padding:24px}.card h3{font:500 18px/1.3 var(--bc-font-body);margin:0 0 8px}
 details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}details p{margin:0 0 16px}.crumb a{display:inline-block;padding:12px 0}
+.card p>a:only-child,td>a,footer a,.alt a{display:inline-block;padding:10px 0;min-height:44px}footer a{padding:12px 0}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{min-height:48px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background:transparent;color:var(--bc-black);font:inherit}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--bc-black)}
 @media(max-width:640px){nav>a{display:none}.logo img{--w:150px}}
 .qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
 CSS = css(co['brand'])
-def page(L, brand=None, mark=None, word='BLACK CROWN', fonts=None, inline=False):
+def page(L, brand=None, mark=None, word='BLACK CROWN', inline=False):
     mark = co['brand'].get('mark','') if mark is None else mark
     c = ct[L]; f = lambda s: s.format(**fill) if '{' in s else s
     rows = ''.join(f"<tr><td>{e(r['name'][L])}</td><td class=n>£{r['v']}<small>{c['usd']} ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>{c['usd']} ${usd(r['s'])}</small></td></tr>" for r in pr['routes'])
@@ -85,7 +89,7 @@ document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
 <section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
 <form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required></label><label>{e(c['f_to'])}<input name=to required></label><label>{e(c['f_pax'])}<input name=pax></label><label>{e(c['f_flight'])}<input name=flight></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
-<button class=btn type=submit>{e(c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
+<button class=btn type=submit>{e(c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p class=alt><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
 <footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
 <script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
 f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);

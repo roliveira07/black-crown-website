@@ -15,11 +15,16 @@ for (const p of SAMPLE) {
 
     test('header is one row at desktop widths, logo aligned with the content', async ({ page }) => {
       test.skip((page.viewportSize()?.width ?? 0) < 1024, 'desktop layout only');
-      const g = await page.evaluate(() => {
+      const g = await page.evaluate(async () => {
         const box = (s) => document.querySelector(s)?.getBoundingClientRect();
-        const ink = document.querySelector('header .logo img').getBoundingClientRect();
+        const img = document.querySelector('header .logo img'); await img.decode();
+        // find the leftmost visible pixel of the rendered lock-up (independent of the ratio in the CSS)
+        const r = img.getBoundingClientRect(), W = Math.round(r.width * 4), H = Math.round(r.height * 4);
+        const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+        const d = ctx.getImageData(0, 0, W, H).data; let min = W;
+        for (let y = 0; y < H; y++) for (let x = 0; x < min; x++) if (d[(y * W + x) * 4 + 3] > 8) { min = x; break; }
         return { header: box('header').height, logo: box('header .logo'), nav: box('header nav'), lang: box('header .lang'), h1: box('h1'),
-          inkLeft: ink.left + ink.width * 0.0598 };
+          inkLeft: r.left + min / 4 };
       });
       expect(g.header, 'header height').toBeLessThanOrEqual(100);
       for (const part of [g.nav, g.lang].filter(Boolean)) expect(Math.abs(part.top + part.height / 2 - (g.logo.top + g.logo.height / 2))).toBeLessThan(8);

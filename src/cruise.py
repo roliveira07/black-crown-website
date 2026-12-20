@@ -67,7 +67,7 @@ def page(p):
 <section><h2>{p['name']} cruise terminals we cover</h2><ul class=list>{''.join(f'<li>{e(t)}</li>' for t in p['terminals'])}</ul></section>
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price, usually within the hour.</p>
-<p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a> &nbsp; <a href="mailto:{co['email']}">or email {co['email']}</a></p>
+<p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="mailto:{co['email']}">or email {co['email']}</a></p>
 <div class=portnav>Other ports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate.</footer></div></body></html>"""
 def hub():

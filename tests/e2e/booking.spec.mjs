@@ -100,3 +100,23 @@ for (const lang of ['en', 'pt', 'es']) {
     });
   });
 }
+
+// WhatsApp messages pre-filled on PT/ES cruise and airport pages use the page language, with the same fields as EN.
+const WA = {
+  pt: { labels: ['Navio:', 'Data:', 'Passageiros e malas:', 'Destino:'], air: ['Data e hora:', 'Voo / comboio:', 'Passageiros e malas:', 'Destino:'] },
+  es: { labels: ['Barco:', 'Fecha:', 'Pasajeros y equipaje:', 'Destino:'], air: ['Fecha y hora:', 'Vuelo / tren:', 'Pasajeros y equipaje:', 'Destino:'] },
+};
+const EN_LABELS = /\b(Cruise|Ship|Date|Flight|Passengers|Destination|Transfer|request|train|cases|suitcases)\b/;
+for (const lang of ['pt', 'es']) {
+  for (const [kind, path] of [['labels', `${lang}/cruise/southampton/`], ['labels', `${lang}/cruise/dover/`], ['air', `${lang}/airports/heathrow/`], ['air', `${lang}/airports/st-pancras/`]]) {
+    test(`/${path} WhatsApp text is in ${lang} with the EN fields`, async ({ page }) => {
+      await page.goto(path);
+      const texts = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => new URL(a.href).searchParams.get('text')));
+      expect(texts.length).toBeGreaterThan(0);
+      for (const t of texts) {
+        expect(t.match(EN_LABELS)?.[0] ?? null, t).toBeNull();
+        for (const label of WA[lang][kind]) expect(t, t).toContain(`\n${label}`);
+      }
+    });
+  }
+}
