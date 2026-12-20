@@ -4,7 +4,6 @@ import { LIVE_BASE } from './helpers.mjs';
 
 const BLACK = '#0B0B0C';
 const SAMPLE = ['', 'pt/', 'es/', 'cruise/dover/', 'pt/events/goodwood/', 'es/airports/', 'legal/terms/'];
-const hasHero = (p) => !p.startsWith('legal/');
 
 /** Width and height from a PNG header. */
 const pngSize = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
@@ -126,22 +125,8 @@ for (const p of SAMPLE) {
       expect(t.loaded).toEqual(expect.arrayContaining(['Jost', 'Tenor Sans']));
     });
 
-    test('graphite only on the hero mark; no gold or bright colours; text in black, ivory or ink muted', async ({ page }) => {
-      const mark = page.locator('.hero-mark');
-      if (hasHero(p) && (page.viewportSize()?.width ?? 0) < 861) {
-        await expect(mark).toBeHidden(); // phones: no room beside the headline
-      } else if (hasHero(p)) {
-        await expect(mark).toHaveCount(1);
-        await expect(mark).toHaveClass(/bc-mark-graphite/);
-        const s = await mark.evaluate((e) => ({ mask: getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage, bg: getComputedStyle(e).backgroundImage, w: e.getBoundingClientRect().width }));
-        expect(s.mask).toMatch(/brand\/logo\/symbol-black\.svg/);
-        expect(s.bg).toMatch(/^linear-gradient/);
-        expect(s.w).toBeGreaterThanOrEqual(80);
-        const maskUrl = /url\("?([^")]+)"?\)/.exec(s.mask)[1];
-        expect((await page.request.get(maskUrl)).status()).toBe(200);
-      } else {
-        await expect(mark).toHaveCount(0);
-      }
+    test('no graphite mark in the hero (the header lock-up is the logo); no gold or bright colours; text in black, ivory or ink muted', async ({ page }) => {
+      await expect(page.locator('.hero-mark, .bc-mark-graphite')).toHaveCount(0);
 
       const found = await page.evaluate(() => {
         const rgb = (s) => [...s.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
@@ -152,14 +137,14 @@ for (const p of SAMPLE) {
           for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor', 'outlineColor', 'backgroundImage']) {
             for (const c of rgb(cs[prop])) if (chroma(c) > 0.12) bright.push(`${el.tagName}.${el.className} ${prop} ${cs[prop]}`);
           }
-          if (cs.backgroundImage.includes('gradient') && !el.classList.contains('top') && !el.classList.contains('bc-mark-graphite')) gradients.push(el.tagName + '.' + el.className);
+          if (cs.backgroundImage.includes('gradient') && !el.classList.contains('top')) gradients.push(el.tagName + '.' + el.className);
           const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
           if (ownText && el.offsetParent !== null) textColours.add(cs.color.replace(/rgba?\((\d+), (\d+), (\d+).*/, '$1,$2,$3'));
         }
         return { bright, textColours: [...textColours], gradients };
       });
       expect(found.bright, 'gold or bright accent colours').toEqual([]);
-      expect(found.gradients, 'gradients only on the hero band and the graphite mark').toEqual([]);
+      expect(found.gradients, 'gradients only on the dark hero band').toEqual([]);
       const allowed = ['11,11,12', '244,241,234', '92,90,85']; // black, ivory, ink muted
       expect(found.textColours.filter((c) => !allowed.includes(c)), 'text colours').toEqual([]);
     });

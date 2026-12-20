@@ -53,6 +53,10 @@
   "header_logo": "logo/lockup-horizontal-ivory.svg",
   "logo_alt": "Black Crown",
   "hero_mark": "logo/symbol-black.svg",
+  "cars": {
+   "v": "cars/v-class.svg",
+   "s": "cars/s-class.svg"
+  },
   "theme_color": "#0B0B0C",
   "og_image": "og-image-1200x630.png",
   "icons": [

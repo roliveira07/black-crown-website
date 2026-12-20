@@ -12,7 +12,8 @@ for i in man['icons']: i['src']=i['src'].lstrip('/')  # relative to the manifest
 man.update(start_url='./', scope='./', theme_color=b['theme_color'], background_color=b['theme_color'])
 (D/'site.webmanifest').write_text(json.dumps(man, indent=1)+'\n')
 (D/'brand/logo').mkdir(parents=True, exist_ok=True)
-for svg in (b['header_logo'], b['hero_mark']): shutil.copy(K/svg, D/'brand'/svg)
+(D/'brand/cars').mkdir(parents=True, exist_ok=True)
+for svg in (b['header_logo'], b['hero_mark'], *b['cars'].values()): shutil.copy(K/svg, D/'brand'/svg)  # hero_mark: tokens.css mask
 tokens=(K/b['brand_css']).read_text().replace('url("/brand/logo/', 'url("logo/')  # resolve next to docs/brand/tokens.css
 (D/'brand/tokens.css').write_text(tokens)
 (D/'fonts').mkdir(exist_ok=True); keep=set(); face=''
@@ -62,10 +63,12 @@ for f in D.rglob('*.html'):
         h=h.replace('<div class=wrap><header>','<div class=top><div class=wrap><header>',1)
         m=re.search(r'(<div class=trust>|<section|<main)', h[h.index('</header>'):])
         main='' if m.group(1)=='<main' else '<main id=main>'
-        i=h.index('</header>')+m.start(); h=h[:i]+'</div></div><div class=wrap>'+main+h[i:]
+        home=f.parent in (D, D/'pt', D/'es')  # homepages: the two cars arrive in the hero (brand/cars/README.md)
+        cars=(f'<div class=cars aria-hidden="true"><img class="car car-v" src="{up}brand/{b["cars"]["v"]}" width="480" height="200" alt="">'
+              f'<img class="car car-s" src="{up}brand/{b["cars"]["s"]}" width="440" height="160" alt=""></div>') if home else ''
+        i=h.index('</header>')+m.start(); h=h[:i]+cars+'</div></div><div class=wrap>'+main+h[i:]
         h=h.replace('<main class=legal>','<main id=main class=legal>',1) if not main else h.replace('<footer>','</main><footer>',1)
         h=h.replace('<body>',f'<body>\n<a class=skip href="#main">{T["ui_skip"]}</a>',1)
-        if '<div class=hero>' in h: h=h.replace('</header>','</header><div class="bc-mark-graphite hero-mark" aria-hidden="true"></div>',1)
     if 'legal/privacy' not in h:
         en='' if L=='en' else ' hreflang="en"'  # the legal pages are English only
         h=h.replace('</footer>',f' · <a href="{up}legal/privacy/index.html"{en}>{T["ui_privacy"]}</a> · <a href="{up}legal/terms/index.html"{en}>{T["ui_terms"]}</a></footer>',1)

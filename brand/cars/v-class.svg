@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200">
+<!-- Black Crown placeholder: a generic MPV side profile (no badges, no maker's details), drawn for this site.
+     Replace with a real cut-out photo of our V-Class (PNG/WebP, transparent background) when available. -->
+<style>
+.w{transform-box:fill-box;transform-origin:center;animation:spin 1.4s cubic-bezier(.16,.84,.3,1) both}
+@keyframes spin{from{transform:rotate(900deg)}to{transform:rotate(0deg)}}
+@media (prefers-reduced-motion:reduce){.w{animation:none}}
+</style>
+<path fill="#5A5E64" d="M14 150 L14 128 Q16 112 34 108 L92 98 Q104 96 114 86 L168 34 Q174 28 184 28 L444 28 Q458 28 462 40 L468 140 Q468 152 456 152 L425 152 A40 40 0 0 0 345 152 L135 152 A40 40 0 0 0 55 152 L26 152 Q14 152 14 150 Z"/>
+<path fill="#141416" d="M176 40 L440 40 Q450 40 452 50 L454 92 L130 92 Z"/>
+<g fill="#5A5E64"><rect x="232" y="36" width="9" height="60"/><rect x="330" y="36" width="9" height="60"/><rect x="408" y="36" width="9" height="60"/></g>
+<path d="M118 104 L462 104" stroke="#C4C8CD" stroke-opacity=".55" stroke-width="2"/>
+<rect x="18" y="114" width="22" height="6" rx="3" fill="#F4F1EA"/>
+<rect x="458" y="56" width="6" height="22" rx="3" fill="#8C9096"/>
+<g class="w"><circle cx="95" cy="158" r="30" fill="#0B0B0C"/><circle cx="95" cy="158" r="17" fill="#3A3D42"/><path d="M95 143 V173 M80 158 H110 M84.4 147.4 L105.6 168.6 M105.6 147.4 L84.4 168.6" stroke="#C4C8CD" stroke-width="3"/></g>
+<g class="w"><circle cx="385" cy="158" r="30" fill="#0B0B0C"/><circle cx="385" cy="158" r="17" fill="#3A3D42"/><path d="M385 143 V173 M370 158 H400 M374.4 147.4 L395.6 168.6 M395.6 147.4 L374.4 168.6" stroke="#C4C8CD" stroke-width="3"/></g>
+</svg>
