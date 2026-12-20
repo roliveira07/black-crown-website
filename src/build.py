@@ -8,10 +8,6 @@ fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr'][
 EXTRA_STOP=15; NIGHT=20
 # WhatsApp fallback of the booking form: one labelled line per field, labels from content.json (lang and the honeypot are left out)
 WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'f_notes'}
-def css(_brand=None):
-  """Site stylesheet. Colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
-  The old per-brand argument is ignored: the brand is locked (see brand/README.md)."""
-  return BRAND_CSS
 # .logo img margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
@@ -45,9 +41,9 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 .qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
-CSS = css(co['brand'])
-def page(L, brand=None, mark=None, word='BLACK CROWN', inline=False):
-    mark = co['brand'].get('mark','') if mark is None else mark
+# Site stylesheet: colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
+CSS = BRAND_CSS
+def page(L):
     c = ct[L]; f = lambda s: s.format(**fill) if '{' in s else s
     rows = ''.join(f"<tr><td>{e(r['name'][L])}</td><td class=n>£{r['v']}<small>{c['usd']} ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>{c['usd']} ${usd(r['s'])}</small></td></tr>" for r in pr['routes'])
     faq = ''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p></details>" for q, a in c['faq'])
@@ -65,8 +61,8 @@ def page(L, brand=None, mark=None, word='BLACK CROWN', inline=False):
     wa = co['whatsapp']
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(c['title'])}</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">{alt}
-{('<style>'+css(brand)+'</style>') if inline else f'<link rel="stylesheet" href="{pre}styles.css">'}<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
-<div class=wrap><header><a class=logo href="{pre}index.html">{mark}<span>{word}</span></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
+<link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
+<div class=wrap><header><a class=logo href="{pre}index.html"></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
 <div class=btns><a class=btn href="https://wa.me/{wa}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
 <div class=trust>{trust}</div>
