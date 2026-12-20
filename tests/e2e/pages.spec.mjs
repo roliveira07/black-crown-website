@@ -1,6 +1,7 @@
 // Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
 import { test, expect } from '@playwright/test';
 import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal } from './helpers.mjs';
+const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar al contenido' };
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
 
@@ -20,6 +21,13 @@ for (const p of sitemapPaths) {
     await expect(page.locator('html')).toHaveAttribute('lang', langOf(p));
     expect((await page.title()).trim().length).toBeGreaterThan(10);
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('main#main')).toHaveCount(1);
+    const skip = page.locator('body > a.skip');
+    await expect(skip).toHaveAttribute('href', '#main');
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await expect(skip).toHaveText(SKIP[langOf(p)]);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', LIVE_BASE + p);
 
     // hreflang: every translation of this page in the sitemap is listed, including the page itself.

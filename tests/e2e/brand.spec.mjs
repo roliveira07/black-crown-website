@@ -13,6 +13,38 @@ for (const p of SAMPLE) {
   test.describe(`brand on /${p}`, () => {
     test.beforeEach(async ({ page }) => { await page.goto(p || './'); await page.evaluate(() => document.fonts.ready); });
 
+    test('header is one row at desktop widths, logo aligned with the content', async ({ page }) => {
+      test.skip((page.viewportSize()?.width ?? 0) < 1024, 'desktop layout only');
+      const g = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s)?.getBoundingClientRect();
+        const ink = document.querySelector('header .logo img').getBoundingClientRect();
+        return { header: box('header').height, logo: box('header .logo'), nav: box('header nav'), lang: box('header .lang'), h1: box('h1'),
+          inkLeft: ink.left + ink.width * 0.0598 };
+      });
+      expect(g.header, 'header height').toBeLessThanOrEqual(100);
+      for (const part of [g.nav, g.lang].filter(Boolean)) expect(Math.abs(part.top + part.height / 2 - (g.logo.top + g.logo.height / 2))).toBeLessThan(8);
+      expect(Math.abs(g.inkLeft - g.h1.left), 'logo ink starts where the content starts').toBeLessThanOrEqual(1);
+    });
+
+    test('focus ring shows on buttons against what is behind them', async ({ page }) => {
+      const rings = await page.evaluate(() => {
+        const opaque = (c) => c && !/rgba\(.*, 0\)$/.test(c) && c !== 'transparent';
+        const behind = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (opaque(c)) return c; } return 'rgb(255, 255, 255)'; };
+        return [...document.querySelectorAll('.btn')].filter((b) => b.offsetParent !== null).map((b) => {
+          b.focus({ focusVisible: true });
+          const cs = getComputedStyle(b);
+          return { btn: b.textContent.trim().slice(0, 30), visible: b.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), colour: cs.outlineColor, behind: behind(b) };
+        });
+      });
+      if (['', 'pt/', 'es/'].includes(p)) expect(rings.length).toBeGreaterThan(0);
+      for (const r of rings) {
+        expect(r.visible, r.btn).toBeTruthy();
+        expect(r.style, r.btn).toBe('solid');
+        expect(r.width, r.btn).toBeGreaterThanOrEqual(2);
+        expect(r.colour, `${r.btn}: ring same colour as the background behind it`).not.toBe(r.behind);
+      }
+    });
+
     test('header uses the horizontal lock-up, not live text', async ({ page }) => {
       const img = page.locator('header a.logo img');
       await expect(img).toHaveCount(1);
@@ -91,7 +123,9 @@ for (const p of SAMPLE) {
 
     test('graphite only on the hero mark; no gold or bright colours; text in black, ivory or ink muted', async ({ page }) => {
       const mark = page.locator('.hero-mark');
-      if (hasHero(p)) {
+      if (hasHero(p) && (page.viewportSize()?.width ?? 0) < 861) {
+        await expect(mark).toBeHidden(); // phones: no room beside the headline
+      } else if (hasHero(p)) {
         await expect(mark).toHaveCount(1);
         await expect(mark).toHaveClass(/bc-mark-graphite/);
         const s = await mark.evaluate((e) => ({ mask: getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage, bg: getComputedStyle(e).backgroundImage, w: e.getBoundingClientRect().width }));

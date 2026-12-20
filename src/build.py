@@ -16,28 +16,29 @@ a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid curre
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px 24px}
-.logo{display:block;line-height:0;padding:8px 0}.logo img{display:block;width:184px;height:auto}
-nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}nav a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
-.lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}
+.logo{display:block;line-height:0;padding:8px 0}.logo img{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0598)}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1024px){header,nav{flex-wrap:nowrap;white-space:nowrap}}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}nav a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
+.lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .hero{position:relative;z-index:1;padding:56px 0 72px}.hero-mark{position:absolute;z-index:0;right:20px;top:50%;width:min(30vw,340px);aspect-ratio:1;transform:translateY(-38%);pointer-events:none}
-@media(min-width:861px){.top .hero{max-width:min(640px,60%)}}@media(max-width:860px){.hero-mark{position:static;transform:none;width:88px;margin-top:24px}.hero{padding-top:20px}}
+@media(min-width:861px){.top .hero{max-width:min(640px,60%)}}@media(max-width:860px){.hero-mark{display:none}.hero{padding-top:24px}}
 .kicker{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase}
 h1{font:400 clamp(34px,5.6vw,58px)/1.12 var(--bc-font-display);margin:14px 0 18px}h2{font:400 clamp(26px,3.6vw,38px)/1.2 var(--bc-font-display);margin:0 0 14px}
 .sub{max-width:640px;font-size:18px;color:var(--bc-ink-muted)}.top .sub{color:inherit;opacity:.88}.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:12px 24px;border:1px solid var(--bc-black);border-radius:2px;background:var(--bc-black);color:var(--bc-ivory);text-decoration:none;font:500 13px/1.3 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--bc-black)}.btn:disabled{opacity:.5;cursor:default}.top .btn{background:var(--bc-ivory);color:var(--bc-black);border-color:var(--bc-ivory)}.top .btn.ghost{background:transparent;color:var(--bc-ivory)}
+.btn.ghost{background:transparent;color:var(--bc-black)}.btn:focus-visible{outline-color:var(--bc-black)}.top .btn:focus-visible{outline-color:var(--bc-ivory)}.btn:disabled{opacity:.5;cursor:default}.top .btn{background:var(--bc-ivory);color:var(--bc-black);border-color:var(--bc-ivory)}.top .btn.ghost{background:transparent;color:var(--bc-ivory)}
 .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;border-bottom:1px solid var(--bc-line);padding:24px 0;font-size:14px}
 section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--bc-line)}th{font:500 12px/1.4 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}td.n{text-align:right;white-space:nowrap}td.n small{display:block;color:var(--bc-ink-muted)}
 .tw{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.card{border:1px solid var(--bc-line);border-radius:2px;padding:24px}.card h3{font:500 18px/1.3 var(--bc-font-body);margin:0 0 8px}
-details{border-bottom:1px solid var(--bc-line);padding:16px 0}summary{cursor:pointer;font-weight:500}
+details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}details p{margin:0 0 16px}.crumb a{display:inline-block;padding:12px 0}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{min-height:48px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background:transparent;color:var(--bc-black);font:inherit}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--bc-black)}
-@media(max-width:640px){nav>a{display:none}.logo img{width:150px}}
+@media(max-width:640px){nav>a{display:none}.logo img{--w:150px}}
 .qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
 CSS = css(co['brand'])
 def page(L, brand=None, mark=None, word='BLACK CROWN', fonts=None, inline=False):
-    mark = co['brand'].get('mark','') if mark is None else mark; fonts = fonts or co['brand'].get('fonts')
+    mark = co['brand'].get('mark','') if mark is None else mark
     c = ct[L]; f = lambda s: s.format(**fill) if '{' in s else s
     rows = ''.join(f"<tr><td>{e(r['name'][L])}</td><td class=n>£{r['v']}<small>{c['usd']} ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>{c['usd']} ${usd(r['s'])}</small></td></tr>" for r in pr['routes'])
     faq = ''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p></details>" for q, a in c['faq'])
@@ -55,9 +56,8 @@ def page(L, brand=None, mark=None, word='BLACK CROWN', fonts=None, inline=False)
     wa = co['whatsapp']
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(c['title'])}</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">{alt}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family={fonts or 'Cormorant+Garamond:wght@500;600'}&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 {('<style>'+css(brand)+'</style>') if inline else f'<link rel="stylesheet" href="{pre}styles.css">'}<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
-<div class=wrap><header><a class=logo href="{pre}index.html">{mark}<span>{word}</span></a><nav>{''.join(f'<a href="#{i}">{e(n)}</a>' for i, n in zip(['prices','quote','cruise','why','faq','book'], c['nav']))}<span class=lang><a href="{pre}index.html">EN</a><a href="{pre}pt/index.html">PT</a><a href="{pre}es/index.html">ES</a></span></nav></header>
+<div class=wrap><header><a class=logo href="{pre}index.html">{mark}<span>{word}</span></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
 <div class=btns><a class=btn href="https://wa.me/{wa}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
 <div class=trust>{trust}</div>
@@ -84,9 +84,9 @@ document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
 <section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
-<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required></label><label>{e(c['f_to'])}<input name=to required></label><label>{e(c['f_pax'])}<input name=pax></label><label>{e(c['f_flight'])}<input name=flight></label><label>{e(c['f_vehicle'])}<select name=vehicle><option>V-Class</option><option>S-Class</option></select></label><label>{e(c['f_notes'])}<input name=notes></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
+<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required></label><label>{e(c['f_to'])}<input name=to required></label><label>{e(c['f_pax'])}<input name=pax></label><label>{e(c['f_flight'])}<input name=flight></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
 <button class=btn type=submit>{e(c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
-<footer>© {co['name']} · {e(co['licence'])} · {e(c['footer'])}</footer></div>
+<footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
 <script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
 f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
 if(!ep){{var t=[];d.forEach(function(v,k){{if(v&&k!=='lang'&&k!=='website')t.push(v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent('Booking request:\\n'+t.join('\\n'));return;}}

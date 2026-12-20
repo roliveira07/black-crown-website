@@ -41,7 +41,7 @@ P.setdefault('til',rid('tilbury')); P.setdefault('dov',P.get('dov') or rid('dove
 F={'sou':P['sou']['v'],'sou_s':P['sou']['s'],'sou_usd':usd(P['sou']['v']),'soulhr':P['sou-lhr']['v'],'tour':P['sou-tour']['v'],
    'dov':P['dov']['v'],'dov_s':P['dov']['s'],'dov_usd':usd(P['dov']['v']),'til':P['til']['v'],'til_s':P['til']['s'],'til_usd':usd(P['til']['v'])}
 f=lambda s: s.format(**F)
-EXTRA_CSS='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--fg);font-size:14px}'
+EXTRA_CSS='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}'
 def page(p):
     url=f"{base}/cruise/{p['slug']}/"
     rows=''.join(f"<tr><td>{e(lbl)}</td><td class=n>£{P[i]['v']}<small>approx. ${usd(P[i]['v'])}</small></td><td class=n>£{P[i]['s']}<small>approx. ${usd(P[i]['s'])}</small></td></tr>" for i,lbl in p['routes'])
@@ -52,11 +52,10 @@ def page(p):
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":f(q),"acceptedAnswer":{"@type":"Answer","text":f(a)}} for q,a in p['faq']]},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base+"/"},{"@type":"ListItem","position":2,"name":"Cruise transfers","item":base+"/cruise/"},{"@type":"ListItem","position":3,"name":p['name'],"item":url}]}]}
     others=''.join(f'<a href="../{q["slug"]}/index.html">{q["name"]}</a>' for q in PORTS if q is not p)
-    mark=co['brand'].get('mark',''); fonts=co['brand'].get('fonts')
+    mark=co['brand'].get('mark','')
     msg=f"Cruise transfer request ({p['name']}):%0AShip:%0ADate:%0APassengers %26 suitcases:%0ADestination:"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(p['h1'])} | {co['name']}</title><meta name="description" content="{e(f(p['desc']))}"><link rel="canonical" href="{url}">
-<link href="https://fonts.googleapis.com/css2?family={fonts}&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles.css"><style>{EXTRA_CSS}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#faq">FAQ</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Cruise transfers</a> › {p['name']}</div>
@@ -73,10 +72,10 @@ def page(p):
 <footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate.</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{q["name"]}</h3><p>{e(f(q["desc"]))}</p><p><a href="{q["slug"]}/index.html">See {q["name"]} prices →</a></p></div>' for q in PORTS)
-    mark=co['brand'].get('mark',''); fonts=co['brand'].get('fonts')
+    mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cruise port transfers to London | {co['name']}</title>
 <meta name="description" content="Private Mercedes V-Class transfers between London and the Southampton, Dover and Tilbury cruise terminals. Fixed prices, ship tracking, room for all your luggage.">
-<link rel="canonical" href="{base}/cruise/"><link href="https://fonts.googleapis.com/css2?family={fonts}&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"></head><body>
+<link rel="canonical" href="{base}/cruise/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../index.html#faq">FAQ</a></nav></header>
 <div class=hero><div class=kicker>Cruise transfers</div><h1>Ship to door, in London</h1><p class=sub>Private Mercedes V-Class transfers from the cruise ports serving London, with your ship tracked and your luggage handled.</p></div>
 <section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
@@ -90,7 +89,7 @@ add=''.join(f'<url><loc>{base}/cruise/{s}</loc></url>' for s in ['']+[p['slug']+
 if '/cruise/' not in sm: (R/'docs/sitemap.xml').write_text(sm.replace('</urlset>',add+'</urlset>'))
 for L in ['index.html']:
     h=(R/'docs'/L).read_text()
-    if 'cruise/index.html' not in h:
+    if 'class="btn ghost" href="cruise/index.html"' not in h:
         h=h.replace('</p></section>\n<section id=why>','</p><p><a class="btn ghost" href="cruise/index.html">Southampton, Dover &amp; Tilbury prices →</a></p></section>\n<section id=why>',1)
         (R/'docs'/L).write_text(h)
 llms=(R/'docs/llms.txt').read_text()

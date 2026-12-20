@@ -10,6 +10,8 @@ Static site, built in-house, served free by GitHub Pages from `docs/`.
 
 Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Test: `npm ci && npm run e2e` (Playwright, `tests/e2e/`; runs in CI on every change) · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain.
 
+TODO (accounting): the quote surcharges (extra stop £15, night £20) are hard-coded in `src/build.py` and `tests/e2e/helpers.mjs`; move them into `data/prices.json` so the price file stays the only source.
+
 Placeholders to replace before going live: `domain`, `phone`, `whatsapp`, `email` in `data/company.json`.
 
 Roadmap: booking form → confirmations → review requests → AI quote assistant → dispatch. Data stays in `data/` so the same engine can serve other chauffeur companies later.

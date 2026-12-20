@@ -3,6 +3,7 @@ form consent line. Run last. Brand files come from brand/ (vendored kit); see br
 import pathlib, re, shutil, json, os
 R=pathlib.Path(__file__).resolve().parent.parent; D=R/'docs'; K=R/'brand'
 co=json.load(open(R/'data/company.json')); b=co['brand']; base=co['domain'].rstrip('/')
+ct=json.load(open(R/'data/content.json'))  # ui_* strings: skip link, consent line, footer links
 
 # 1. Brand files into docs/: icons at the root, tokens + logo under docs/brand/, fonts under docs/fonts/.
 for name in b['icons']: shutil.copy(K/'icons'/name, D/name)
@@ -37,7 +38,7 @@ def variants(f):
     parts=f.relative_to(D).parts; key=parts[1:] if parts[0] in LANGS[1:] else parts
     out={L: D.joinpath(*(key if L=='en' else (L,)+key)) for L in LANGS}
     return {L:p for L,p in out.items() if p.exists()}
-def langs(f, h):
+def langs(f, h, cur):
     v=variants(f)
     if len(v)<2: return h
     if 'hreflang=' not in h:  # reciprocal alternates (PT/ES pages already list EN; EN subpages did not)
@@ -45,15 +46,14 @@ def langs(f, h):
         alt=''.join(f'<link rel="alternate" hreflang="{L}" href="{url(p)}">' for L,p in v.items())
         h=re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1)+alt, h, count=1)
     if 'class=lang' not in h:  # language switch that keeps the reader on the same page
-        sw=''.join(f'<a href="{os.path.relpath(p, f.parent)}" hreflang="{L}" lang="{L}">{L.upper()}</a>' for L,p in v.items())
+        sw=''.join(f'<a href="{os.path.relpath(p, f.parent)}" hreflang="{L}" lang="{L}"'+(' aria-current="page"' if L==cur else '')+f'>{L.upper()}</a>' for L,p in v.items())
         h=h.replace('</nav>',f'<span class=lang>{sw}</span></nav>',1)
     return h
 n=0
 for f in D.rglob('*.html'):
     h=f.read_text(); depth=len(f.relative_to(D).parts)-1; up='../'*depth
-    h=langs(f, h)
-    h=re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">','',h)
-    h=re.sub(r'<link href="https://fonts.googleapis.com/css2[^"]*" rel="?stylesheet"?>','',h)
+    L=re.search(r'<html lang="(\w+)"', h).group(1); T=ct[L]
+    h=langs(f, h, L)
     if 'rel="manifest"' not in h:
         h=re.sub(r'<link rel="stylesheet" href="[^"]*styles\.css">', lambda m: head(up)+m.group(0), h, count=1)
     h=LOGO.sub(lambda m: f'<a class=logo href="{m.group(1)}"><img src="{up}brand/{b["header_logo"]}" alt="{b["logo_alt"]}" width="184" height="40"></a>', h, count=1)
@@ -61,12 +61,17 @@ for f in D.rglob('*.html'):
         # header (+ breadcrumb + hero) sit in a full-width dark studio-lit band; the rest of the page is ivory
         h=h.replace('<div class=wrap><header>','<div class=top><div class=wrap><header>',1)
         m=re.search(r'(<div class=trust>|<section|<main)', h[h.index('</header>'):])
-        i=h.index('</header>')+m.start(); h=h[:i]+'</div></div><div class=wrap>'+h[i:]
+        main='' if m.group(1)=='<main' else '<main id=main>'
+        i=h.index('</header>')+m.start(); h=h[:i]+'</div></div><div class=wrap>'+main+h[i:]
+        h=h.replace('<main class=legal>','<main id=main class=legal>',1) if not main else h.replace('<footer>','</main><footer>',1)
+        h=h.replace('<body>',f'<body>\n<a class=skip href="#main">{T["ui_skip"]}</a>',1)
         if '<div class=hero>' in h: h=h.replace('</header>','</header><div class="bc-mark-graphite hero-mark" aria-hidden="true"></div>',1)
     if 'legal/privacy' not in h:
-        h=h.replace('</footer>',f' · <a href="{up}legal/privacy/index.html">Privacy</a> · <a href="{up}legal/terms/index.html">Booking terms</a></footer>',1)
+        en='' if L=='en' else ' hreflang="en"'  # the legal pages are English only
+        h=h.replace('</footer>',f' · <a href="{up}legal/privacy/index.html"{en}>{T["ui_privacy"]}</a> · <a href="{up}legal/terms/index.html"{en}>{T["ui_terms"]}</a></footer>',1)
     if 'id=bf' in h and 'bfconsent' not in h:
-        h=h.replace('<button class=btn type=submit>',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;margin:0">By sending this request you agree to our <a href="{up}legal/terms/index.html">booking terms</a>. See how we use your details in our <a href="{up}legal/privacy/index.html">privacy notice</a>.</p><button class=btn type=submit>',1)
+        consent=T['ui_consent'].format(terms=f'{up}legal/terms/index.html', privacy=f'{up}legal/privacy/index.html')
+        h=h.replace('<button class=btn type=submit>',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;margin:0">{consent}</p><button class=btn type=submit>',1)
     f.write_text(h); n+=1
 sm=(D/'sitemap.xml').read_text()
 if '/legal/' not in sm: (D/'sitemap.xml').write_text(sm.replace('</urlset>',f'<url><loc>{base}/legal/privacy/</loc></url><url><loc>{base}/legal/terms/</loc></url></urlset>'))

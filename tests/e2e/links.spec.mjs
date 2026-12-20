@@ -65,8 +65,32 @@ for (const [start, lang, expected] of [
     const box = await link.boundingBox();
     expect(box.width, 'tap target').toBeGreaterThanOrEqual(44);
     expect(box.height, 'tap target').toBeGreaterThanOrEqual(44);
+    const current = page.locator('header .lang a[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    expect((await current.innerText()).toLowerCase()).toBe(await page.locator('html').getAttribute('lang'));
+    expect(await current.evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('underline');
+    for (const a of await page.locator('header .lang a:not([aria-current])').all()) {
+      const l = (await a.innerText()).toLowerCase();
+      await expect(a).toHaveAttribute('lang', l);
+      await expect(a).toHaveAttribute('hreflang', l);
+    }
     await link.click();
     await expect(page).toHaveURL(expected);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+  });
+}
+
+// Tap targets: everything a thumb uses is at least 44px tall (and lang links 44px wide).
+for (const start of ['', 'pt/', 'cruise/dover/', 'pt/airports/heathrow/', 'es/events/goodwood/', 'events/', 'legal/terms/']) {
+  test(`tap targets are at least 44px on /${start}`, async ({ page }) => {
+    await page.goto(start || './');
+    const small = await page.evaluate(() => {
+      const sel = 'header nav a, header .lang a, .btn, summary, .crumb a, .portnav a, #qr, #qv, #qs, .chk, #bf input:not([type=hidden]):not([name=website]), #bf select';
+      return [...document.querySelectorAll(sel)].filter((el) => el.offsetParent !== null).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { what: el.tagName + ' ' + el.textContent.trim().slice(0, 30), h: r.height, w: r.width, lang: el.closest('.lang') !== null };
+      }).filter((t) => t.h < 44 || (t.lang && t.w < 44));
+    });
+    expect(small).toEqual([]);
   });
 }

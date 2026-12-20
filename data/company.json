@@ -24,6 +24,10 @@
   "Biggin Hill"
  ],
  "licence": "Licensed private hire operator (Hertsmere Borough Council, licence 375)",
+ "licence_local": {
+  "pt": "Operador licenciado de aluguer de viaturas com motorista (Hertsmere Borough Council, licença n.º 375)",
+  "es": "Operador con licencia de alquiler de vehículos con conductor (Hertsmere Borough Council, licencia n.º 375)"
+ },
  "brand": {
   "concept": "Crown of the Road: Camber (logo locked 2026-12-20; colour Graphite metal)",
   "brand_css": "tokens/tokens.css",

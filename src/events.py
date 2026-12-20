@@ -43,11 +43,10 @@ def page(ev):
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
     msg=f"Event booking request ({ev['name']}):%0ADate:%0APickup:%0APassengers:"
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in EVENTS if o is not ev)
-    mark=co['brand'].get('mark',''); fonts=co['brand'].get('fonts')
+    mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chauffeur for {e(ev['name'])} 2027 | {co['name']}</title><meta name="description" content="Private Mercedes chauffeur from London for {e(ev['name'])} 2027 ({e(ev['dates'])}). Fixed price, chauffeur waits all day.">
-<link rel="canonical" href="{url}"><link href="https://fonts.googleapis.com/css2?family={fonts}&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--fg);font-size:14px}}</style>
+<link rel="canonical" href="{url}"><link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}}</style>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Events</a> › {e(ev['name'])}</div>
@@ -61,10 +60,10 @@ def page(ev):
 <footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate. Event entry tickets not included.</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{e(o["name"])}</h3><p>{e(o["dates"])}</p><p><a href="{o["slug"]}/index.html">Details and price →</a></p></div>' for o in EVENTS)
-    mark=co['brand'].get('mark',''); fonts=co['brand'].get('fonts')
+    mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event chauffeur 2027: Ascot, Wimbledon, Goodwood, Silverstone | {co['name']}</title>
 <meta name="description" content="Private Mercedes chauffeur from London for Royal Ascot, Wimbledon, Goodwood, the British Grand Prix and weddings in 2027. Event day from £{EV}."><link rel="canonical" href="{base}/events/">
-<link href="https://fonts.googleapis.com/css2?family={fonts}&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"></head><body>
+<link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../cruise/index.html">Cruise</a></nav></header>
 <div class=hero><div class=kicker>Events 2027</div><h1>The British summer, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event day from £{EV} in a V-Class.</p></div>
 <section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""

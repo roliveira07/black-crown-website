@@ -33,8 +33,8 @@
   "why_h": "Why travellers choose Black Crown",
   "why": [
    [
-    "Experienced, vetted chauffeurs",
-    "Every chauffeur is licensed, insured and vetted, with years of experience driving executives, families and VIPs in London."
+    "Licensed, insured and vetted chauffeurs",
+    "Our chauffeurs and vehicles are licensed and insured for private hire."
    ],
    [
     "Space for everyone",
@@ -111,11 +111,17 @@
   "q_note": "Includes parking, airport charges, Congestion Charge, meet and greet and waiting time. Child seats free.",
   "q_v": "V-Class (up to 6 passengers)",
   "q_s": "S-Class (up to 3 passengers)",
-  "q_summary": "Quote"
+  "q_summary": "Quote",
+  "nav_airports": "Airports",
+  "nav_events": "Events",
+  "ui_skip": "Skip to content",
+  "ui_consent": "By sending this request you agree to our <a href=\"{terms}\">booking terms</a>. See how we use your details in our <a href=\"{privacy}\">privacy notice</a>.",
+  "ui_privacy": "Privacy",
+  "ui_terms": "Booking terms"
  },
  "pt": {
   "lang": "pt",
-  "title": "Black Crown | Motorista privado em Londres que fala português",
+  "title": "Black Crown | Motorista privado em Londres, reservas em português",
   "desc": "Motorista privado em Londres com Mercedes Classe V e Classe S. Preços fixos para Heathrow, Gatwick, cruzeiros em Southampton e jatos privados. Falamos português.",
   "nav": [
    "Preços",
@@ -126,7 +132,7 @@
    "Reservar"
   ],
   "hero_kicker": "Motoristas Executivos · Londres",
-  "hero": "O seu motorista privado em Londres — fala português",
+  "hero": "O seu motorista privado em Londres — reservas em português",
   "hero_sub": "Mercedes Classe V para até 6 passageiros e 7 malas, ou Classe S para executivos. Preços fixos, sem surpresas.",
   "cta": "Pedir orçamento no WhatsApp",
   "cta2": "Ver preços",
@@ -147,8 +153,8 @@
   "why_h": "Porquê a Black Crown",
   "why": [
    [
-    "Motoristas experientes e verificados",
-    "Todos os motoristas são licenciados, segurados e verificados, com anos de experiência a conduzir executivos, famílias e VIPs em Londres."
+    "Motoristas licenciados, com seguro e verificados",
+    "Os nossos motoristas e viaturas estão licenciados e têm seguro para aluguer com motorista."
    ],
    [
     "Espaço para todos",
@@ -213,11 +219,17 @@
   "q_note": "Inclui estacionamento, taxas de aeroporto, Congestion Charge, receção e tempo de espera. Cadeiras de criança grátis.",
   "q_v": "Classe V (até 6 passageiros)",
   "q_s": "Classe S (até 3 passageiros)",
-  "q_summary": "Orçamento"
+  "q_summary": "Orçamento",
+  "nav_airports": "Aeroportos",
+  "nav_events": "Eventos",
+  "ui_skip": "Saltar para o conteúdo",
+  "ui_consent": "Ao enviar este pedido, aceita as nossas <a href=\"{terms}\" hreflang=\"en\">condições de reserva</a> (em inglês). Veja como usamos os seus dados na nossa <a href=\"{privacy}\" hreflang=\"en\">política de privacidade</a> (em inglês).",
+  "ui_privacy": "Privacidade (em inglês)",
+  "ui_terms": "Condições de reserva (em inglês)"
  },
  "es": {
   "lang": "es",
-  "title": "Black Crown | Chófer privado en Londres que habla español",
+  "title": "Black Crown | Chófer privado en Londres, reservas en español",
   "desc": "Chófer privado en Londres con Mercedes Clase V y Clase S. Precios fijos para Heathrow, Gatwick, cruceros en Southampton y jets privados. Hablamos español.",
   "nav": [
    "Precios",
@@ -228,7 +240,7 @@
    "Reservar"
   ],
   "hero_kicker": "Chóferes Ejecutivos · Londres",
-  "hero": "Su chófer privado en Londres — habla español",
+  "hero": "Su chófer privado en Londres — reservas en español",
   "hero_sub": "Mercedes Clase V para hasta 6 pasajeros y 7 maletas, o Clase S para ejecutivos. Precios fijos, sin sorpresas.",
   "cta": "Pedir presupuesto por WhatsApp",
   "cta2": "Ver precios",
@@ -249,8 +261,8 @@
   "why_h": "Por qué Black Crown",
   "why": [
    [
-    "Chóferes experimentados y verificados",
-    "Todos los chóferes tienen licencia, seguro y verificación, con años de experiencia llevando a ejecutivos, familias y VIP en Londres."
+    "Chóferes con licencia, seguro y verificados",
+    "Nuestros chóferes y vehículos tienen licencia y seguro para alquiler con conductor."
    ],
    [
     "Espacio para todos",
@@ -315,6 +327,12 @@
   "q_note": "Incluye aparcamiento, tasas de aeropuerto, Congestion Charge, recepción y tiempo de espera. Sillas infantiles gratis.",
   "q_v": "Clase V (hasta 6 pasajeros)",
   "q_s": "Clase S (hasta 3 pasajeros)",
-  "q_summary": "Presupuesto"
+  "q_summary": "Presupuesto",
+  "nav_airports": "Aeropuertos",
+  "nav_events": "Eventos",
+  "ui_skip": "Saltar al contenido",
+  "ui_consent": "Al enviar esta solicitud, acepta nuestras <a href=\"{terms}\" hreflang=\"en\">condiciones de reserva</a> (en inglés). Consulte cómo usamos sus datos en nuestro <a href=\"{privacy}\" hreflang=\"en\">aviso de privacidad</a> (en inglés).",
+  "ui_privacy": "Privacidad (en inglés)",
+  "ui_terms": "Condiciones de reserva (en inglés)"
  }
 }
