@@ -1,0 +1,39 @@
+// Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
+import { test, expect } from '@playwright/test';
+import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal } from './helpers.mjs';
+
+const keyOf = (p) => p.replace(/^(pt|es)\//, '');
+
+test('the sitemap lists all 62 pages', () => {
+  expect(sitemapPaths.length).toBe(62);
+  expect(new Set(sitemapPaths).size).toBe(sitemapPaths.length);
+});
+
+for (const p of sitemapPaths) {
+  test(`renders /${p}`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await blockExternal(page);
+    const res = await page.goto(p || './');
+    expect(res.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', langOf(p));
+    expect((await page.title()).trim().length).toBeGreaterThan(10);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', LIVE_BASE + p);
+
+    // hreflang: every translation of this page in the sitemap is listed, including the page itself.
+    const translations = sitemapPaths.filter((q) => keyOf(q) === keyOf(p));
+    const alternates = await page.locator('link[rel=alternate][hreflang]').evaluateAll((ls) =>
+      ls.map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')]));
+    if (translations.length > 1) {
+      expect(alternates.sort()).toEqual(translations.map((q) => [langOf(q), LIVE_BASE + q]).sort());
+    } else {
+      expect(alternates).toEqual([]); // single-language page (legal): no alternates to point at
+    }
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, 'no horizontal scroll').toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}

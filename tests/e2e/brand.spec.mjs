@@ -1,0 +1,137 @@
+// The locked brand is applied: lock-up logo (never live text), icons and manifest, tokens, fonts, no gold or bright colours.
+import { test, expect } from '@playwright/test';
+import { LIVE_BASE } from './helpers.mjs';
+
+const BLACK = '#0B0B0C';
+const SAMPLE = ['', 'pt/', 'es/', 'cruise/dover/', 'pt/events/goodwood/', 'es/airports/', 'legal/terms/'];
+const hasHero = (p) => !p.startsWith('legal/');
+
+/** Width and height from a PNG header. */
+const pngSize = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+
+for (const p of SAMPLE) {
+  test.describe(`brand on /${p}`, () => {
+    test.beforeEach(async ({ page }) => { await page.goto(p || './'); await page.evaluate(() => document.fonts.ready); });
+
+    test('header uses the horizontal lock-up, not live text', async ({ page }) => {
+      const img = page.locator('header a.logo img');
+      await expect(img).toHaveCount(1);
+      expect(await img.getAttribute('src')).toMatch(/brand\/logo\/lockup-horizontal-ivory\.svg$/);
+      await expect(img).toHaveAttribute('alt', 'Black Crown');
+      expect(await img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBeTruthy();
+      const box = await img.boundingBox();
+      expect(box.width, 'lock-up minimum size').toBeGreaterThanOrEqual(120);
+      expect((await page.locator('header a.logo').innerText()).trim()).toBe('');
+      expect(await page.locator('header').innerText()).not.toMatch(/BLACK CROWN/i);
+      // ivory lock-up sits on the black band
+      expect(await page.locator('.top').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 11, 12)');
+    });
+
+    test('favicons, apple-touch icon, manifest and theme colour', async ({ page, request, baseURL }) => {
+      const head = await page.evaluate(() => ({
+        icons: [...document.querySelectorAll('link[rel=icon]')].map((l) => [l.href, l.type, l.sizes.value]),
+        apple: document.querySelector('link[rel=apple-touch-icon]')?.href,
+        manifest: document.querySelector('link[rel=manifest]')?.href,
+        theme: document.querySelector('meta[name=theme-color]')?.content,
+        og: document.querySelector('meta[property="og:image"]')?.content,
+      }));
+      expect(head.theme).toBe(BLACK);
+      expect(head.icons.map((i) => i[0].split('/').pop())).toEqual(['favicon.ico', 'favicon.svg']);
+      expect(head.icons[1][1]).toBe('image/svg+xml');
+      for (const [href] of head.icons) expect((await request.get(href)).status()).toBe(200);
+      const apple = await request.get(head.apple);
+      expect(apple.status()).toBe(200);
+      expect(pngSize(await apple.body())).toEqual([180, 180]);
+
+      const res = await request.get(head.manifest);
+      expect(res.status()).toBe(200);
+      const man = JSON.parse(await res.text());
+      expect(man.theme_color).toBe(BLACK);
+      expect(man.background_color).toBe(BLACK);
+      expect(man.icons.map((i) => [i.sizes, i.purpose])).toEqual([['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]);
+      for (const icon of man.icons) {
+        expect(icon.src.startsWith('/'), 'manifest paths must be relative on GitHub Pages').toBeFalsy();
+        const r = await request.get(new URL(icon.src, head.manifest).href);
+        expect(r.status()).toBe(200);
+        expect(pngSize(await r.body()).join('x')).toBe(icon.sizes);
+      }
+
+      expect(head.og).toBe(LIVE_BASE + 'og-image-1200x630.png');
+      const og = await request.get(new URL(head.og.slice(LIVE_BASE.length), baseURL).href);
+      expect(og.status()).toBe(200);
+      expect(pngSize(await og.body())).toEqual([1200, 630]);
+    });
+
+    test('tokens and fonts: Jost body, Tenor Sans headings, Jost caps nav', async ({ page }) => {
+      const t = await page.evaluate(() => {
+        const cs = (s) => getComputedStyle(document.querySelector(s));
+        const nav = document.querySelector('header .lang a') || document.querySelector('header nav a');
+        return {
+          token: getComputedStyle(document.documentElement).getPropertyValue('--bc-black').trim(),
+          body: cs('body').fontFamily, bodyBg: cs('body').backgroundColor, bodyFg: cs('body').color,
+          h1: cs('h1').fontFamily, h1w: cs('h1').fontWeight,
+          nav: [getComputedStyle(nav).fontFamily, getComputedStyle(nav).fontWeight, getComputedStyle(nav).textTransform, getComputedStyle(nav).letterSpacing, getComputedStyle(nav).fontSize],
+          jost: document.fonts.check('400 16px Jost') && document.fonts.check('500 16px Jost'),
+          tenor: document.fonts.check('400 40px "Tenor Sans"'),
+          loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
+        };
+      });
+      expect(t.token).toBe(BLACK);
+      expect(t.body).toMatch(/^"?Jost"?,/);
+      expect(t.h1).toMatch(/^"?Tenor Sans"?,/);
+      expect(t.h1w).toBe('400');
+      expect(t.bodyBg).toBe('rgb(244, 241, 234)'); // ivory
+      expect(t.bodyFg).toBe('rgb(11, 11, 12)');    // black
+      expect(t.nav[0]).toMatch(/^"?Jost"?,/);
+      expect(t.nav.slice(1, 3)).toEqual(['500', 'uppercase']);
+      expect(parseFloat(t.nav[3]) / parseFloat(t.nav[4])).toBeCloseTo(0.16, 2);
+      expect(t.jost && t.tenor).toBeTruthy();
+      expect(t.loaded).toEqual(expect.arrayContaining(['Jost', 'Tenor Sans']));
+    });
+
+    test('graphite only on the hero mark; no gold or bright colours; text in black, ivory or ink muted', async ({ page }) => {
+      const mark = page.locator('.hero-mark');
+      if (hasHero(p)) {
+        await expect(mark).toHaveCount(1);
+        await expect(mark).toHaveClass(/bc-mark-graphite/);
+        const s = await mark.evaluate((e) => ({ mask: getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage, bg: getComputedStyle(e).backgroundImage, w: e.getBoundingClientRect().width }));
+        expect(s.mask).toMatch(/brand\/logo\/symbol-black\.svg/);
+        expect(s.bg).toMatch(/^linear-gradient/);
+        expect(s.w).toBeGreaterThanOrEqual(80);
+        const maskUrl = /url\("?([^")]+)"?\)/.exec(s.mask)[1];
+        expect((await page.request.get(maskUrl)).status()).toBe(200);
+      } else {
+        await expect(mark).toHaveCount(0);
+      }
+
+      const found = await page.evaluate(() => {
+        const rgb = (s) => [...s.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
+        const chroma = ([r, g, b, a = 1]) => (a === 0 ? 0 : (Math.max(r, g, b) - Math.min(r, g, b)) / 255);
+        const bright = []; const textColours = new Set(); const gradients = [];
+        for (const el of document.querySelectorAll('body *')) {
+          const cs = getComputedStyle(el);
+          for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor', 'outlineColor', 'backgroundImage']) {
+            for (const c of rgb(cs[prop])) if (chroma(c) > 0.12) bright.push(`${el.tagName}.${el.className} ${prop} ${cs[prop]}`);
+          }
+          if (cs.backgroundImage.includes('gradient') && !el.classList.contains('top') && !el.classList.contains('bc-mark-graphite')) gradients.push(el.tagName + '.' + el.className);
+          const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (ownText && el.offsetParent !== null) textColours.add(cs.color.replace(/rgba?\((\d+), (\d+), (\d+).*/, '$1,$2,$3'));
+        }
+        return { bright, textColours: [...textColours], gradients };
+      });
+      expect(found.bright, 'gold or bright accent colours').toEqual([]);
+      expect(found.gradients, 'gradients only on the hero band and the graphite mark').toEqual([]);
+      const allowed = ['11,11,12', '244,241,234', '92,90,85']; // black, ivory, ink muted
+      expect(found.textColours.filter((c) => !allowed.includes(c)), 'text colours').toEqual([]);
+    });
+  });
+}
+
+test('the brand files the site ships are the vendored kit', async ({ request, baseURL }) => {
+  for (const f of ['favicon-16.svg', 'favicon-32.svg', 'brand/tokens.css', 'brand/logo/symbol-black.svg', 'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/tenor-sans-latin-400-normal.woff2']) {
+    expect((await request.get(new URL(f, baseURL).href)).status(), f).toBe(200);
+  }
+  const css = await (await request.get(new URL('styles.css', baseURL).href)).text();
+  expect(css).not.toMatch(/Syncopate|'Inter'|fonts\.googleapis|gold/i);
+  expect(css).not.toMatch(/#[0-9a-f]{6}\b/i); // colours come from tokens.css only
+});

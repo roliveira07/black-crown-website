@@ -1,0 +1,102 @@
+// Booking form on the homepages: validation, honeypot, WhatsApp fallback and the booking endpoint POST.
+// Fixture data is obviously fake (example.com, an Ofcom drama number, a made-up flight).
+import { test, expect } from '@playwright/test';
+import { company } from './helpers.mjs';
+
+const FAKE = {
+  name: 'Test Passenger', email: 'test.passenger@example.com', phone: '07700 900123', date: '2027-03-01', time: '09:30',
+  from: 'Test Terminal 5', to: 'Test Hotel W1', pax: '2', flight: 'XX0000', notes: 'E2E test booking',
+};
+const FIELDS = ['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight', 'vehicle', 'notes', 'website', 'lang'];
+const ENDPOINT = 'https://booking.invalid/exec'; // .invalid never resolves; the test answers it
+
+async function fill(page) {
+  for (const [k, v] of Object.entries(FAKE)) await page.fill(`#bf [name=${k}]`, v);
+  await page.selectOption('#bf [name=vehicle]', 'V-Class');
+}
+/** Serves the page with a booking endpoint configured, as if data/company.json had one. */
+async function withEndpoint(page, url) {
+  await page.route(url, async (route) => {
+    const res = await route.fetch();
+    const html = await res.text();
+    expect(html).toContain('ep=""');
+    await route.fulfill({ response: res, body: html.replace('ep=""', `ep="${ENDPOINT}"`) });
+  });
+}
+
+test('the site is built with no booking endpoint (WhatsApp fallback) until one is configured', () => {
+  expect(company.booking_endpoint).toBe('');
+});
+
+for (const lang of ['en', 'pt', 'es']) {
+  const path = lang === 'en' ? './' : `${lang}/`;
+  const pagePattern = lang === 'en' ? /\/docs\/(index\.html)?$/ : new RegExp(`/docs/${lang}/(index\\.html)?$`);
+
+  test.describe(`booking form (${lang})`, () => {
+    test('required fields block an empty submit', async ({ page }) => {
+      await page.goto(path);
+      let left = false;
+      page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) left = true; });
+      await page.click('#bf button[type=submit]');
+      const invalid = await page.locator('#bf :invalid').evaluateAll((els) => els.map((e) => e.name));
+      expect(invalid).toEqual(['name', 'email', 'date', 'time', 'from', 'to']);
+      await page.fill('#bf [name=email]', 'not-an-email');
+      await page.click('#bf button[type=submit]');
+      expect(await page.locator('#bf [name=email]').evaluate((e) => e.validity.typeMismatch)).toBeTruthy();
+      expect(left).toBeFalsy();
+      await expect(page).toHaveURL(pagePattern);
+    });
+
+    test('honeypot is hidden from people and skipped by keyboard', async ({ page }) => {
+      await page.goto(path);
+      const hp = page.locator('#bf [name=website]');
+      await expect(hp).toHaveAttribute('tabindex', '-1');
+      await expect(hp).toHaveAttribute('aria-hidden', 'true');
+      await expect(hp).toHaveAttribute('autocomplete', 'off');
+      await expect(hp).not.toBeInViewport();
+      await expect(page.locator('#bf input[type=hidden][name=lang]')).toHaveValue(lang);
+    });
+
+    test('with no endpoint, submit opens WhatsApp with the request text', async ({ page }) => {
+      await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>wa</title>' }));
+      await page.goto(path);
+      await fill(page);
+      const [req] = await Promise.all([page.waitForRequest(/^https:\/\/wa\.me\//), page.click('#bf button[type=submit]')]);
+      const url = new URL(req.url());
+      expect(url.pathname).toBe(`/${company.whatsapp}`);
+      const text = url.searchParams.get('text');
+      expect(text.startsWith('Booking request:\n')).toBeTruthy();
+      for (const v of Object.values(FAKE)) expect(text).toContain(v);
+      expect(text).toContain('V-Class');
+      expect(text.split('\n')).not.toContain(lang); // lang and honeypot are not sent to WhatsApp
+    });
+
+    test('with an endpoint, submit POSTs the form fields and shows the confirmation', async ({ page }) => {
+      await withEndpoint(page, pagePattern);
+      let body = null;
+      await page.route(ENDPOINT, (r) => { body = r.request().postData(); return r.fulfill({ status: 200, body: 'ok' }); });
+      await page.goto(path);
+      await fill(page);
+      await page.click('#bf button[type=submit]');
+      await expect(page.locator('#bfmsg')).toBeVisible();
+      await expect(page.locator('#bf')).toBeHidden();
+      const sent = new URLSearchParams(body);
+      expect([...sent.keys()]).toEqual(FIELDS);
+      for (const [k, v] of Object.entries(FAKE)) expect(sent.get(k)).toBe(v);
+      expect(sent.get('vehicle')).toBe('V-Class');
+      expect(sent.get('website')).toBe('');
+      expect(sent.get('lang')).toBe(lang);
+    });
+
+    test('with an endpoint that fails, the form stays and says so', async ({ page }) => {
+      await withEndpoint(page, pagePattern);
+      await page.route(ENDPOINT, (r) => r.abort('failed'));
+      await page.goto(path);
+      await fill(page);
+      await page.click('#bf button[type=submit]');
+      await expect(page.locator('#bfmsg')).toBeVisible();
+      await expect(page.locator('#bf')).toBeVisible();
+      await expect(page.locator('#bf button[type=submit]')).toBeEnabled();
+    });
+  });
+}

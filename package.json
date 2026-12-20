@@ -1,0 +1,11 @@
+{
+  "name": "black-crown-website",
+  "private": true,
+  "description": "Black Crown Executive Chauffeurs website: static site built by src/*.py into docs/. Node is only used for the end-to-end tests.",
+  "scripts": {
+    "e2e": "playwright test --config tests/e2e/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
