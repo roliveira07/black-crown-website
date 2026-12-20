@@ -18,7 +18,8 @@ found they read as clip-art, so they must not go live. Replace them with real ph
 ## Going live
 1. Save the cut-outs here (for example `v-class.webp`, `s-class.webp`).
 2. In `data/company.json` → `brand.cars`, set each car's `src` and its pixel `w`/`h` (the photo's own proportions).
-   Only the data file and the images change; the layout (`.cars`, `.car-v`, `.car-s` in `src/build.py`) adapts.
+   The data file and the images are usually all that change. If the photos' proportions differ a lot from the
+   placeholders, the `.cars` aspect-ratio and the `.car-v`/`.car-s` widths in `src/build.py` may need adjusting to them.
 3. Set `brand.cars.enabled` to `true`, run `./build.sh` and `npm run e2e`.
 4. The cars slide in; nothing inside the images animates.
 

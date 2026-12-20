@@ -1,4 +1,4 @@
-"""Cross-cutting finish: brand (tokens, self-hosted fonts, logo lock-up, hero mark, icons, manifest), legal links in every footer,
+"""Cross-cutting finish: brand (tokens, self-hosted fonts, logo lock-up, icons, manifest), legal links in every footer,
 form consent line. Run last. Brand files come from brand/ (vendored kit); see brand/README.md."""
 import pathlib, re, shutil, json, os
 R=pathlib.Path(__file__).resolve().parent.parent; D=R/'docs'; K=R/'brand'
