@@ -66,11 +66,11 @@ for (const lang of ['en', 'pt', 'es']) {
       expect(url.pathname).toBe(`/${company.whatsapp}`);
       const text = url.searchParams.get('text');
       const c = content[lang];
-      const LABEL = { name: 'f_name', email: 'f_mail', phone: 'f_phone', date: 'f_date', time: 'f_time', from: 'f_from', to: 'f_to', pax: 'f_pax', flight: 'f_flight', notes: 'f_notes' };
+      const LABEL = { name: 'f_name', email: 'f_mail', phone: 'f_phone', date: 'f_date', time: 'f_time', from: 'f_from', to: 'f_to', pax: 'f_pax', flight: 'f_flight', notes: 'wa_notes' };
       // one labelled line per field, header and labels in the page language; the vehicle as the visitor saw it
       expect(text.split('\n')).toEqual([c.wa_form,
         ...['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight'].map((k) => `${c[LABEL[k]]}: ${FAKE[k]}`),
-        `${c.f_vehicle}: ${c.q_v}`, `${c.f_notes}: ${FAKE.notes}`]);
+        `${c.f_vehicle}: ${c.q_v}`, `${c.wa_notes}: ${FAKE.notes}`]);
       if (lang !== 'en') expect(text.match(/\b(Booking|request|Name|Phone|Date|Time|Pickup|Destination|Passengers|Flight|Vehicle|Notes|V-Class)\b/)?.[0] ?? null).toBeNull();
     });
 

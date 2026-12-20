@@ -7,7 +7,7 @@ usd = lambda g: round(g * pr['usd_rate'])
 fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr']['v']), 'sou_v': P['sou']['v'], 'soulhr_v': P['sou-lhr']['v'], 'fab_v': P['fab']['v'], 'fab_s': P['fab']['s']}
 EXTRA_STOP=15; NIGHT=20
 # WhatsApp fallback of the booking form: one labelled line per field, labels from content.json (lang and the honeypot are left out)
-WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'f_notes'}
+WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'wa_notes'}
 # .logo img margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
@@ -25,7 +25,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1
 .cars{position:absolute;right:20px;top:calc(50% + 34px);transform:translateY(-50%);width:min(34vw,440px);aspect-ratio:2/1;pointer-events:none}
 .car{position:absolute;height:auto;animation:bc-drive 1.4s cubic-bezier(.16,.84,.3,1) both}.car-v{width:86%;left:0;top:0}.car-s{width:74%;right:0;bottom:0;animation-delay:.25s}
 @keyframes bc-drive{from{transform:translateX(100vw)}to{transform:none}}@media(prefers-reduced-motion:reduce){.car{animation:none}}
-@media(min-width:861px){.top .hero{max-width:min(600px,56%)}}@media(max-width:860px){.hero{padding-top:24px}.hero:has(+.cars){padding-bottom:8px}.cars{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:300px;margin:0 0 32px}}
+@media(min-width:861px){.top .hero{max-width:680px}.top .hero .sub{max-width:600px}.top .wrap:has(.cars) .hero{max-width:min(600px,56%)}}@media(max-width:860px){.hero{padding-top:24px}.hero:has(+.cars){padding-bottom:8px}.cars{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:300px;margin:0 0 32px}}
 .kicker{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase}
 h1{font:400 clamp(34px,5.6vw,58px)/1.12 var(--bc-font-display);margin:14px 0 18px}h2{font:400 clamp(26px,3.6vw,38px)/1.2 var(--bc-font-display);margin:0 0 14px}
 .sub{max-width:640px;font-size:18px;color:var(--bc-ink-muted)}.top .sub{color:inherit;opacity:.88}.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}

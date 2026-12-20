@@ -118,7 +118,8 @@
   "ui_consent": "By sending this request you agree to our <a href=\"{terms}\">booking terms</a>. See how we use your details in our <a href=\"{privacy}\">privacy notice</a>.",
   "ui_privacy": "Privacy",
   "ui_terms": "Booking terms",
-  "wa_form": "Booking request:"
+  "wa_form": "Booking request:",
+  "wa_notes": "Notes"
  },
  "pt": {
   "lang": "pt",
@@ -227,7 +228,8 @@
   "ui_consent": "Ao enviar este pedido, aceita as nossas <a href=\"{terms}\" hreflang=\"en\">condições de reserva</a> (em inglês). Veja como usamos os seus dados na nossa <a href=\"{privacy}\" hreflang=\"en\">política de privacidade</a> (em inglês).",
   "ui_privacy": "Privacidade (em inglês)",
   "ui_terms": "Condições de reserva (em inglês)",
-  "wa_form": "Pedido de reserva:"
+  "wa_form": "Pedido de reserva:",
+  "wa_notes": "Notas"
  },
  "es": {
   "lang": "es",
@@ -336,6 +338,7 @@
   "ui_consent": "Al enviar esta solicitud, acepta nuestras <a href=\"{terms}\" hreflang=\"en\">condiciones de reserva</a> (en inglés). Consulte cómo usamos sus datos en nuestro <a href=\"{privacy}\" hreflang=\"en\">aviso de privacidad</a> (en inglés).",
   "ui_privacy": "Privacidad (en inglés)",
   "ui_terms": "Condiciones de reserva (en inglés)",
-  "wa_form": "Solicitud de reserva:"
+  "wa_form": "Solicitud de reserva:",
+  "wa_notes": "Notas"
  }
 }

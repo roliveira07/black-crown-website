@@ -26,6 +26,10 @@ for (const p of SAMPLE) {
           inkLeft: r.left + min / 4 };
       });
       expect(g.header, 'header height').toBeLessThanOrEqual(100);
+      if (p === 'pt/' && page.viewportSize().width === 1280) {
+        const lines = await page.locator('.hero h1').evaluate((h) => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+        expect(lines, 'PT headline lines at 1280').toBeLessThanOrEqual(3.05);
+      }
       for (const part of [g.nav, g.lang].filter(Boolean)) expect(Math.abs(part.top + part.height / 2 - (g.logo.top + g.logo.height / 2))).toBeLessThan(8);
       expect(Math.abs(g.inkLeft - g.h1.left), 'logo ink starts where the content starts').toBeLessThanOrEqual(1);
     });
