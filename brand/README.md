@@ -6,4 +6,4 @@ If the kit changes there, copy the changed files here and run `./build.sh`. Neve
 - `logo/` lock-ups and symbol (SVG, wordmark already outlined)
 - `icons/` favicons, app icons, `site.webmanifest`, `og-image-1200x630.png` (copied to the root of `docs/` by `src/postbuild.py`)
 - `tokens/tokens.css` colours and fonts (copied to `docs/brand/tokens.css`)
-- `fonts/` Tenor Sans 400, Jost 400/500 (latin, woff2, from @fontsource 5.3.1, SIL Open Font License 1.1, licence texts alongside)
+- `fonts/` Tenor Sans 400, Jost 400/500 (latin, woff2, from @fontsource 5.3.1, SIL Open Font License 1.1, licence texts alongside; the full copyright notices are also embedded in each font file)
