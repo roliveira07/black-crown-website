@@ -1,16 +1,16 @@
-const fs=require('fs'); global.Session={getEffectiveUser:()=>({getEmail:()=>'owner@example.test'})}; const sent=[], bodies=[], notes={}; let rows=[];
+const fs=require('fs'); global.Session={getEffectiveUser:()=>({getEmail:()=>'owner@example.test'})}; const sent=[], bodies=[], ownerBodies=[], notes={}; let rows=[];
 let prow=[];const psheet={getName:()=>'Partners',getLastRow:()=>prow.length,setFrozenRows(){},appendRow:r=>prow.push(r.slice()),getRange:(r,c,nr,nc)=>({setValues(v){prow[r-1]=v[0];return this},setFontWeight(){},setNote(){},setDataValidation(){},getValues:()=>{const o=[];for(let i=0;i<(nr||1);i++)o.push((prow[r-1+i]||[]).slice(c-1,c-1+(nc||1)));return o},setValue(v){prow[r-1][c-1]=v}})};
 global.SpreadsheetApp={getActive:()=>({getSheetByName:n=>n==='Partners'?psheet:sheet,insertSheet:n=>n==='Partners'?psheet:sheet}),newDataValidation:()=>({requireValueInList(){return{build(){}}}})};
 const sheet={getName:()=>'Bookings',getLastRow:()=>rows.length,setFrozenRows(){},appendRow:r=>rows.push(r.slice()),
  getRange:(r,c,nr,nc)=>({setValues(v){rows[r-1]=v[0];return this},setFontWeight(){},setNote(n){notes[c]=n;return this},setDataValidation(){},
   getValues:()=>{const out=[];for(let i=0;i<(nr||1);i++)out.push((rows[r-1+i]||[]).slice(c-1,c-1+(nc||1)));return out},
   setValue(v){rows[r-1][c-1]=v}})};
-global.MailApp={sendEmail:(a,b,c)=>{sent.push(typeof a==='object'?a.subject+' -> '+a.to:b+' -> '+a); if(typeof a==='object') bodies.push(a.body);}};
+global.MailApp={sendEmail:(a,b,c)=>{sent.push(typeof a==='object'?a.subject+' -> '+a.to:b+' -> '+a); if(typeof a==='object') bodies.push(a.body); else ownerBodies.push(c);}};
 global.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
 global.ContentService={createTextOutput:s=>s};
 global.ScriptApp={getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:()=>({forSpreadsheet(){return this},onEdit(){return this},timeBased(){return this},everyHours(){return this},create(){}})};
 global.Utilities={formatDate:(d,tz,f)=>{const p=n=>String(n).padStart(2,'0');if(f==='H')return String(d.getHours());if(f==='HH:mm')return p(d.getHours())+':'+p(d.getMinutes());if(f==='yyyy-MM-dd')return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());return 'X'}};
-eval(fs.readFileSync(__dirname+'/../Code.gs','utf8')+';global.T={setup,doPost,onStatusEdit,hourly,checkExpiries_,SETTINGS,COLS,PCOLS,MSG};');
+eval(fs.readFileSync(__dirname+'/../Code.gs','utf8')+';global.T={setup,doPost,onStatusEdit,hourly,checkExpiries_,SETTINGS,COLS,PCOLS,MSG,LIMITS};');
 const assert=require('assert');
 T.setup();
 assert.match(notes[T.COLS.indexOf('Chauffeur')+1]||'', /first name only/i, 'Chauffeur column note');
@@ -66,11 +66,30 @@ const at=(row,c)=>row[T.COLS.indexOf(c)];
 { const {row}=post({name:'N'.repeat(200), email:'a'.repeat(100)+'@example.com', phone:'7'.repeat(50), from:'F'.repeat(900), to:'T'.repeat(900), notes:'x'.repeat(900)});
   assert.ok(row, 'long values are capped, not rejected');
   assert.deepStrictEqual(['Name','Phone','From','To','Notes'].map(c=>String(at(row,c)).length), [80,30,500,500,500]); }
-{ const {res,row}=post({email:'a'.repeat(120)+'@example.com'}); assert.strictEqual(res,'invalid email'); assert.strictEqual(row,null); }
-for (const email of ['not-an-email','a@b','a b@example.com','x@example.com\nBcc: y@example.com']) {
-  const {res,row,mail}=post({email}); assert.strictEqual(res,'invalid email', email); assert.strictEqual(row,null); assert.deepStrictEqual(mail,[]); }
-for (const date of ['22/12/2026','2026-13-01','tomorrow','']) { const {res,row}=post({date}); assert.strictEqual(res,'invalid date', date); assert.strictEqual(row,null); }
-for (const time of ['9am','25:00','09:60','']) { const {res,row}=post({time}); assert.strictEqual(res,'invalid time', time); assert.strictEqual(row,null); }
+// Nothing the client typed loses the booking (the form posts no-cors and always shows success): the row is written and
+// the owner alerted with a flag; only the client ack is skipped for a bad email.
+const ownerAlert=(mail)=>mail.filter(x=>/^New booking request .* -> owner@example\.test$/.test(x));
+const clientMail=(mail)=>mail.filter(x=>!/-> owner@example\.test$/.test(x));
+for (const email of ['a'.repeat(120)+'@example.com','not-an-email','a@b','a b@example.com','x@example.com\nBcc: y@example.com']) {
+  const {res,row,mail}=post({email, phone:'+44 7000 000000'});
+  assert.strictEqual(res,'ok', email); assert.ok(row, 'row written for '+email);
+  assert.strictEqual(ownerAlert(mail).length, 1, 'owner alerted for '+email); assert.deepStrictEqual(clientMail(mail), [], 'no ack to '+email);
+  assert.match(ownerBodies[ownerBodies.length-1], /^Email looks invalid: contact by phone$/m);
+  assert.strictEqual(at(row,'Email'), '', 'a bad address never reaches the Email column (confirm/reminder would fail on it)');
+  assert.ok(String(at(row,'Notes')).includes('Email as typed: '), 'the owner still sees what was typed');
+  assert.doesNotMatch(String(at(row,'Notes')), /[\r\n]/); }
+for (const [date,time] of [['22/12/2026','09:00'],['2026-13-01','09:00'],['tomorrow','09:00'],['',''],[ds,'9am'],[ds,'25:00'],[ds,'09:60'],['=1+1'+'x'.repeat(40),'09:00']]) {
+  const {res,row,mail}=post({date,time});
+  assert.strictEqual(res,'ok', date+' '+time); assert.ok(row, 'row written for '+date+' '+time);
+  assert.strictEqual(ownerAlert(mail).length, 1); assert.match(ownerBodies[ownerBodies.length-1], /^Date\/time needs checking$/m);
+  assert.ok(String(at(row,'Pickup date')).replace(/^'/,'').length <= 20 && String(at(row,'Pickup time')).length <= 20, 'raw date/time capped at 20');
+  if (date.startsWith('=')) assert.ok(String(at(row,'Pickup date')).startsWith("'="), 'raw date is sheet-safe'); }
+{ const {mail}=post({}); assert.doesNotMatch(ownerBodies[ownerBodies.length-1], /needs checking|looks invalid/); assert.strictEqual(clientMail(mail).length, 1, 'valid request: ack sent'); }
+{ const {row}=post({name:'Ann\r\nBcc: x@example.com', from:'A\nB'}); assert.strictEqual(at(row,'Name'), 'Ann Bcc: x@example.com'); assert.strictEqual(at(row,'From'), 'A B'); }
+// the form's maxlength values are the same as the backend's caps
+{ const lim=T.LIMITS; const html=fs.readFileSync(__dirname+'/../../docs/index.html','utf8');
+  for (const k of ['name','email','phone','from','to','pax','flight','notes']) assert.ok(new RegExp('<input name='+k+'[^>]*maxlength='+lim[k]+'[ >]').test(html), 'form maxlength for '+k);
+  assert.ok(/<input name=email[^>]*pattern="\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+"/.test(html), 'email pattern on the form'); }
 { const {res,row,mail}=post({email:'', phone:'+44 7000 000000'}); assert.strictEqual(res,'ok'); assert.ok(row);
   assert.ok(!mail.some(x=>/client@|-> $/.test(x) && !/owner@/.test(x)), 'no ack without an email'); assert.strictEqual(mail.length,1, 'owner alert only'); }
 { const {mail}=post({email:'Client.Name+tag@example.co.uk'}); assert.ok(mail.some(x=>/-> Client\.Name\+tag@example\.co\.uk$/.test(x)), 'ack to a valid email'); }

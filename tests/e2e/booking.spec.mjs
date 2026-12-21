@@ -124,3 +124,19 @@ for (const lang of ['pt', 'es']) {
     });
   }
 }
+
+// The browser stops the obvious mistakes before they reach the backend (which keeps the booking either way): the email
+// pattern is a valid regex in the browser and rejects "a@b", and every text field has the backend's length cap.
+test('email pattern rejects a@b and text fields carry maxlength', async ({ page }) => {
+  await page.goto('./');
+  const r = await page.evaluate(() => {
+    const em = document.querySelector('#bf [name=email]');
+    const check = (v) => { em.value = v; return em.checkValidity(); };
+    return { bad: check('a@b'), spaced: check('a b@example.com'), good: check('test.passenger+e2e@example.co.uk'),
+      max: Object.fromEntries([...document.querySelectorAll('#bf input')].filter((i) => !['hidden', 'date', 'time', 'checkbox'].includes(i.type) && i.name !== 'website').map((i) => [i.name, i.maxLength])) };
+  });
+  expect(r.bad, 'a@b').toBe(false);
+  expect(r.spaced, 'a b@example.com').toBe(false);
+  expect(r.good).toBe(true);
+  expect(r.max).toEqual({ name: 80, email: 120, phone: 30, from: 500, to: 500, pax: 80, flight: 40, notes: 500 });
+});
