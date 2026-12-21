@@ -1,6 +1,6 @@
 // The locked brand is applied: lock-up logo (never live text), icons and manifest, tokens, fonts, no gold or bright colours.
 import { test, expect } from '@playwright/test';
-import { LIVE_BASE, sitemapPaths } from './helpers.mjs';
+import { LIVE_BASE, sitemapPaths, pngPixels, findBodyPoint } from './helpers.mjs';
 
 const BLACK = '#0B0B0C';
 const SAMPLE = ['', 'pt/', 'es/', 'cruise/dover/', 'pt/events/goodwood/', 'es/airports/', 'legal/terms/'];
@@ -24,6 +24,18 @@ test('body is ivory, black and set in the Jost stack on every page', async ({ pa
     expect.soft(b.font, `/${p} body font`).toMatch(JOST_STACK);
   }
 });
+
+// What users see: the colour actually painted behind the body (a screenshot pixel where only transparent boxes sit
+// over the body) is ivory, in every project.
+for (const p of ['', 'pt/']) {
+  test(`painted body background is ivory on /${p}`, async ({ page }) => {
+    await page.goto(p || './');
+    const point = await page.evaluate(findBodyPoint);
+    expect(point, `/${p}: a spot that shows the body background`).not.toBeNull();
+    const pixel = pngPixels(await page.screenshot({ scale: 'css' }))(point.x, point.y);
+    expect(pixel, `/${p} painted body background at ${JSON.stringify(point)}`).toBe(IVORY_RGB);
+  });
+}
 
 // Text autosizing off: mobile browsers must not enlarge text on their own (iOS Safari does it in landscape, and
 // iPhone WebKit's autosizing left the long home pages with an unstyled body in getComputedStyle).
