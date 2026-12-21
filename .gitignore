@@ -7,7 +7,9 @@ test-results/
 playwright-report/
 blob-report/
 # Car photos: drafts stay local until real photos are approved (brand/cars/README.md)
-brand/cars/*.webp
-brand/cars/*.jpg
-brand/cars/*.jpeg
-brand/cars/*.avif
+brand/cars/*.[jJ][pP][gG]
+brand/cars/*.[jJ][pP][eE][gG]
+brand/cars/*.[hH][eE][iI][cC]
+brand/cars/*.[wW][eE][bB][pP]
+brand/cars/*.[aA][vV][iI][fF]
+!brand/cars/README.md

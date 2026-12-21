@@ -111,7 +111,8 @@ for (const p of sitemapPaths) {
 
 // Fonts are preloaded and never swap in late, so text doesn't reflow after first paint (it did at 860/861px in PT/ES).
 for (const p of ['', 'pt/', 'es/', 'pt/airports/heathrow/']) {
-  test(`/${p} has no layout shift from font loading at tablet widths`, async ({ browser }) => {
+  test(`/${p} has no layout shift from font loading at tablet widths`, async ({ browser, browserName }) => {
+    test.skip(browserName === 'webkit', 'no Layout Instability API in WebKit');
     for (const width of [641, 760, 860, 861, 1024]) {
       const ctx = await browser.newContext({ viewport: { width, height: 800 } });
       const page = await ctx.newPage();
@@ -121,6 +122,30 @@ for (const p of ['', 'pt/', 'es/', 'pt/airports/heathrow/']) {
       await page.waitForTimeout(300);
       expect(await page.evaluate(() => window.__cls), `layout shift at ${width}px`).toBeLessThan(0.05);
       expect(await page.locator('link[rel=preload][as=font]').count()).toBe(3);
+      await ctx.close();
+    }
+  });
+}
+
+// Web fonts blocked (slow network, font-display optional gives up): the size-adjusted fallback faces from the kit keep the
+// PT/ES nav on one row where it used to wrap (860/861px).
+for (const p of ['pt/', 'es/']) {
+  test(`/${p} header is one row at 860 and 861px with the web fonts blocked`, async ({ browser }) => {
+    for (const width of [860, 861]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+      const page = await ctx.newPage();
+      await page.route(/\.woff2$/, (r) => r.abort());
+      await page.goto(p);
+      await page.evaluate(() => document.fonts.ready);
+      const h = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('header nav a, header .lang a')].filter((a) => a.getClientRects().length);
+        return { n: items.length, tops: [...new Set(items.map((a) => Math.round(a.getBoundingClientRect().top)))], wrapped: items.filter((a) => a.getClientRects().length > 1).length,
+          loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')) };
+      });
+      expect(h.loaded, 'web fonts really blocked').not.toContain('Jost');
+      expect(h.n, 'nav and language links shown').toBeGreaterThan(3);
+      expect(h.tops, `one row at ${width}px`).toHaveLength(1);
+      expect(h.wrapped, `no link wraps at ${width}px`).toBe(0);
       await ctx.close();
     }
   });
