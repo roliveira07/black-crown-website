@@ -184,3 +184,28 @@ test('every Jost and Tenor Sans @font-face uses font-display optional; fallbacks
   expect(f.body).toMatch(/^\s*"Jost", "Jost Fallback",/);
   expect(f.display).toMatch(/^\s*"Tenor Sans", "Tenor Sans Fallback",/);
 });
+
+// Tenor Sans Fallback (108%) is sized so a heading wraps the same way whether or not the web fonts arrive.
+for (const p of ['', 'pt/', 'es/']) {
+  test(`/${p} h1 and h2 line counts at 375px are the same with the web fonts blocked`, async ({ browser }) => {
+    const lines = async (block) => {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
+      const page = await ctx.newPage();
+      if (block) await page.route(/\.woff2$/, (r) => r.abort());
+      await page.goto(p || './');
+      await page.evaluate(() => document.fonts.ready);
+      const out = await page.evaluate(() => ({
+        loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
+        heads: [...document.querySelectorAll('h1, h2')].filter((h) => h.getClientRects().length)
+          .map((h) => `${h.tagName} "${h.textContent.trim().slice(0, 40)}": ${Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))}`),
+      }));
+      await ctx.close();
+      return out;
+    };
+    const web = await lines(false), blocked = await lines(true);
+    expect(web.loaded, 'web-font render uses Tenor Sans').toContain('Tenor Sans');
+    expect(blocked.loaded, 'fonts really blocked').not.toContain('Tenor Sans');
+    expect(web.heads.length).toBeGreaterThan(1);
+    expect(blocked.heads).toEqual(web.heads);
+  });
+}

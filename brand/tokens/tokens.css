@@ -45,8 +45,8 @@
    while Jost/Tenor Sans load (or if they fail). Arial, Liberation Sans and Arimo share metrics.
    Jost 92%: design-reviewer figure. Chrome measurement (canvas measureText, Jost 400 vs Liberation Sans 400):
    95.7% on mixed-case English text, 89.8% on uppercase; 92% sits between body text and caps labels.
-   Tenor Sans 110%: measured 21 Dec 2026 the same way (Tenor Sans 400 vs Liberation Sans 400, same font-size):
-   109.8% on mixed-case English sentences, 107.5% on a-z, 105.7% on uppercase; headings are mixed case. */
+   Tenor Sans 108%: measured on the site's EN/PT/ES headings at 375–1280 (range 106–112%, median ≈108%); 108% gives
+   0 heading reflows with fonts blocked. (Canvas measureText on English text alone gave 109.8%.) */
 @font-face {
   font-family: "Jost Fallback";
   src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Liberation Sans"), local("Arimo");
@@ -56,7 +56,7 @@
 @font-face {
   font-family: "Tenor Sans Fallback";
   src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Liberation Sans"), local("Arimo");
-  size-adjust: 110%;
+  size-adjust: 108%;
 }
 
 /* Logo in metal: put the SVG on an element as a mask and fill it with the gradient */
