@@ -90,7 +90,7 @@ jobs:
           fc-list : family fullname | grep -iE 'arial|liberation sans|arimo|helvetica' | sort || true
       - name: Run the planned E2E tests
         if: steps.plan.outputs.playwright == 'true'
-        run: node tests/e2e/plan.mjs --run
+        run: node tests/e2e/plan.mjs --saved
       - name: Upload the report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
