@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { expect } from '@playwright/test';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -61,3 +62,45 @@ export function expectedQuote({ route, vehicle, hours = 4, stops = 0, ret = fals
   return fare + EXTRA_STOP * stops + (night ? NIGHT * (isReturn ? 2 : 1) : 0);
 }
 export const usd = (gbp) => Math.round(gbp * prices.usd_rate);
+
+/** Minimal PNG decoder (8-bit RGB/RGBA, not interlaced): returns (x, y) => 'rgb(r, g, b)'. Node built-ins only. */
+export function pngPixels(buf) {
+  let pos = 8; let w = 0; let h = 0; let type = 0; const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos); const kind = buf.toString('latin1', pos + 4, pos + 8); const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (kind === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; if (data[8] !== 8 || data[12] !== 0) throw new Error('unsupported PNG'); }
+    if (kind === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 0;
+  if (!bpp) throw new Error(`unsupported PNG colour type ${type}`);
+  const raw = inflateSync(Buffer.concat(idat)); const stride = w * bpp; const px = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)]; const src = y * (stride + 1) + 1; const row = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? px[row + i - bpp] : 0; const b = y ? px[row - stride + i] : 0; const c = y && i >= bpp ? px[row - stride + i - bpp] : 0;
+      const p = a + b - c; const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c);
+      const pred = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
+      px[row + i] = (raw[src + i] + pred) & 255;
+    }
+  }
+  return (x, y) => { const o = y * stride + x * bpp; return `rgb(${px[o]}, ${px[o + 1]}, ${px[o + 2]})`; };
+}
+
+// Runs in the page (page.evaluate(findBodyPoint)): scrolls main's sections into view until a point 4px from the left edge shows only transparent
+// boxes between it and body, so the painted colour there is the body background. Returns that point.
+export function findBodyPoint() {
+  const clear = (n) => { const cs = getComputedStyle(n); return cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none'; };
+  for (const s of [...document.querySelectorAll('main > section, main')]) {
+    s.scrollIntoView({ block: 'start' });
+    for (let y = 10; y < innerHeight - 10; y += 20) {
+      const el = document.elementFromPoint(4, y);
+      if (!el) continue;
+      const chain = [];
+      let n = el; let ok = true;
+      while (n && n !== document.body && n !== document.documentElement) { chain.push(n.tagName); if (!clear(n)) { ok = false; break; } n = n.parentElement; }
+      if (ok) return { x: 4, y, section: s.id || s.tagName, chain: chain.join('<') || 'BODY', scrollY };
+    }
+  }
+  return null;
+}
