@@ -1,8 +1,8 @@
 """Cruise port landing pages -> docs/cruise/<port>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); wa=co['whatsapp']; base=co['domain'].rstrip('/')
+usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
 PORTS=[
  dict(slug='southampton',name='Southampton',h1='Southampton cruise transfers to London & Heathrow',
   desc='Private Mercedes V-Class from any Southampton cruise terminal to central London or Heathrow. Fixed price from £{sou}, ship tracking, meet at the terminal, room for all your luggage.',
@@ -53,21 +53,21 @@ def page(p):
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base+"/"},{"@type":"ListItem","position":2,"name":"Cruise transfers","item":base+"/cruise/"},{"@type":"ListItem","position":3,"name":p['name'],"item":url}]}]}
     others=''.join(f'<a href="../{q["slug"]}/index.html">{q["name"]}</a>' for q in PORTS if q is not p)
     mark=co['brand'].get('mark','')
-    msg=f"Cruise transfer request ({p['name']}):%0AShip:%0ADate:%0APassengers %26 suitcases:%0ADestination:"
+    msg=f"Cruise transfer request ({p['name']}):\nShip:\nDate:\nPassengers & suitcases:\nDestination:"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/cruise/'+p['slug']+'/')}<link rel="canonical" href="{url}">
 <link rel="stylesheet" href="../../styles.css"><style>{EXTRA_CSS}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#faq">FAQ</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Cruise transfers</a> › {p['name']}</div>
 <div class=hero><div class=kicker>Cruise transfers · {p['name']}</div><h1>{e(p['h1'])}</h1><p class=sub>{e(p['intro'])}</p>
-<div class=btns><a class=btn href="https://wa.me/{wa}?text={msg}">Get a fixed quote on WhatsApp</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Get a fixed quote {via}','en')}</a></div></div>
 <div class=trust><div>✓ We track your ship</div><div>✓ Meet you at the terminal</div><div>✓ Room for 6 passengers and 7 large cases</div><div>✓ Fixed price, no surge</div></div>
 <section><h2>Fixed prices from {p['name']}</h2><p>Per vehicle, not per person. Includes parking, waiting for normal disembarkation and help with luggage. {e(p['time'])}</p>
 <div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>
 <section><h2>{p['name']} cruise terminals we cover</h2><ul class=list>{''.join(f'<li>{e(t)}</li>' for t in p['terminals'])}</ul></section>
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>
-<p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="mailto:{co['email']}">or email {co['email']}</a></p>
+<p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address() or f'<p class=alt><a href="mailto:{co["email"]}">or email {co["email"]}</a></p>'}
 <div class=portnav>Other ports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():

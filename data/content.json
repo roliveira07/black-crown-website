@@ -12,7 +12,9 @@
   "hero_kicker": "Executive Chauffeurs · London",
   "hero": "Your private chauffeur in London",
   "hero_sub": "Mercedes V-Class for up to 6 passengers and 7 suitcases, or S-Class for executives. Fixed prices, no surprises, and a chauffeur waiting for you inside arrivals.",
-  "cta": "Get a quote on WhatsApp",
+  "cta": "Get a quote {via}",
+  "via_whatsapp": "on WhatsApp",
+  "via_email": "by email",
   "cta2": "See prices",
   "trust": [
    "Fixed, all-inclusive prices",
@@ -132,7 +134,9 @@
   "hero_kicker": "Motoristas Executivos · Londres",
   "hero": "O seu motorista privado em Londres — reservas em português",
   "hero_sub": "Mercedes Classe V para até 6 passageiros e 7 malas, ou Classe S para executivos. Preços fixos, sem surpresas.",
-  "cta": "Pedir orçamento no WhatsApp",
+  "cta": "Pedir orçamento {via}",
+  "via_whatsapp": "no WhatsApp",
+  "via_email": "por email",
   "cta2": "Ver preços",
   "trust": [
    "Preços fixos com tudo incluído",
@@ -240,7 +244,9 @@
   "hero_kicker": "Chóferes Ejecutivos · Londres",
   "hero": "Su chófer privado en Londres — reservas en español",
   "hero_sub": "Mercedes Clase V para hasta 6 pasajeros y 7 maletas, o Clase S para ejecutivos. Precios fijos, sin sorpresas.",
-  "cta": "Pedir presupuesto por WhatsApp",
+  "cta": "Pedir presupuesto {via}",
+  "via_whatsapp": "por WhatsApp",
+  "via_email": "por email",
   "cta2": "Ver precios",
   "trust": [
    "Precios fijos con todo incluido",

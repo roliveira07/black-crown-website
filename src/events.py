@@ -1,8 +1,8 @@
 """Event package pages -> docs/events/<slug>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); wa=co['whatsapp']; base=co['domain'].rstrip('/')
+usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
 EV,ES=P['event']['v'],P['event']['s']; HV,HS=P['half']['v'],P['half']['s']; DV,DS=P['day']['v'],P['day']['s']
 EVENTS=[
  dict(slug='royal-ascot',name='Royal Ascot',dates='Tuesday 15 – Saturday 19 June 2027',venue='Ascot Racecourse, Berkshire',
@@ -41,7 +41,7 @@ def page(ev):
       {"@type":"Service","name":f"Chauffeur for {ev['name']}","provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":"London",
        "offers":[{"@type":"Offer","name":l,"price":v,"priceCurrency":"GBP"} for l,v,s in raw]},
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
-    msg=f"Event booking request ({ev['name']}):%0ADate:%0APickup:%0APassengers:"
+    msg=f"Event booking request ({ev['name']}):\nDate:\nPickup:\nPassengers:"
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in EVENTS if o is not ev)
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,12 +51,12 @@ def page(ev):
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Events</a> › {e(ev['name'])}</div>
 <div class=hero><div class=kicker>{e(ev['dates'])}</div><h1>Chauffeur for {e(ev['name'])}</h1><p class=sub>{e(ev['intro'])}</p>
-<div class=btns><a class=btn href="https://wa.me/{wa}?text={msg}">Reserve your date on WhatsApp</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Reserve your date {via}','en')}</a></div></div>
 <section><h2>Fixed price</h2><div class=tw><table><tr><th>Package</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div><p>{e(ev['tip'].format(**F))}</p></section>
 <section><h2>What's included</h2><ul>{''.join(f'<li>{e(i)}</li>' for i in ev['incl'])}</ul><p>Venue: {e(ev['venue'])}.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in faq)}</section>
 <section id=book><h2>Reserve your date</h2><p>Event days book up early. Send your date, pickup address and number of passengers and we confirm a fixed price.</p>
-<p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="mailto:{co['email']}">or email {co['email']}</a></p><div class=portnav>Other events: {others}</div></section>
+<p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address() or f'<p class=alt><a href="mailto:{co["email"]}">or email {co["email"]}</a></p>'}<div class=portnav>Other events: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])} · Event entry tickets not included</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{e(o["name"])}</h3><p>{e(o["dates"])}</p><p><a href="{o["slug"]}/index.html">Details and price →</a></p></div>' for o in EVENTS)

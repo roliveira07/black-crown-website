@@ -1,8 +1,8 @@
 """Airport, rail and private-aviation landing pages -> docs/airports/<slug>/index.html"""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); wa=co['whatsapp']; base=co['domain'].rstrip('/')
+usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
 A=[
  dict(slug='heathrow',rid='lhr',name='Heathrow',kind='airport',h1='Heathrow chauffeur to central London',terminals='Terminals 2, 3, 4 and 5',time='about 45–75 minutes to central London',
   intro='The most-booked journey in London, done properly: your chauffeur tracks your flight, waits inside the arrivals hall with your name, and takes you straight to your hotel in a Mercedes with room for the whole family\'s luggage.'),
@@ -41,7 +41,7 @@ def page(a):
         "offers":[{"@type":"Offer","name":r['name']['en']+' (Mercedes V-Class)',"price":r['v'],"priceCurrency":"GBP"},{"@type":"Offer","name":r['name']['en']+' (Mercedes S-Class)',"price":r['s'],"priceCurrency":"GBP"}]},
         {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":x}} for q,x in qs]}]}
     trust={'airport':['Flight tracking','Meet inside arrivals','60 min free waiting','Fixed price, no surge'],'rail':['Train tracking','Meet at Eurostar arrivals','Help with luggage','Fixed price'],'private':['Tail number and slot tracked','Discreet, NDA on request','Immaculate S-Class or V-Class','Fixed price']}[a['kind']]
-    msg=f"Transfer request ({a['name']}):%0ADate %26 time:%0AFlight / train:%0APassengers %26 cases:%0ADestination:"
+    msg=f"Transfer request ({a['name']}):\nDate & time:\nFlight / train:\nPassengers & cases:\nDestination:"
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in A if o is not a)
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,12 +51,12 @@ def page(a):
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="../../events/index.html">Events</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Airports</a> › {e(a['name'])}</div>
 <div class=hero><div class=kicker>{e(a['name'])} · Fixed price</div><h1>{e(a['h1'])}</h1><p class=sub>{e(a['intro'])}</p>
-<div class=btns><a class=btn href="https://wa.me/{wa}?text={msg}">Get a fixed quote on WhatsApp</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Get a fixed quote {via}','en')}</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
 <div class=trust>{''.join(f'<div>✓ {e(t)}</div>' for t in trust)}</div>
 <section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr></table></div>
 <p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>
-<section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
+<section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address()}<p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
     rows=''.join(f'<tr><td><a href="{a["slug"]}/index.html">{e(a["name"])}</a></td><td class=n>£{P[a["rid"]]["v"]}</td><td class=n>£{P[a["rid"]]["s"]}</td></tr>' for a in A)

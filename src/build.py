@@ -1,6 +1,7 @@
 """Builds the static site into docs/ (served by GitHub Pages). Run: python3 src/build.py"""
 import json, html, pathlib
 import seo  # titles and meta descriptions (data/seo.json)
+import contact  # WhatsApp or email buttons (data/company.json)
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
 e = html.escape; P = {r['id']: r for r in pr['routes']}
@@ -66,7 +67,7 @@ def page(L):
     trust = ''.join(f"<div>✓ {e(t)}</div>" for t in c['trust'])
     base = co['domain'].rstrip('/'); url = base + ('/' if L == 'en' else f'/{L}/')
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "LocalBusiness", "@id": base + "/#business", "name": co['name'], "url": base + "/", "telephone": co['phone'], "email": co['email'],
+        {"@type": "LocalBusiness", "@id": base + "/#business", "name": co['name'], "url": base + "/", **({"telephone": co['phone']} if co['phone'] else {}), "email": co['email'],
          "areaServed": co['areas'], "knowsLanguage": ["en", "pt", "es"], "priceRange": "££", "openingHours": "Mo-Su 00:00-23:59",
          "makesOffer": [{"@type": "Offer", "name": r['name']['en'], "priceCurrency": "GBP", "price": r['v'],
                          "itemOffered": {"@type": "Service", "name": r['name']['en'] + " (Mercedes V-Class)"}} for r in pr['routes']]},
@@ -79,7 +80,7 @@ def page(L):
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="{pre}index.html"></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
-<div class=btns><a class=btn href="https://wa.me/{wa}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
+<div class=btns><a class=btn href="{contact.href()}">{e(contact.label(c['cta'], L))}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
 <div class=trust>{trust}</div>
 <section id=prices><h2>{e(c['prices_h'])}</h2><p>{e(c['prices_sub'])}</p><div class=tw><table><tr><th>{e(c['col_route'])}</th><th>{e(c['col_v'])}</th><th>{e(c['col_s'])}</th></tr>{rows}</table></div></section>
 <section id=quote><h2>{e(c['q_h'])}</h2><p>{e(c['q_sub'])}</p>
@@ -124,7 +125,7 @@ def main():
     (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}/{"" if l=="en" else l+"/"}</loc></url>' for l in co['languages']) + '</urlset>')
     llms = [f"# {co['name']}", "", f"> Private Mercedes V-Class and S-Class chauffeur service in London. Licensed, insured, vetted chauffeurs. Bookings in English, Portuguese and Spanish; Portuguese- and Spanish-speaking chauffeurs on request.", "", "## Fixed prices (GBP, per vehicle, all-inclusive)"]
     llms += [f"- {r['name']['en']}: V-Class £{r['v']}, S-Class £{r['s']}" for r in pr['routes']]
-    llms += ["", "## Booking", f"- WhatsApp: https://wa.me/{co['whatsapp']}", f"- Email: {co['email']}", "", "## Policies", "- 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals", "- Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show"]
+    llms += ["", "## Booking", *([f"- WhatsApp: {contact.href()}"] if co['whatsapp'] else []), f"- Email: {co['email']}", "", "## Policies", "- 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals", "- Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show"]
     (out/'llms.txt').write_text('\n'.join(llms) + '\n')
     (out/'.nojekyll').write_text('')
     print('built', [str(p.relative_to(R)) for p in out.rglob('*') if p.is_file()])
