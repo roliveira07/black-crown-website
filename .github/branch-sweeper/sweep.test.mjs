@@ -173,3 +173,13 @@ test('a failed delete of a branch that still exists (or whose state cannot be re
   const unknown = fakeGit([['feat/done', A]], { failDelete: ['feat/done'], lsRemoteFails: true });
   assert.equal(sweep({ git: unknown.git, readList: () => '', defaultBranch: 'main', log: () => {} }), 1);
 });
+
+test('sweep list: # comment lines (also indented) and blank or whitespace-only lines are skipped', () => {
+  const list = parseSweepList(`# Before restoring a branch, remove its line here.\n   # indented note\n\n \t \nci/a ${A}\n`);
+  assert.deepEqual([...list], [['ci/a', A]]);
+});
+
+test('the committed sweep list tells you to remove a line before restoring that branch', () => {
+  const text = readFileSync(new URL('../branch-sweep.txt', import.meta.url), 'utf8');
+  assert.match(text, /^# Before restoring a branch, remove its line here\.$/m);
+});
