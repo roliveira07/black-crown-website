@@ -191,3 +191,15 @@ test('impact.json never skips a spec for a file that spec loads or a page it vis
   }
   assert.deepEqual(misses, []);
 });
+
+test('plan.mjs: when Playwright cannot list the tests, it says which command and why, and exits non-zero', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['tests/e2e/plan.mjs'], {
+    cwd: new URL('../../', import.meta.url), encoding: 'utf8',
+    env: { ...process.env, GITHUB_EVENT_NAME: 'workflow_dispatch', INPUT_PROJECT: 'no-such-project', INPUT_SPEC: '', INPUT_GREP: '', GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '', E2E_PLAN: '/dev/null' },
+  });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /Playwright could not list tests for: playwright test --retries=0 --project=no-such-project/);
+  assert.match(r.stderr, /Project\(s\) "no-such-project" not found/);
+  assert.doesNotMatch(r.stderr, /at .*plan\.mjs:\d+/, 'a message, not a stack trace');
+});
