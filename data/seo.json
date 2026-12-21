@@ -2,7 +2,7 @@
  "_notes": {
   "what": "Title and meta description of every page, emitted verbatim by the generators through src/seo.py (no suffix is added).",
   "prices": "Prices are placeholders rendered from data/prices.json: {id.v}, {id.s}, {usd(id.v)} (dollars at usd_rate), {min(a.v,b.v)}. Never type a price here.",
-  "source": "From /tmp/seo_fixes.json (marketing, content-reviewer PASS, event dates confirmed by research), 2026-12-21.",
+  "source": "marketing, content-reviewer PASS 2026-12-21; event dates confirmed by research",
   "tests": "tests/e2e/pages.spec.mjs: every page matches this file; titles <= 60 and descriptions <= 155 characters."
  },
  "/": {
