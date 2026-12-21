@@ -1,7 +1,7 @@
 name: e2e
 
 # One workflow, three lanes, chosen by tests/e2e/plan.mjs:
-#   full    main pushes and a manual run with no inputs: build + docs/ check, booking simulator, every spec;
+#   full    main pushes, the nightly run and a manual run with no inputs: build + docs/ check, booking simulator, every spec;
 #           a test that only passes on its retry is flaky and fails the run (--fail-on-flaky-tests).
 #   impact  other branches and PRs: only what the changed files need (tests/e2e/impact.json; unmapped paths run everything),
 #           no retries, and changed specs run 3 times so a flake shows up before main.
@@ -10,6 +10,8 @@ on:
   push:
     branches: ['**']
   pull_request:
+  schedule:
+    - cron: '17 3 * * *' # nightly full run on main (03:17 UTC), so nothing waits for the next push to be tested
   workflow_dispatch:
     inputs:
       project:
