@@ -24,4 +24,5 @@ def meta(path):
 
 def head(path):
     title, desc = meta(path)
-    return f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
+    return (f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
+            f'<meta property="og:title" content="{html.escape(title)}">')

@@ -2,19 +2,19 @@
  "_notes": {
   "what": "Title and meta description of every page, emitted verbatim by the generators through src/seo.py (no suffix is added).",
   "prices": "Prices are placeholders rendered from data/prices.json: {id.v}, {id.s}, {usd(id.v)} (dollars at usd_rate), {min(a.v,b.v)}. Never type a price here.",
-  "source": "marketing, content-reviewer PASS 2026-12-21; event dates confirmed by research",
+  "source": "marketing, content-reviewer PASS 2026-12-21; event dates confirmed by research; home titles: the son, 2026-12-21",
   "tests": "tests/e2e/pages.spec.mjs: every page matches this file; titles <= 60 and descriptions <= 155 characters."
  },
  "/": {
-  "title": "Black Crown | Mercedes chauffeur in London, fixed prices",
+  "title": "Black Crown Executive Chauffeurs | London",
   "desc": "London chauffeur, Mercedes V-Class and S-Class. Fixed prices: Heathrow, Gatwick, Southampton cruises, private jets. Book in English, Portuguese or Spanish."
  },
  "/pt/": {
-  "title": "Black Crown | Motorista em Londres, reservas em português",
+  "title": "Black Crown Executive Chauffeurs | Motoristas em Londres",
   "desc": "Motorista privado em Londres, Mercedes Classe V e S. Preços fixos para Heathrow, Gatwick, cruzeiros em Southampton e jatos privados. Reservas em português."
  },
  "/es/": {
-  "title": "Black Crown | Chófer privado en Londres, reservas en español",
+  "title": "Black Crown Executive Chauffeurs | Chóferes en Londres",
   "desc": "Chófer privado en Londres, Mercedes Clase V y Clase S. Precios fijos para Heathrow, Gatwick, cruceros en Southampton y jets privados. Reservas en español."
  },
  "/cruise/": {
