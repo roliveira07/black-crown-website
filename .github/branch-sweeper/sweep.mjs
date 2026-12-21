@@ -63,6 +63,11 @@ export const restoreCommand = ({ name, sha }) => `git push origin ${sha}:refs/he
 /** The delete itself: refused by the server unless the branch still points at sha (lease), so a branch that moved is kept. */
 export const deleteArgs = ({ name, sha }) => ['push', '--porcelain', `--force-with-lease=refs/heads/${name}:${sha}`, 'origin', `:refs/heads/${name}`];
 
+/** After a failed delete: true only if the remote positively has no such branch. A failed lookup counts as still there. */
+function goneFromRemote(git, name) {
+  try { return git(['ls-remote', '--heads', 'origin', `refs/heads/${name}`]).trim() === ''; } catch { return false; }
+}
+
 /** Side effects through injected functions so tests use fakes. Returns the number of failed deletes. */
 export function sweep({ git, readList, defaultBranch, dryRun = false, log = console.log }) {
   if (!defaultBranch) throw new Error('DEFAULT_BRANCH is not set');
@@ -81,6 +86,10 @@ export function sweep({ git, readList, defaultBranch, dryRun = false, log = cons
       git(deleteArgs(b));
       log(`deleted ${b.name} ${b.sha} (${b.why}); restore: ${restoreCommand(b)}`);
     } catch {
+      if (goneFromRemote(git, b.name)) {
+        log(`already gone ${b.name} ${b.sha} (deleted before this run reached it); restore: ${restoreCommand(b)}`);
+        continue;
+      }
       failed += 1;
       log(`FAILED to delete ${b.name} ${b.sha} (it may have moved; kept)`);
     }

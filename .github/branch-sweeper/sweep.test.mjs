@@ -88,13 +88,18 @@ test('restore command and delete arguments name the exact sha (lease: a moved br
     ['push', '--porcelain', `--force-with-lease=refs/heads/ci/a:${A}`, 'origin', ':refs/heads/ci/a']);
 });
 
-function fakeGit(refs, { failDelete = [] } = {}) {
+function fakeGit(refs, { failDelete = [], gone = [], lsRemoteFails = false } = {}) {
   const calls = [];
   const git = (args) => {
     calls.push(args);
     if (args[0] === 'rev-parse') return `${M}\n`;
     if (args[0] === 'for-each-ref') return refs.map(([n, s]) => `${n} ${s}`).join('\n') + '\n';
     if (args[0] === 'merge-base') { if (!merged.has(args[2])) throw new Error('not ancestor'); return ''; }
+    if (args[0] === 'ls-remote') {
+      if (lsRemoteFails) throw new Error('network');
+      const n = args.at(-1).replace('refs/heads/', '');
+      return gone.includes(n) ? '' : `${A}\t${args.at(-1)}\n`;
+    }
     if (args[0] === 'push' && failDelete.some((n) => args.at(-1) === `:refs/heads/${n}`)) throw new Error('stale info');
     return '';
   };
@@ -151,4 +156,20 @@ test('workflow: main pushes and manual runs only, never pull_request, contents: 
 test('branch CI (e2e.yml) runs these sweeper tests straight after the planner unit tests', () => {
   const yml = readFileSync(new URL('../workflows/e2e.yml', import.meta.url), 'utf8');
   assert.match(yml, /- name: Planner unit tests\n\s+run: node --test tests\/e2e\/impact\.test\.mjs\n\s+- name: Sweeper unit tests\n\s+run: node --test \.github\/branch-sweeper\/sweep\.test\.mjs\n/);
+});
+
+test('a failed delete of a branch already gone from the remote is logged and counts as success', () => {
+  const g = fakeGit([['feat/done', A]], { failDelete: ['feat/done'], gone: ['feat/done'] });
+  const lines = [];
+  const failed = sweep({ git: g.git, readList: () => '', defaultBranch: 'main', log: (l) => lines.push(l) });
+  assert.equal(failed, 0);
+  assert.deepEqual(g.calls.find((c) => c[0] === 'ls-remote'), ['ls-remote', '--heads', 'origin', 'refs/heads/feat/done']);
+  assert.ok(lines.some((l) => l.startsWith('already gone feat/done') && l.includes(restoreCommand({ name: 'feat/done', sha: A }))));
+});
+
+test('a failed delete of a branch that still exists (or whose state cannot be read) fails the run', () => {
+  const still = fakeGit([['feat/done', A]], { failDelete: ['feat/done'] });
+  assert.equal(sweep({ git: still.git, readList: () => '', defaultBranch: 'main', log: () => {} }), 1);
+  const unknown = fakeGit([['feat/done', A]], { failDelete: ['feat/done'], lsRemoteFails: true });
+  assert.equal(sweep({ git: unknown.git, readList: () => '', defaultBranch: 'main', log: () => {} }), 1);
 });
