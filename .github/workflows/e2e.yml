@@ -39,8 +39,8 @@ jobs:
           cache: npm
       - name: Install test dependencies
         run: npm ci --ignore-scripts
-      - name: Install chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install chromium and webkit
+        run: npx playwright install --with-deps chromium webkit
       - name: Run the E2E pack
         run: npm run e2e
         env:

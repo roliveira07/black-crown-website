@@ -1,8 +1,17 @@
 // E2E pack for the public website. Run: npm run e2e (builds nothing: run ./build.sh first; CI does).
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.E2E_PORT || 4173);
 const CI = process.env.CI === 'true';
+
+// iPhone screens (most of the site's visitors): the iPhone user agent, touch, mobile viewport rules and DPR 3. Chromium
+// everywhere; WebKit (Safari's engine) too in CI, where its system libraries are installed.
+const IPHONE = { isMobile: true, hasTouch: true, deviceScaleFactor: 3, userAgent: devices['iPhone 15'].userAgent };
+const PHONES = [['iphone-se', 375, 667], ['iphone-15', 393, 852]];
+const iphones = PHONES.flatMap(([name, width, height]) => [
+  { name, use: { ...IPHONE, viewport: { width, height } } },
+  ...(CI ? [{ name: `${name}-webkit`, use: { ...IPHONE, viewport: { width, height }, browserName: 'webkit' } }] : []),
+]);
 
 export default defineConfig({
   testDir: '.',
@@ -23,6 +32,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
     { name: 'phone', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
+    ...iphones,
   ],
   webServer: {
     command: 'node server.mjs',
