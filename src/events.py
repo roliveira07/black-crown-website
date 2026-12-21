@@ -51,12 +51,12 @@ def page(ev):
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Events</a> › {e(ev['name'])}</div>
 <div class=hero><div class=kicker>{e(ev['dates'])}</div><h1>Chauffeur for {e(ev['name'])}</h1><p class=sub>{e(ev['intro'])}</p>
-<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Reserve your date {via}','en')}</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">Reserve your date by email</a></div></div>
 <section><h2>Fixed price</h2><div class=tw><table><tr><th>Package</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div><p>{e(ev['tip'].format(**F))}</p></section>
 <section><h2>What's included</h2><ul>{''.join(f'<li>{e(i)}</li>' for i in ev['incl'])}</ul><p>Venue: {e(ev['venue'])}.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in faq)}</section>
 <section id=book><h2>Reserve your date</h2><p>Event days book up early. Send your date, pickup address and number of passengers and we confirm a fixed price.</p>
-<p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address() or f'<p class=alt><a href="mailto:{co["email"]}">or email {co["email"]}</a></p>'}<div class=portnav>Other events: {others}</div></section>
+<p><a class=btn href="{contact.href(msg)}">Book by email</a></p>{contact.address()}<div class=portnav>Other events: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])} · Event entry tickets not included</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{e(o["name"])}</h3><p>{e(o["dates"])}</p><p><a href="{o["slug"]}/index.html">Details and price →</a></p></div>' for o in EVENTS)
@@ -72,9 +72,6 @@ for ev in EVENTS:
 (out/'index.html').write_text(hub())
 sm=(R/'docs/sitemap.xml').read_text()
 if '/events/' not in sm: (R/'docs/sitemap.xml').write_text(sm.replace('</urlset>',''.join(f'<url><loc>{base}/events/{s}</loc></url>' for s in ['']+[x['slug']+'/' for x in EVENTS])+'</urlset>'))
-h=(R/'docs/index.html').read_text()
-if 'events/index.html' not in h:
-    h=h.replace('<a href="#why">','<a href="events/index.html">Events</a><a href="#why">',1); (R/'docs/index.html').write_text(h)
 ll=(R/'docs/llms.txt').read_text()
 if 'Event pages' not in ll: (R/'docs/llms.txt').write_text(ll+'\n## Event pages (2027)\n'+''.join(f'- {x["name"]} ({x["dates"]}): {base}/events/{x["slug"]}/\n' for x in EVENTS))
 print('events:',[x['slug'] for x in EVENTS])

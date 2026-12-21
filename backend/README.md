@@ -8,7 +8,7 @@ Runs inside a Google Sheet in the owner's business Google account. No software t
 3. At the top of the code, fill in `DEFAULT_CHAUFFEUR_PHONE`: a mobile that reaches whoever is driving on the day. Clients see it as the chauffeur's mobile when no chauffeur phone is on the booking. Leave `REVIEW_LINK` empty until the Google Business Profile is verified. Save.
 4. Choose the function **setup** in the toolbar and click **Run**. Google asks for permission (to edit the sheet and send email from this account): click **Allow**. **Bookings** and **Partners** tabs with all the columns appear.
 5. **Deploy → New deployment → type: Web app.** Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and copy the **Web app URL**.
-6. Send that URL to Claude: it goes into `data/company.json` as `booking_endpoint`, and the website form starts using it. Until then the form falls back to WhatsApp.
+6. Send that URL to Claude: it goes into `data/company.json` as `booking_endpoint`, and the website form starts using it. Until then the form opens the visitor's email app.
 
 ## Day to day
 | When | What the owner does | What happens automatically |

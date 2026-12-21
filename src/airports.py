@@ -51,12 +51,12 @@ def page(a):
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="../../events/index.html">Events</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Airports</a> › {e(a['name'])}</div>
 <div class=hero><div class=kicker>{e(a['name'])} · Fixed price</div><h1>{e(a['h1'])}</h1><p class=sub>{e(a['intro'])}</p>
-<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Get a fixed quote {via}','en')}</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
 <div class=trust>{''.join(f'<div>✓ {e(t)}</div>' for t in trust)}</div>
 <section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr></table></div>
 <p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>
-<section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address()}<p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
+<section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="{contact.href(msg)}">Book by email</a></p>{contact.address()}<p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
     rows=''.join(f'<tr><td><a href="{a["slug"]}/index.html">{e(a["name"])}</a></td><td class=n>£{P[a["rid"]]["v"]}</td><td class=n>£{P[a["rid"]]["s"]}</td></tr>' for a in A)
@@ -70,8 +70,6 @@ for a in A: d=out/a['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html
 (out/'index.html').write_text(hub())
 sm=(R/'docs/sitemap.xml').read_text()
 if '/airports/' not in sm: (R/'docs/sitemap.xml').write_text(sm.replace('</urlset>',''.join(f'<url><loc>{base}/airports/{s}</loc></url>' for s in ['']+[a['slug']+'/' for a in A])+'</urlset>'))
-h=(R/'docs/index.html').read_text()
-if 'airports/index.html' not in h: (R/'docs/index.html').write_text(h.replace('<a href="events/index.html">Events</a>','<a href="airports/index.html">Airports</a><a href="cruise/index.html">Cruise</a><a href="events/index.html">Events</a>',1))
 ll=(R/'docs/llms.txt').read_text()
 if 'Airport pages' not in ll: (R/'docs/llms.txt').write_text(ll+'\n## Airport pages\n'+''.join(f'- {a["h1"]}: {base}/airports/{a["slug"]}/\n' for a in A))
 print('airports:',[a['slug'] for a in A])

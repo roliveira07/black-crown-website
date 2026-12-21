@@ -1,18 +1,16 @@
 """Privacy notice + booking terms -> docs/legal/{privacy,terms}/index.html"""
 import pathlib, sys, html
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
-# WhatsApp is offered as a way to reach us only when data/company.json has a number. The notice always says that Meta handles
-# WhatsApp messages, number or not: we message clients there. Its last line says what the booking form really does.
-WA=bool(contact.WA)
+# Visitors reach us by email only, but the notice says that Meta handles WhatsApp messages: we do message clients there.
+# Its last line says what the booking form really does.
 FORM_USE=('The booking form sends your details only to our booking system.' if co.get('booking_endpoint') else
- 'The booking form opens WhatsApp with your details filled in; they reach us when you send that message.' if WA else
  'The booking form opens your own email app with your details filled in; they reach us when you send that email.')
 PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 21 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
 <h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC_MID)}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
-<h2>What we collect</h2><ul><li>Your name, email address and phone{" or WhatsApp" if WA else ""} number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us</li></ul>
+<h2>What we collect</h2><ul><li>Your name, email address and phone number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us</li></ul>
 <h2>Why we use it, and our lawful basis</h2><table><tr><th>Purpose</th><th>Lawful basis</th></tr>
 <tr><td>Quoting, confirming and carrying out your journey; sending confirmations, reminders and chauffeur details</td><td>Contract: we need it to provide the service you ask for</td></tr>
 <tr><td>Invoicing and keeping accounts</td><td>Legal obligation (tax and accounting law)</td></tr>

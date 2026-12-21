@@ -60,14 +60,14 @@ def page(p):
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#faq">FAQ</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Cruise transfers</a> › {p['name']}</div>
 <div class=hero><div class=kicker>Cruise transfers · {p['name']}</div><h1>{e(p['h1'])}</h1><p class=sub>{e(p['intro'])}</p>
-<div class=btns><a class=btn href="{contact.href(msg)}">{contact.label('Get a fixed quote {via}','en')}</a></div></div>
+<div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a></div></div>
 <div class=trust><div>✓ We track your ship</div><div>✓ Meet you at the terminal</div><div>✓ Room for 6 passengers and 7 large cases</div><div>✓ Fixed price, no surge</div></div>
 <section><h2>Fixed prices from {p['name']}</h2><p>Per vehicle, not per person. Includes parking, waiting for normal disembarkation and help with luggage. {e(p['time'])}</p>
 <div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>
 <section><h2>{p['name']} cruise terminals we cover</h2><ul class=list>{''.join(f'<li>{e(t)}</li>' for t in p['terminals'])}</ul></section>
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>
-<p><a class=btn href="{contact.href(msg)}">{contact.label('Book {via}','en')}</a></p>{contact.address() or f'<p class=alt><a href="mailto:{co["email"]}">or email {co["email"]}</a></p>'}
+<p><a class=btn href="{contact.href(msg)}">Book by email</a></p>{contact.address()}
 <div class=portnav>Other ports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():

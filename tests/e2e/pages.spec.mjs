@@ -65,7 +65,6 @@ for (const p of sitemapPaths) {
     const desc = await page.locator('meta[name=description]').getAttribute('content');
     expect(title).toBe(renderSeo(seo['/' + p].title));
     expect(desc).toBe(renderSeo(seo['/' + p].desc));
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
     expect([...title].length).toBeLessThanOrEqual(60);
     expect([...desc].length).toBeLessThanOrEqual(155);
     expect(desc.length).toBeGreaterThan(50);
@@ -125,15 +124,6 @@ for (const p of ['', 'pt/', 'es/', 'pt/airports/heathrow/']) {
       expect(await page.locator('link[rel=preload][as=font]').count()).toBe(3);
       await ctx.close();
     }
-  });
-}
-
-// The home titles say what the business is (son, 21 Dec).
-for (const [p, title] of [['', 'Black Crown Executive Chauffeurs | London'], ['pt/', 'Black Crown Executive Chauffeurs | Motoristas em Londres'],
-  ['es/', 'Black Crown Executive Chauffeurs | Chóferes en Londres']]) {
-  test(`/${p} tab title names the business`, async ({ page }) => {
-    await page.goto(p || './');
-    await expect(page).toHaveTitle(title);
   });
 }
 

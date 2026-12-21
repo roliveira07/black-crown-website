@@ -1,18 +1,18 @@
 """Builds the static site into docs/ (served by GitHub Pages). Run: python3 src/build.py"""
 import json, html, pathlib
 import seo  # titles and meta descriptions (data/seo.json)
-import contact  # WhatsApp or email buttons (data/company.json)
+import contact  # email buttons (data/company.json)
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
 e = html.escape; P = {r['id']: r for r in pr['routes']}
 usd = lambda g: round(g * pr['usd_rate'])
 fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr']['v']), 'sou_v': P['sou']['v'], 'soulhr_v': P['sou-lhr']['v'], 'fab_v': P['fab']['v'], 'fab_s': P['fab']['s']}
 EXTRA_STOP=15; NIGHT=20
-# With no booking_endpoint the form opens WhatsApp, or the visitor's email app when there is no WhatsApp number: one labelled
-# line per field, labels from content.json (lang and the honeypot are left out). Neither path ever says the request was sent.
+# With no booking_endpoint the form opens the visitor's email app: one labelled line per field, labels from content.json
+# (lang and the honeypot are left out). It never says the request was sent.
 # Booking form maxlength: the same caps as LIMITS in backend/Code.gs (backend/test/simulate.js checks they match).
 FORM_MAX = {'name': 80, 'email': 120, 'phone': 30, 'from': 500, 'to': 500, 'pax': 80, 'flight': 40, 'notes': 500}
-WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'wa_notes'}
+MAIL_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'mail_notes'}
 # .logo img margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
@@ -75,20 +75,19 @@ def page(L):
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f(q), "acceptedAnswer": {"@type": "Answer", "text": f(a)}} for q, a in c['faq']]}]}
     alt = ''.join(f'<link rel="alternate" hreflang="{l}" href="{base + ("/" if l == "en" else f"/{l}/")}">' for l in co['languages'])
     pre = '' if L == 'en' else '../'
-    wa = contact.WA; mail = lambda s: s.replace('{email}', co['email'])
-    by_email = not co.get('booking_endpoint') and not wa  # what the form does: post to the endpoint, open WhatsApp, or open an email
-    f_phone, f_err = (c['f_phone_whatsapp'], c['f_err_whatsapp']) if wa else (c['f_phone'], mail(c['f_err_email']))
-    labels = {k: c[f] for k, f in WA_LABELS.items()} | {'phone': f_phone}
+    mail = lambda s: s.replace('{email}', co['email'])
+    by_email = not co.get('booking_endpoint')  # what the form does: post to the endpoint, or open an email
+    f_err = mail(c['f_err'])
+    labels = {k: c[f] for k, f in MAIL_LABELS.items()}
     note = f'<p id=bfmail style="grid-column:1/-1;margin:0">{e(c["mail_note"])}</p>' if by_email else ''
-    if wa: open_js = f"window.location.href='https://wa.me/{wa}?text='+encodeURIComponent(W.head+'\\n'+t.join('\\n'));"
-    else: open_js = (f"window.location.href='mailto:{co['email']}?subject='+encodeURIComponent(W.head.replace(/:$/,''))+'&body='+encodeURIComponent(t.join('\\r\\n'));"
+    open_js = (f"window.location.href='mailto:{co['email']}?subject='+encodeURIComponent(W.head.replace(/:$/,''))+'&body='+encodeURIComponent(t.join('\\r\\n'));"
                      f"m.textContent={json.dumps(mail(c['mail_fallback']), ensure_ascii=False)};m.style.display='block';")
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/' if L == 'en' else f'/{L}/')}<link rel="canonical" href="{url}">{alt}
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="{pre}index.html"></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
-<div class=btns><a class=btn href="{contact.href()}">{e(contact.label(c['cta'], L))}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
+<div class=btns><a class=btn href="{contact.href()}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
 <div class=trust>{trust}</div>
 <section id=prices><h2>{e(c['prices_h'])}</h2><p>{e(c['prices_sub'])}</p><div class=tw><table><tr><th>{e(c['col_route'])}</th><th>{e(c['col_v'])}</th><th>{e(c['col_s'])}</th></tr>{rows}</table></div></section>
 <section id=quote><h2>{e(c['q_h'])}</h2><p>{e(c['q_sub'])}</p>
@@ -113,12 +112,12 @@ document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
 <section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
-<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name maxlength={FORM_MAX['name']}></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email maxlength={FORM_MAX['email']} pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+"></label><label>{e(f_phone)}<input name=phone type=tel autocomplete=tel maxlength={FORM_MAX['phone']}></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required maxlength={FORM_MAX['from']}></label><label>{e(c['f_to'])}<input name=to required maxlength={FORM_MAX['to']}></label><label>{e(c['f_pax'])}<input name=pax maxlength={FORM_MAX['pax']}></label><label>{e(c['f_flight'])}<input name=flight maxlength={FORM_MAX['flight']}></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes maxlength={FORM_MAX['notes']}></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
+<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name maxlength={FORM_MAX['name']}></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email maxlength={FORM_MAX['email']} pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+"></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel maxlength={FORM_MAX['phone']}></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required maxlength={FORM_MAX['from']}></label><label>{e(c['f_to'])}<input name=to required maxlength={FORM_MAX['to']}></label><label>{e(c['f_pax'])}<input name=pax maxlength={FORM_MAX['pax']}></label><label>{e(c['f_flight'])}<input name=flight maxlength={FORM_MAX['flight']}></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes maxlength={FORM_MAX['notes']}></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
 {note}<button class=btn type=submit{' aria-describedby=bfmail' if by_email else ''}>{e(c['mail_send'] if by_email else c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p class=alt><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
 <footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
 <script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
 f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
-if(!ep){{var t=[],W={json.dumps(dict(head=c['wa_form'], **labels), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});{open_js}return;}}
+if(!ep){{var t=[],W={json.dumps(dict(head=c['mail_form'], **labels), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});{open_js}return;}}
 var b=f.querySelector('button');b.disabled=true;
 fetch(ep,{{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}}).then(function(){{f.style.display='none';m.textContent={json.dumps(c['f_ok'])};m.style.display='block';}})
 .catch(function(){{b.disabled=false;m.textContent={json.dumps(f_err)};m.style.display='block';}});}});}})();</script>
@@ -133,7 +132,7 @@ def main():
     (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}/{"" if l=="en" else l+"/"}</loc></url>' for l in co['languages']) + '</urlset>')
     llms = [f"# {co['name']}", "", f"> Private Mercedes V-Class and S-Class chauffeur service in London. Licensed, insured, vetted chauffeurs. Bookings in English, Portuguese and Spanish; Portuguese- and Spanish-speaking chauffeurs on request.", "", "## Fixed prices (GBP, per vehicle, all-inclusive)"]
     llms += [f"- {r['name']['en']}: V-Class £{r['v']}, S-Class £{r['s']}" for r in pr['routes']]
-    llms += ["", "## Booking", *([f"- WhatsApp: {contact.href()}"] if contact.WA else []), f"- Email: {co['email']}", "", "## Policies", "- 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals", "- Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show"]
+    llms += ["", "## Booking", f"- Email: {co['email']}", "", "## Policies", "- 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals", "- Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show"]
     (out/'llms.txt').write_text('\n'.join(llms) + '\n')
     (out/'.nojekyll').write_text('')
     print('built', [str(p.relative_to(R)) for p in out.rglob('*') if p.is_file()])

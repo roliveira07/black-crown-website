@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { sitemapPaths, LIVE_BASE, blockExternal } from './helpers.mjs';
 
-const EXTERNAL_OK = [/^mailto:/, /^https:\/\/wa\.me\//, /^https:\/\/ico\.org\.uk\//];
+const EXTERNAL_OK = [/^mailto:/, /^https:\/\/ico\.org\.uk\//];
 
 test.describe('links and assets', () => {
   test.skip(({ viewport }) => viewport.width < 1000, 'link resolution does not depend on the screen size');

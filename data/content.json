@@ -12,9 +12,7 @@
   "hero_kicker": "Executive Chauffeurs · London",
   "hero": "Your private chauffeur in London",
   "hero_sub": "Mercedes V-Class for up to 6 passengers and 7 suitcases, or S-Class for executives. Fixed prices, no surprises, and a chauffeur waiting for you inside arrivals.",
-  "cta": "Get a quote {via}",
-  "via_whatsapp": "on WhatsApp",
-  "via_email": "by email",
+  "cta": "Get a quote by email",
   "cta2": "See prices",
   "trust": [
    "Fixed, all-inclusive prices",
@@ -93,13 +91,11 @@
   "footer": "Prices in GBP; USD approximate",
   "f_mail": "Email",
   "f_phone": "Phone",
-  "f_phone_whatsapp": "Phone / WhatsApp",
   "f_time": "Time",
   "f_vehicle": "Vehicle",
   "f_notes": "Notes (child seat, extra stop…)",
   "f_ok": "Thank you. Your request has been sent: check your email for our acknowledgement. We reply with a fixed price.",
-  "f_err_whatsapp": "Sorry, the request could not be sent. Please message us on WhatsApp.",
-  "f_err_email": "Sorry, the request could not be sent. Please email us at {email}.",
+  "f_err": "Sorry, the request could not be sent. Please email us at {email}.",
   "mail_send": "Continue by email",
   "mail_note": "This opens your email app with your details filled in. We receive your request when you send that email.",
   "mail_fallback": "Check that your details are in the email before you send it. If your email app did not open, write to us at {email}.",
@@ -123,8 +119,8 @@
   "ui_consent": "By sending this request you agree to our <a href=\"{terms}\">booking terms</a>. See how we use your details in our <a href=\"{privacy}\">privacy notice</a>.",
   "ui_privacy": "Privacy",
   "ui_terms": "Booking terms",
-  "wa_form": "Booking request:",
-  "wa_notes": "Notes"
+  "mail_form": "Booking request:",
+  "mail_notes": "Notes"
  },
  "pt": {
   "lang": "pt",
@@ -139,9 +135,7 @@
   "hero_kicker": "Motoristas Executivos · Londres",
   "hero": "O seu motorista privado em Londres — reservas em português",
   "hero_sub": "Mercedes Classe V para até 6 passageiros e 7 malas, ou Classe S para executivos. Preços fixos, sem surpresas.",
-  "cta": "Pedir orçamento {via}",
-  "via_whatsapp": "no WhatsApp",
-  "via_email": "por email",
+  "cta": "Pedir orçamento por email",
   "cta2": "Ver preços",
   "trust": [
    "Preços fixos com tudo incluído",
@@ -208,13 +202,11 @@
   "footer": "Preços em libras; dólares aproximados",
   "f_mail": "Email",
   "f_phone": "Telefone",
-  "f_phone_whatsapp": "Telefone / WhatsApp",
   "f_time": "Hora",
   "f_vehicle": "Viatura",
   "f_notes": "Notas (cadeirinha, paragens)",
   "f_ok": "Obrigado. O seu pedido foi enviado: verifique o seu email. Respondemos com um preço fixo.",
-  "f_err_whatsapp": "Desculpe, não foi possível enviar o pedido. Envie-nos uma mensagem no WhatsApp.",
-  "f_err_email": "Desculpe, não foi possível enviar o pedido. Envie-nos um email para {email}.",
+  "f_err": "Desculpe, não foi possível enviar o pedido. Envie-nos um email para {email}.",
   "mail_send": "Continuar por email",
   "mail_note": "Abre a sua aplicação de email com os dados já preenchidos. Só recebemos o pedido quando enviar esse email.",
   "mail_fallback": "Antes de enviar o email, confirme que os seus dados estão lá. Se a sua aplicação de email não abriu, escreva-nos para {email}.",
@@ -238,8 +230,8 @@
   "ui_consent": "Ao enviar este pedido, aceita as nossas <a href=\"{terms}\" hreflang=\"en\">condições de reserva</a> (em inglês). Veja como usamos os seus dados na nossa <a href=\"{privacy}\" hreflang=\"en\">política de privacidade</a> (em inglês).",
   "ui_privacy": "Privacidade (em inglês)",
   "ui_terms": "Condições de reserva (em inglês)",
-  "wa_form": "Pedido de reserva:",
-  "wa_notes": "Notas"
+  "mail_form": "Pedido de reserva:",
+  "mail_notes": "Notas"
  },
  "es": {
   "lang": "es",
@@ -254,9 +246,7 @@
   "hero_kicker": "Chóferes Ejecutivos · Londres",
   "hero": "Su chófer privado en Londres — reservas en español",
   "hero_sub": "Mercedes Clase V para hasta 6 pasajeros y 7 maletas, o Clase S para ejecutivos. Precios fijos, sin sorpresas.",
-  "cta": "Pedir presupuesto {via}",
-  "via_whatsapp": "por WhatsApp",
-  "via_email": "por email",
+  "cta": "Pedir presupuesto por email",
   "cta2": "Ver precios",
   "trust": [
    "Precios fijos con todo incluido",
@@ -323,13 +313,11 @@
   "footer": "Precios en libras; dólares aproximados",
   "f_mail": "Email",
   "f_phone": "Teléfono",
-  "f_phone_whatsapp": "Teléfono / WhatsApp",
   "f_time": "Hora",
   "f_vehicle": "Vehículo",
   "f_notes": "Notas (silla infantil, parada extra…)",
   "f_ok": "Gracias. Su solicitud se ha enviado: revise su email. Le respondemos con un precio fijo.",
-  "f_err_whatsapp": "Lo sentimos, no se pudo enviar la solicitud. Escríbanos por WhatsApp.",
-  "f_err_email": "Lo sentimos, no se pudo enviar la solicitud. Escríbanos a {email}.",
+  "f_err": "Lo sentimos, no se pudo enviar la solicitud. Escríbanos a {email}.",
   "mail_send": "Continuar por email",
   "mail_note": "Se abre su aplicación de correo con los datos ya rellenados. Solo recibimos la solicitud cuando envía ese email.",
   "mail_fallback": "Antes de enviar el email, compruebe que incluye sus datos. Si su aplicación de correo no se abrió, escríbanos a {email}.",
@@ -353,7 +341,7 @@
   "ui_consent": "Al enviar esta solicitud, acepta nuestras <a href=\"{terms}\" hreflang=\"en\">condiciones de reserva</a> (en inglés). Consulte cómo usamos sus datos en nuestro <a href=\"{privacy}\" hreflang=\"en\">aviso de privacidad</a> (en inglés).",
   "ui_privacy": "Privacidad (en inglés)",
   "ui_terms": "Condiciones de reserva (en inglés)",
-  "wa_form": "Solicitud de reserva:",
-  "wa_notes": "Notas"
+  "mail_form": "Solicitud de reserva:",
+  "mail_notes": "Notas"
  }
 }

@@ -1,9 +1,9 @@
-// Booking form on the homepages: validation, honeypot, email and WhatsApp fallbacks, and the booking endpoint POST.
+// Booking form on the homepages: validation, honeypot, the email fallback, and the booking endpoint POST.
 // Fixture data is obviously fake (example.com, an Ofcom drama number, a made-up flight).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { company, content, buildVariant, EMAIL_ONLY, WITH_NUMBERS, WA_DIGITS } from './helpers.mjs';
+import { company, content, buildVariant, EMAIL_ONLY } from './helpers.mjs';
 
 const FAKE = {
   name: 'Test Passenger', email: 'test.passenger@example.com', phone: '07700 900123', date: '2027-03-01', time: '09:30',
@@ -21,19 +21,19 @@ async function serveVariant(page, p, overrides, edit = (h) => h) {
   const html = edit(readFileSync(path.join(buildVariant(overrides), p, 'index.html'), 'utf8'));
   await page.route((url) => url.pathname.replace(/index\.html$/, '').endsWith(`/docs/${p}`), (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
 }
-/** Keeps the address the form would open (WhatsApp or the email app) in window.opened instead of leaving the page. */
+/** Keeps the address the form would open (the email app) in window.opened instead of leaving the page. */
 const catchOpen = (html) => {
-  expect(html.split('window.location.href=').length, 'one place opens WhatsApp or email').toBe(2);
+  expect(html.split('window.location.href=').length, 'one place opens the email app').toBe(2);
   return html.replace('window.location.href=', 'window.opened=');
 };
-const LABEL = { name: 'f_name', email: 'f_mail', date: 'f_date', time: 'f_time', from: 'f_from', to: 'f_to', pax: 'f_pax', flight: 'f_flight' };
+const LABEL = { name: 'f_name', email: 'f_mail', phone: 'f_phone', date: 'f_date', time: 'f_time', from: 'f_from', to: 'f_to', pax: 'f_pax', flight: 'f_flight' };
 const ENGLISH = /\b(Booking|request|Name|Phone|Date|Time|Pickup|Destination|Passengers|Flight|Vehicle|Notes|V-Class)\b/;
 /** The request text: one labelled line per field in the page language, the vehicle as the visitor saw it. */
-const requestLines = (c, data, phoneLabel) => [
-  ...['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight'].map((k) => `${k === 'phone' ? phoneLabel : c[LABEL[k]]}: ${data[k]}`),
-  `${c.f_vehicle}: ${c.q_v}`, `${c.wa_notes}: ${data.notes}`];
+const requestLines = (c, data) => [
+  ...['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight'].map((k) => `${c[LABEL[k]]}: ${data[k]}`),
+  `${c.f_vehicle}: ${c.q_v}`, `${c.mail_notes}: ${data.notes}`];
 
-test('the site is built with no booking endpoint (email or WhatsApp fallback) until one is configured', () => {
+test('the site is built with no booking endpoint (email fallback) until one is configured', () => {
   expect(company.booking_endpoint).toBe('');
 });
 
@@ -67,7 +67,7 @@ for (const lang of ['en', 'pt', 'es']) {
       await expect(page.locator('#bf input[type=hidden][name=lang]')).toHaveValue(lang);
     });
 
-    test('with no endpoint and no WhatsApp number, submit opens a prefilled email and never says it was sent', async ({ page }) => {
+    test('with no endpoint, submit opens a prefilled email and never says it was sent', async ({ page }) => {
       const c = content[lang];
       // characters that would break a mailto link if they were not encoded
       const data = { ...FAKE, name: 'Test & Passenger', from: 'Test Terminal 5 #2?', to: 'Hôtel Test 100% +1', notes: 'a=b&body=c; £5' };
@@ -85,29 +85,13 @@ for (const lang of ['en', 'pt', 'es']) {
       const m = /^mailto:([^?]+)\?subject=([^&]*)&body=([^&]*)$/.exec(href);
       expect(m, href).not.toBeNull();
       expect(m[1]).toBe(company.email);
-      expect(decodeURIComponent(m[2])).toBe(c.wa_form.replace(/:$/, ''));
-      expect(decodeURIComponent(m[3]).split('\r\n')).toEqual(requestLines(c, data, c.f_phone));
+      expect(decodeURIComponent(m[2])).toBe(c.mail_form.replace(/:$/, ''));
+      expect(decodeURIComponent(m[3]).split('\r\n')).toEqual(requestLines(c, data));
       expect(href, 'only encoded characters').toMatch(/^[\w:@.?=&%!~*'()-]+$/);
       if (lang !== 'en') expect(decodeURIComponent(href).match(ENGLISH)?.[0] ?? null).toBeNull();
       await expect(page.locator('#bfmsg')).toHaveText(c.mail_fallback.replace('{email}', company.email));
       await expect(page.locator('#bf')).toBeVisible();
       await expect(page.locator('#bf [name=name]')).toHaveValue(data.name); // nothing typed is lost
-    });
-
-    test('with no endpoint and a WhatsApp number, submit opens WhatsApp with the request text', async ({ page }) => {
-      const c = content[lang];
-      await serveVariant(page, file, WITH_NUMBERS, catchOpen);
-      await page.goto(start);
-      await expect(page.locator('#bfmail')).toHaveCount(0);
-      await expect(page.locator('#bf button[type=submit]')).not.toHaveAttribute('aria-describedby');
-      await expect(page.locator('#bf button[type=submit]')).toHaveText(c.f_send);
-      await fill(page);
-      await page.click('#bf button[type=submit]');
-      const url = new URL(await page.evaluate(() => window.opened));
-      expect(url.origin + url.pathname).toBe(`https://wa.me/${WA_DIGITS}`);
-      const text = url.searchParams.get('text');
-      expect(text.split('\n')).toEqual([c.wa_form, ...requestLines(c, FAKE, c.f_phone_whatsapp)]);
-      if (lang !== 'en') expect(text.match(ENGLISH)?.[0] ?? null).toBeNull();
     });
 
     test('with an endpoint, submit POSTs the form fields and shows the confirmation', async ({ page }) => {
@@ -136,15 +120,15 @@ for (const lang of ['en', 'pt', 'es']) {
       await page.goto(start);
       await fill(page);
       await page.click('#bf button[type=submit]');
-      await expect(page.locator('#bfmsg')).toHaveText(content[lang].f_err_email.replace('{email}', company.email));
+      await expect(page.locator('#bfmsg')).toHaveText(content[lang].f_err.replace('{email}', company.email));
       await expect(page.locator('#bf')).toBeVisible();
       await expect(page.locator('#bf button[type=submit]')).toBeEnabled();
     });
   });
 }
 
-// Messages pre-filled (email, or WhatsApp once there is a number) on PT/ES cruise and airport pages use the page language, with the same fields as EN.
-const WA = {
+// Emails pre-filled on PT/ES cruise, airport and event pages use the page language, with the same fields as EN.
+const FIELD_LINES = {
   pt: { labels: ['Navio:', 'Data:', 'Passageiros e malas:', 'Destino:'], air: ['Data e hora:', 'Voo / comboio:', 'Passageiros e malas:', 'Destino:'], event: ['Data:', 'Recolha:', 'Passageiros:'] },
   es: { labels: ['Barco:', 'Fecha:', 'Pasajeros y equipaje:', 'Destino:'], air: ['Fecha y hora:', 'Vuelo / tren:', 'Pasajeros y equipaje:', 'Destino:'], event: ['Fecha:', 'Recogida:', 'Pasajeros:'] },
 };
@@ -152,21 +136,18 @@ const EN_LABELS = /\b(Cruise|Ship|Date|Flight|Passengers|Destination|Transfer|re
 for (const lang of ['pt', 'es']) {
   for (const [kind, p] of [['labels', `${lang}/cruise/southampton/`], ['labels', `${lang}/cruise/dover/`], ['air', `${lang}/airports/heathrow/`], ['air', `${lang}/airports/st-pancras/`],
     ...['royal-ascot', 'wimbledon', 'goodwood', 'silverstone', 'weddings'].map((ev) => ['event', `${lang}/events/${ev}/`])]) {
-    for (const [via, contact, sel] of [['email', EMAIL_ONLY, 'a.btn[href^="mailto:"]'], ['WhatsApp', WITH_NUMBERS, 'a.btn[href^="https://wa.me/"]']]) {
-      test(`/${p} ${via} text is in ${lang} with the EN fields`, async ({ page }) => {
-        await serveVariant(page, p, contact);
-        await page.goto(p);
-        const texts = await page.locator(sel).evaluateAll((as) => as.map((a) => {
-          const q = new URL(a.href).searchParams;
-          return a.protocol === 'mailto:' ? `${q.get('subject')}\n${q.get('body').replaceAll('\r\n', '\n')}` : q.get('text');
-        }));
-        expect(texts, 'one button in the hero, one in the booking section').toHaveLength(2);
-        for (const t of texts) {
-          expect(t.match(EN_LABELS)?.[0] ?? null, t).toBeNull();
-          for (const label of WA[lang][kind]) expect(t, t).toContain(`\n${label}`);
-        }
-      });
-    }
+    test(`/${p} email text is in ${lang} with the EN fields`, async ({ page }) => {
+      await page.goto(p);
+      const texts = await page.locator('a.btn[href^="mailto:"]').evaluateAll((as) => as.map((a) => {
+        const q = new URL(a.href).searchParams;
+        return `${q.get('subject')}\n${q.get('body').replaceAll('\r\n', '\n')}`;
+      }));
+      expect(texts, 'one button in the hero, one in the booking section').toHaveLength(2);
+      for (const t of texts) {
+        expect(t.match(EN_LABELS)?.[0] ?? null, t).toBeNull();
+        for (const label of FIELD_LINES[lang][kind]) expect(t, t).toContain(`\n${label}`);
+      }
+    });
   }
 }
 
