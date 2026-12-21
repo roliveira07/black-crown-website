@@ -1,26 +1,32 @@
 """Privacy notice + booking terms -> docs/legal/{privacy,terms}/index.html"""
 import pathlib, sys, html
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
-PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 19 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
+# Contact channels named in the notice and the terms follow data/company.json; the last line of the notice says what the form really does.
+WA=bool(contact.WA); CHANNELS=['email']+(['WhatsApp'] if WA else [])+(['phone'] if contact.PHONE else [])
+BY=' or '.join([', '.join(CHANNELS[:-1]),CHANNELS[-1]]) if len(CHANNELS)>1 else CHANNELS[0]
+FORM_USE=('The booking form sends your details only to our booking system.' if co.get('booking_endpoint') else
+ 'The booking form opens WhatsApp with your details filled in; they reach us when you send that message.' if WA else
+ 'The booking form opens your own email app with your details filled in; they reach us when you send that email.')
+PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 21 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
 <h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC_MID)}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
-<h2>What we collect</h2><ul><li>Your name, email address and phone or WhatsApp number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us by email, WhatsApp or phone</li></ul>
+<h2>What we collect</h2><ul><li>Your name, email address and phone{" or WhatsApp" if WA else ""} number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us by {BY}</li></ul>
 <h2>Why we use it, and our lawful basis</h2><table><tr><th>Purpose</th><th>Lawful basis</th></tr>
 <tr><td>Quoting, confirming and carrying out your journey; sending confirmations, reminders and chauffeur details</td><td>Contract: we need it to provide the service you ask for</td></tr>
 <tr><td>Invoicing and keeping accounts</td><td>Legal obligation (tax and accounting law)</td></tr>
 <tr><td>Licensing and safety records required of a private hire operator</td><td>Legal obligation</td></tr>
 <tr><td>One email after your trip asking for a review</td><td>Legitimate interests. You can opt out at any time by replying "stop"</td></tr></table>
 <p>We do not sell your information, and we do not send marketing newsletters.</p>
-<h2>Who we share it with</h2><ul><li>The chauffeur carrying out your journey, including vetted partner chauffeurs when we use one, who receive only what they need for your trip</li><li>Service providers that host our email, booking sheet, messages and invoices: Google (Gmail and Google Sheets), Meta (WhatsApp), Invoice2go and our card payment provider</li><li>Our accountant, and authorities such as HMRC or the licensing council when the law requires it</li></ul>
+<h2>Who we share it with</h2><ul><li>The chauffeur carrying out your journey, including vetted partner chauffeurs when we use one, who receive only what they need for your trip</li><li>Service providers that host our email, booking sheet, messages and invoices: Google (Gmail and Google Sheets),{" Meta (WhatsApp)," if WA else ""} Invoice2go and our card payment provider</li><li>Our accountant, and authorities such as HMRC or the licensing council when the law requires it</li></ul>
 <p>Some of these providers store data outside the UK, including in the United States. They do so under safeguards recognised by UK law, such as the UK–US Data Bridge or the UK International Data Transfer Agreement.</p>
 <h2>How long we keep it</h2><p>Booking and invoice records are kept for 6 years after the end of the financial year, as tax law requires. Enquiries that do not become bookings are deleted within 12 months.</p>
 <h2>Your rights</h2><p>You can ask us for a copy of your information, to correct it, to delete it, to restrict or object to how we use it, or to receive it in a portable format. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; we reply within one month.</p>
 <p>If you are unhappy with how we handle your information, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
-<h2>This website</h2><p>This website does not use cookies, analytics or advertising trackers. Fonts are served from our own site. The booking form sends your details only to our booking system.</p>"""
-TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 19 December 2026. These terms apply to every journey booked with {NAME}. By confirming a booking you agree to them.</p>
-<h2>1. Bookings</h2><p>A booking is confirmed only when we send you a written confirmation by email or WhatsApp with the date, time, route, vehicle and price. Please check it and tell us straight away if anything is wrong.</p>
+<h2>This website</h2><p>This website does not use cookies, analytics or advertising trackers. Fonts are served from our own site. {FORM_USE}</p>"""
+TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 21 December 2026. These terms apply to every journey booked with {NAME}. By confirming a booking you agree to them.</p>
+<h2>1. Bookings</h2><p>A booking is confirmed only when we send you a written confirmation by email{" or WhatsApp" if WA else ""} with the date, time, route, vehicle and price. Please check it and tell us straight away if anything is wrong.</p>
 <h2>2. Prices</h2><p>Prices are fixed for the journey confirmed and include parking, airport drop-off charges, the Congestion Charge, meet and greet, and the free waiting time below. They are per vehicle, not per person. Extra stops, extra waiting, night journeys (23:00–05:00) and changes to the route are charged as set out in our price list.</p>
 <h2>3. Waiting time</h2><p>We track flights and ships, so delays do not count against you. Free waiting is 60 minutes from the actual landing or docking time at airports and ports, and 15 minutes from the booked time elsewhere. After that, waiting is charged at £15 per 15 minutes. If we cannot reach you after 90 minutes of waiting at an airport, or 45 minutes elsewhere, the booking is treated as a no-show.</p>
 <h2>4. Payment</h2><p>Payment is due as stated in your confirmation: in advance, on the day by card, or by invoice for account clients. Account invoices are payable within 14 days.</p>
