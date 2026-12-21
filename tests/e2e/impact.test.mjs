@@ -35,6 +35,7 @@ test('an unmapped path runs every spec (a gap in the map never skips tests)', ()
   assert.deepEqual(files(plan), SPECS.slice().sort());
   assert.deepEqual(plan.unmapped, ['somewhere/new.txt']);
   assert.equal(plan.build, true);
+  assert.equal(plan.backend, true, 'and the simulator');
 });
 
 test('backend: the simulator plus pages (pages.spec reads Code.gs for response-time promises), no build', () => {
@@ -100,6 +101,7 @@ test('if Playwright could not list changed specs, every spec runs', () => {
 test('test-runner files (config, server, planner, workflow) run everything', () => {
   for (const f of ['tests/e2e/playwright.config.mjs', 'tests/e2e/impact.json', 'tests/e2e/plan.mjs', '.github/workflows/e2e.yml', 'package-lock.json']) {
     assert.deepEqual(files(impact([f])), SPECS.slice().sort(), f);
+    assert.equal(impact([f]).backend, true, `${f}: simulator too`);
   }
 });
 
