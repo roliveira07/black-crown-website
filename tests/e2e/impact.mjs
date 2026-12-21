@@ -37,7 +37,7 @@ export function planImpact({ changed, rules, specFiles, onlyChangedSpecs }) {
   }
   const once = new Set(); const why = []; const unmapped = [];
   let build = false; let backend = false;
-  const all = () => specFiles.forEach((f) => once.add(f));
+  const all = () => { backend = true; specFiles.forEach((f) => once.add(f)); }; // everything includes the simulator
   for (const file of changed) {
     const rule = compiled.find((r) => r.res.some((re) => re.test(file)));
     if (!rule) { unmapped.push(file); build = true; all(); why.push(`${file}: not in impact.json, so every spec`); continue; }

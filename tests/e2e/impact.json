@@ -4,7 +4,7 @@
     "Each changed file takes the FIRST rule whose paths match (globs: * inside a folder, ** across folders).",
     "A file no rule matches runs every spec, so a gap in this map can't skip tests.",
     "build: run ./build.sh and require docs/ to match it. backend: run backend/test/simulate.js (pages.spec also reads Code.gs).",
-    "specs: short names (brand = tests/e2e/brand.spec.mjs), 'all', or 'only-changed' (Playwright --only-changed picks",
+    "specs: short names (brand = tests/e2e/brand.spec.mjs), 'all' (every spec and the simulator), or 'only-changed' (Playwright --only-changed picks",
     "the specs that changed or import a changed helper; specs whose own file changed run 3 times to show a flake).",
     "docs/ rules can stay light: docs/ must match the build, so a docs/ change is either explained by a mapped",
     "src/, data/ or brand/ change, or the build check fails. impact.test.mjs scans each spec for the pages it visits and",
