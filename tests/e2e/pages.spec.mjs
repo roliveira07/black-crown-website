@@ -45,3 +45,14 @@ for (const p of sitemapPaths) {
     expect(errors).toEqual([]);
   });
 }
+
+// Search snippets: homepage titles fit in 60 characters and descriptions in 155 (EN/PT/ES).
+for (const p of ['', 'pt/', 'es/']) {
+  test(`/${p} title ≤ 60 and description ≤ 155 characters`, async ({ page }) => {
+    await page.goto(p || './');
+    expect([...(await page.title())].length).toBeLessThanOrEqual(60);
+    const desc = await page.locator('meta[name=description]').getAttribute('content');
+    expect(desc.length).toBeGreaterThan(50);
+    expect([...desc].length).toBeLessThanOrEqual(155);
+  });
+}

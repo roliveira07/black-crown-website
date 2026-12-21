@@ -1,8 +1,8 @@
 {
  "en": {
   "lang": "en",
-  "title": "Black Crown Executive Chauffeurs | Mercedes V-Class & S-Class chauffeur in London",
-  "desc": "Private Mercedes V-Class and S-Class chauffeur in London. Fixed all-inclusive prices for Heathrow, Gatwick, Southampton cruise terminal and private jets. English, Portuguese and Spanish spoken.",
+  "title": "Black Crown | Mercedes chauffeur in London, fixed prices",
+  "desc": "London chauffeur, Mercedes V-Class and S-Class. Fixed prices: Heathrow, Gatwick, Southampton cruises, private jets. Book in English, Portuguese or Spanish.",
   "nav": [
    "Prices",
    "Quote",
@@ -200,7 +200,7 @@
   "f_flight": "Voo / navio",
   "f_send": "Enviar pedido de reserva",
   "f_email": "ou envie um email",
-  "footer": "Preços em libras.",
+  "footer": "Preços em libras; dólares aproximados",
   "f_mail": "Email",
   "f_phone": "Telefone / WhatsApp",
   "f_time": "Hora",
@@ -310,7 +310,7 @@
   "f_flight": "Vuelo / barco",
   "f_send": "Enviar solicitud de reserva",
   "f_email": "o envíe un email",
-  "footer": "Precios en libras.",
+  "footer": "Precios en libras; dólares aproximados",
   "f_mail": "Email",
   "f_phone": "Teléfono / WhatsApp",
   "f_time": "Hora",

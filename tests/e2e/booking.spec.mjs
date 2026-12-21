@@ -106,12 +106,13 @@ for (const lang of ['en', 'pt', 'es']) {
 
 // WhatsApp messages pre-filled on PT/ES cruise and airport pages use the page language, with the same fields as EN.
 const WA = {
-  pt: { labels: ['Navio:', 'Data:', 'Passageiros e malas:', 'Destino:'], air: ['Data e hora:', 'Voo / comboio:', 'Passageiros e malas:', 'Destino:'] },
-  es: { labels: ['Barco:', 'Fecha:', 'Pasajeros y equipaje:', 'Destino:'], air: ['Fecha y hora:', 'Vuelo / tren:', 'Pasajeros y equipaje:', 'Destino:'] },
+  pt: { labels: ['Navio:', 'Data:', 'Passageiros e malas:', 'Destino:'], air: ['Data e hora:', 'Voo / comboio:', 'Passageiros e malas:', 'Destino:'], event: ['Data:', 'Recolha:', 'Passageiros:'] },
+  es: { labels: ['Barco:', 'Fecha:', 'Pasajeros y equipaje:', 'Destino:'], air: ['Fecha y hora:', 'Vuelo / tren:', 'Pasajeros y equipaje:', 'Destino:'], event: ['Fecha:', 'Recogida:', 'Pasajeros:'] },
 };
-const EN_LABELS = /\b(Cruise|Ship|Date|Flight|Passengers|Destination|Transfer|request|train|cases|suitcases)\b/;
+const EN_LABELS = /\b(Cruise|Ship|Date|Flight|Passengers|Destination|Transfer|request|train|cases|suitcases|Event|booking|Pickup)\b/;
 for (const lang of ['pt', 'es']) {
-  for (const [kind, path] of [['labels', `${lang}/cruise/southampton/`], ['labels', `${lang}/cruise/dover/`], ['air', `${lang}/airports/heathrow/`], ['air', `${lang}/airports/st-pancras/`]]) {
+  for (const [kind, path] of [['labels', `${lang}/cruise/southampton/`], ['labels', `${lang}/cruise/dover/`], ['air', `${lang}/airports/heathrow/`], ['air', `${lang}/airports/st-pancras/`],
+    ...['royal-ascot', 'wimbledon', 'goodwood', 'silverstone', 'weddings'].map((ev) => ['event', `${lang}/events/${ev}/`])]) {
     test(`/${path} WhatsApp text is in ${lang} with the EN fields`, async ({ page }) => {
       await page.goto(path);
       const texts = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => new URL(a.href).searchParams.get('text')));
