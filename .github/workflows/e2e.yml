@@ -55,6 +55,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Planner unit tests
         run: node --test tests/e2e/impact.test.mjs
+      - name: Sweeper unit tests
+        run: node --test .github/branch-sweeper/sweep.test.mjs
       # Dispatch inputs reach the planner as environment variables only, never pasted into a shell line.
       - name: Plan what this run tests
         id: plan

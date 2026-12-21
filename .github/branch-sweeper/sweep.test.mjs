@@ -130,3 +130,8 @@ test('workflow: main pushes and manual runs only, never pull_request, contents: 
     assert.match(line, /^\s+(if:|[A-Z_]+:)/, `expression outside env/if: ${line.trim()}`);
   }
 });
+
+test('branch CI (e2e.yml) runs these sweeper tests straight after the planner unit tests', () => {
+  const yml = readFileSync(new URL('../workflows/e2e.yml', import.meta.url), 'utf8');
+  assert.match(yml, /- name: Planner unit tests\n\s+run: node --test tests\/e2e\/impact\.test\.mjs\n\s+- name: Sweeper unit tests\n\s+run: node --test \.github\/branch-sweeper\/sweep\.test\.mjs\n/);
+});
