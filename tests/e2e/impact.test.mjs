@@ -59,10 +59,16 @@ test('styles: brand, phone and pages (font layout shift)', () => {
   assert.deepEqual(files(impact(['docs/styles.css'])), [specPath('brand'), specPath('pages'), specPath('phone')]);
 });
 
-test('a rebuilt page is checked by the build (docs/ must match it) plus pages and links', () => {
+test('a rebuilt landing page: the build (docs/ must match it) plus every spec that visits such pages', () => {
   const plan = impact(['docs/pt/airports/heathrow/index.html']);
   assert.equal(plan.build, true);
-  assert.deepEqual(files(plan), [specPath('links'), specPath('pages')]);
+  assert.deepEqual(files(plan), ['booking', 'brand', 'cars', 'legal', 'links', 'pages', 'phone'].map(specPath));
+  assert.deepEqual(files(impact(['docs/es/index.html'])), SPECS.slice().sort(), 'home pages: every spec');
+  assert.deepEqual(files(impact(['src/cruise.py'])), files(plan), 'a generator: the same specs as its pages');
+});
+
+test('content.json also runs brand', () => {
+  assert.ok(files(impact(['data/content.json'])).includes(specPath('brand')));
 });
 
 test('a changed spec runs alone, three times; specs Playwright finds through a changed helper run once', () => {
@@ -135,3 +141,51 @@ test('fast lanes never retry; repeat runs repeat; files are exact-match filters'
     ['--retries=0', '--project=iphone-se-webkit', '--grep=a b']);
 });
 
+// Coverage check: read each spec for the pages it visits and the files it loads, and fail if impact.json would skip
+// that spec when one of those files changes. Static and approximate (string literals, helper imports), but cheap.
+const SITE = new URL('../../', import.meta.url);
+const DOMAIN = JSON.parse(readFileSync(new URL('data/company.json', SITE), 'utf8')).domain.replace(/\/$/, '') + '/';
+const SITEMAP = [...readFileSync(new URL('docs/sitemap.xml', SITE), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(DOMAIN.length));
+const HELPER_FILES = {
+  company: ['data/company.json'], LIVE_BASE: ['data/company.json'], prices: ['data/prices.json'], expectedQuote: ['data/prices.json'],
+  usd: ['data/prices.json'], content: ['data/content.json'], seo: ['data/seo.json'], renderSeo: ['data/seo.json', 'data/prices.json'],
+  sitemapPaths: ['docs/sitemap.xml'],
+};
+const generatorOf = (p) => (/^(pt|es)\/(cruise|events|airports)\//.test(p) ? 'src/landing_i18n.py'
+  : /^(cruise|events|airports|legal)\//.test(p) ? `src/${{ cruise: 'cruise', events: 'events', airports: 'airports', legal: 'legal' }[p.split('/')[0]]}.py`
+  : 'src/build.py');
+
+function specLoads(source) {
+  const imported = (/import \{([^}]*)\} from '\.\/helpers\.mjs'/.exec(source)?.[1] || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const files = new Set(imported.flatMap((n) => HELPER_FILES[n] || []));
+  for (const m of source.matchAll(/readFileSync\(new URL\('\.\.\/\.\.\/([^']+)'/g)) files.add(m[1]);
+  const pages = new Set(imported.includes('sitemapPaths') ? SITEMAP : []);
+  for (const m of source.matchAll(/['`]((?:\$\{\w+\}\/|pt\/|es\/)?(?:cruise|events|airports|legal)\/[a-z0-9/-]*)['`]/g)) {
+    for (const p of m[1].startsWith('${') ? ['pt/', 'es/'].map((l) => m[1].replace(/^\$\{\w+\}\//, l)) : [m[1]]) pages.add(p);
+  }
+  if (/'\.\/'/.test(source)) pages.add('');
+  if (/`\$\{\w+\}\/`/.test(source)) ['pt/', 'es/'].forEach((p) => pages.add(p));
+  for (const p of pages) { files.add(generatorOf(p)); files.add(`docs/${p}index.html`); }
+  return [...files];
+}
+
+test('the spec scanner finds what the specs load (guards the check below)', () => {
+  const pages = specLoads(readFileSync(new URL('pages.spec.mjs', import.meta.url), 'utf8'));
+  for (const f of ['backend/Code.gs', 'data/seo.json', 'data/content.json', 'docs/sitemap.xml', 'src/cruise.py', 'src/landing_i18n.py', 'src/legal.py', 'docs/pt/cruise/dover/index.html']) assert.ok(pages.includes(f), f);
+  const booking = specLoads(readFileSync(new URL('booking.spec.mjs', import.meta.url), 'utf8'));
+  assert.ok(booking.includes('docs/pt/cruise/southampton/index.html') && booking.includes('src/landing_i18n.py'), 'template-literal pages');
+  const quote = specLoads(readFileSync(new URL('quote.spec.mjs', import.meta.url), 'utf8'));
+  for (const f of ['docs/index.html', 'docs/pt/index.html', 'docs/es/index.html', 'data/prices.json']) assert.ok(quote.includes(f), `quote: ${f}`);
+});
+
+test('impact.json never skips a spec for a file that spec loads or a page it visits', () => {
+  const misses = [];
+  for (const spec of SPECS) {
+    const name = spec.split('/').pop().replace('.spec.mjs', '');
+    for (const file of specLoads(readFileSync(new URL(spec.split('/').pop(), import.meta.url), 'utf8'))) {
+      const rule = MAP.rules.find((r) => r.paths.some((g) => globToRegExp(g).test(file)));
+      if (rule && rule.specs !== 'all' && !(Array.isArray(rule.specs) && rule.specs.includes(name))) misses.push(`${file} -> ${name}`);
+    }
+  }
+  assert.deepEqual(misses, []);
+});

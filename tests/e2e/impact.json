@@ -7,7 +7,8 @@
     "specs: short names (brand = tests/e2e/brand.spec.mjs), 'all', or 'only-changed' (Playwright --only-changed picks",
     "the specs that changed or import a changed helper; specs whose own file changed run 3 times to show a flake).",
     "docs/ rules can stay light: docs/ must match the build, so a docs/ change is either explained by a mapped",
-    "src/, data/ or brand/ change, or the build check fails."
+    "src/, data/ or brand/ change, or the build check fails. impact.test.mjs scans each spec for the pages it visits and",
+    "the files it reads, and fails if a rule here would skip that spec."
   ],
   "rules": [
     { "paths": ["**/*.md", ".gitignore", ".nojekyll", "tests/e2e/impact.test.mjs"], "specs": [] },
@@ -17,12 +18,13 @@
     { "paths": ["src/build.py", "src/postbuild.py", "data/company.json"], "build": true, "specs": "all" },
     { "paths": ["data/prices.json"], "build": true, "specs": ["quote", "pages"] },
     { "paths": ["data/seo.json", "src/seo.py"], "build": true, "specs": ["pages"] },
-    { "paths": ["data/content.json"], "build": true, "specs": ["booking", "legal", "links", "pages", "phone", "quote"] },
-    { "paths": ["src/legal.py", "docs/legal/**"], "build": true, "specs": ["legal", "links", "pages"] },
-    { "paths": ["src/cruise.py", "src/events.py", "src/airports.py", "src/landing_i18n.py"], "build": true, "specs": ["links", "pages"] },
+    { "paths": ["data/content.json"], "build": true, "specs": ["booking", "brand", "legal", "links", "pages", "phone", "quote"] },
+    { "paths": ["src/legal.py", "docs/legal/**"], "build": true, "specs": ["brand", "cars", "legal", "links", "pages", "phone"] },
+    { "paths": ["src/cruise.py", "src/events.py", "src/airports.py", "src/landing_i18n.py"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "pages", "phone"] },
     { "paths": ["brand/cars/**"], "build": true, "specs": ["cars"] },
     { "paths": ["brand/**", "docs/styles.css", "docs/fonts/**", "docs/brand/**"], "build": true, "specs": ["brand", "phone", "pages"] },
     { "paths": ["docs/*.png", "docs/*.svg", "docs/*.ico", "docs/site.webmanifest"], "build": true, "specs": ["brand", "links"] },
-    { "paths": ["docs/**/*.html", "docs/sitemap.xml", "docs/robots.txt", "docs/llms.txt"], "build": true, "specs": ["links", "pages"] }
+    { "paths": ["docs/index.html", "docs/pt/index.html", "docs/es/index.html"], "build": true, "specs": "all" },
+    { "paths": ["docs/**/*.html", "docs/sitemap.xml", "docs/robots.txt", "docs/llms.txt"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "pages", "phone"] }
   ]
 }
