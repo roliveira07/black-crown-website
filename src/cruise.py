@@ -1,6 +1,6 @@
 """Cruise port landing pages -> docs/cruise/<port>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
 PORTS=[
@@ -57,7 +57,7 @@ def page(p):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/cruise/'+p['slug']+'/')}<link rel="canonical" href="{url}">
 <link rel="stylesheet" href="../../styles.css"><style>{EXTRA_CSS}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
-<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#faq">FAQ</a><a href="#book">Book</a></nav></header>
+<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/cruise/'+p['slug']+'/')}</header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Cruise transfers</a> › {p['name']}</div>
 <div class=hero><div class=kicker>Cruise transfers · {p['name']}</div><h1>{e(p['h1'])}</h1><p class=sub>{e(p['intro'])}</p>
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a></div></div>
@@ -75,7 +75,7 @@ def hub():
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/cruise/')}
 <link rel="canonical" href="{base}/cruise/"><link rel="stylesheet" href="../styles.css"></head><body>
-<div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../index.html#faq">FAQ</a></nav></header>
+<div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/cruise/')}</header>
 <div class=hero><div class=kicker>Cruise transfers</div><h1>Ship to door, in London</h1><p class=sub>Private Mercedes V-Class transfers from the cruise ports serving London, with your ship tracked and your luggage handled.</p></div>
 <section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'cruise'

@@ -1,6 +1,7 @@
-// Internal links, anchors and assets resolve; the header nav and the language switch go where they say.
+// Internal links, anchors and assets resolve; every page has the same menu with its section marked; the menu and the
+// language switch go where they say.
 import { test, expect } from '@playwright/test';
-import { sitemapPaths, LIVE_BASE, blockExternal } from './helpers.mjs';
+import { sitemapPaths, langOf, LIVE_BASE, blockExternal } from './helpers.mjs';
 
 const EXTERNAL_OK = [/^mailto:/, /^https:\/\/ico\.org\.uk\//];
 
@@ -42,13 +43,56 @@ test.describe('links and assets', () => {
   }
 });
 
-test('header nav takes you to the prices on the homepage', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 641, 'section links are hidden on phones; only the language switch shows');
-  await page.goto('cruise/dover/');
-  await page.locator('header nav > a').first().click();
-  await expect(page).toHaveURL(/\/docs\/index\.html#prices$/);
-  await expect(page.locator('#prices')).toBeInViewport();
-});
+// The menu, as the son asked for it (21 Dec): the same five items in the page's language on every page, "Quote" and "Book"
+// going to the homepage sections, and the section you are in underlined like the current language.
+const MENU = {
+  en: ['Quote', 'Airports', 'Cruise', 'Events', 'Book'],
+  pt: ['Orçamento', 'Aeroportos', 'Cruzeiros', 'Eventos', 'Reservar'],
+  es: ['Presupuesto', 'Aeropuertos', 'Cruceros', 'Eventos', 'Reservar'],
+};
+const SECTIONS = ['airports', 'cruise', 'events']; // menu items 2, 3 and 4
+const noIndex = (url) => url.replace(/index\.html(?=$|#)/, '');
+for (const p of sitemapPaths) {
+  test(`menu on /${p}: same items, right links, current section marked`, async ({ page, baseURL }) => {
+    await blockExternal(page);
+    await page.goto(p || './');
+    const lang = langOf(p), prefix = lang === 'en' ? '' : `${lang}/`, rest = p.slice(prefix.length);
+    const items = await page.locator('header nav.menu a').evaluateAll((as) => as.map((a) => {
+      const cs = getComputedStyle(a);
+      return { text: a.textContent, href: a.href, current: a.getAttribute('aria-current'), shown: a.getClientRects().length > 0,
+        underline: cs.textDecorationLine, thickness: cs.textDecorationThickness, offset: cs.textUnderlineOffset };
+    }));
+    expect(items.map((i) => i.text)).toEqual(MENU[lang]);
+    await expect(page.locator('header nav')).toHaveCount(1);
+    const home = baseURL + prefix;
+    expect(items.map((i) => noIndex(i.href))).toEqual(
+      [`${home}#quote`, `${home}airports/`, `${home}cruise/`, `${home}events/`, `${home}#book`]);
+    for (const i of items) expect(i.shown, `${i.text} is on screen`).toBeTruthy();
+
+    const section = SECTIONS.indexOf(rest.split('/')[0]);
+    const expected = [null, null, null, null, null];
+    if (section >= 0) expected[section + 1] = rest === `${SECTIONS[section]}/` ? 'page' : 'true';
+    expect(items.map((i) => i.current)).toEqual(expected);
+    for (const i of items) expect(i.underline, i.text).toBe(i.current ? 'underline' : 'none');
+    for (const i of items.filter((x) => x.current)) expect([i.thickness, i.offset], 'the underline the language has').toEqual(['1px', '6px']);
+  });
+}
+
+for (const [start, label, expected, target] of [
+  ['cruise/dover/', 'Quote', /\/docs\/index\.html#quote$/, '#quote'],
+  ['airports/heathrow/', 'Book', /\/docs\/index\.html#book$/, '#book'],
+  ['pt/events/goodwood/', 'Orçamento', /\/docs\/pt\/index\.html#quote$/, '#quote'],
+  ['es/cruise/', 'Reservar', /\/docs\/es\/index\.html#book$/, '#book'],
+  ['legal/terms/', 'Quote', /\/docs\/index\.html#quote$/, '#quote'],
+  ['', 'Quote', /\/docs\/#quote$/, '#quote'], // on the homepage: a jump, not a reload
+]) {
+  test(`menu "${label}" on /${start} goes to the homepage ${target}`, async ({ page }) => {
+    await page.goto(start || './');
+    await page.locator('header nav.menu').getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(expected);
+    await expect(page.locator(`${target} h2`)).toBeInViewport();
+  });
+}
 
 for (const [start, lang, expected] of [
   ['cruise/dover/', 'pt', /\/docs\/pt\/cruise\/dover\/index\.html$/],

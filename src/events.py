@@ -1,6 +1,6 @@
 """Event package pages -> docs/events/<slug>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
 EV,ES=P['event']['v'],P['event']['s']; HV,HS=P['half']['v'],P['half']['s']; DV,DS=P['day']['v'],P['day']['s']
@@ -48,7 +48,7 @@ def page(ev):
 {seo.head('/events/'+ev['slug']+'/')}
 <link rel="canonical" href="{url}"><link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}}</style>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
-<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="#book">Book</a></nav></header>
+<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/events/'+ev['slug']+'/')}</header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Events</a> › {e(ev['name'])}</div>
 <div class=hero><div class=kicker>{e(ev['dates'])}</div><h1>Chauffeur for {e(ev['name'])}</h1><p class=sub>{e(ev['intro'])}</p>
 <div class=btns><a class=btn href="{contact.href(msg)}">Reserve your date by email</a></div></div>
@@ -63,7 +63,7 @@ def hub():
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/events/')}<link rel="canonical" href="{base}/events/">
 <link rel="stylesheet" href="../styles.css"></head><body>
-<div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../cruise/index.html">Cruise</a></nav></header>
+<div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/events/')}</header>
 <div class=hero><div class=kicker>Events 2027</div><h1>The British summer, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event day from £{EV} in a V-Class.</p></div>
 <section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'events'

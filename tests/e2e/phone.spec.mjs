@@ -1,5 +1,5 @@
-// iPhone checks (iphone-se 375, iphone-15 393, phone 390): form fields never trigger Safari's zoom-on-focus, and the header
-// (lock-up + language links) stays on one row on the smallest iPhone.
+// iPhone checks (iphone-se 375, iphone-15 393, phone 390): form fields never trigger Safari's zoom-on-focus; the lock-up and
+// language links stay on one row, with the whole menu under them, down to 320px.
 import { test, expect } from '@playwright/test';
 import { sitemapPaths } from './helpers.mjs';
 
@@ -25,28 +25,43 @@ for (const p of FORM_PAGES) {
 }
 
 for (const p of HEADER_PAGES) {
-  test(`/${p} header fits on one row at 375px`, async ({ page, isMobile }) => {
+  test(`/${p} header: logo and languages on one row, the whole menu under them`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone projects only');
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto(p || './');
-    await page.evaluate(() => document.fonts.ready);
-    const h = await page.evaluate(() => {
-      const items = [...document.querySelectorAll('header a, header button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
-      const boxes = items.map((e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent || e.className).trim(), top: r.top, bottom: r.bottom, left: r.left, right: r.right, lines: e.getClientRects().length }; });
-      return { boxes, header: document.querySelector('header').getBoundingClientRect().height, scroll: document.documentElement.scrollWidth };
-    });
-    const switcher = await page.locator('header .lang a').count(); // legal pages are English only: no language links
-    expect(h.boxes.length, 'logo and language links').toBe(1 + switcher);
-    if (p !== 'legal/terms/') expect(switcher, 'EN, PT, ES links').toBe(3);
-    // one row: every item overlaps every other vertically, none wraps, all inside the screen
-    const lowestTop = Math.max(...h.boxes.map((b) => b.top)), highestBottom = Math.min(...h.boxes.map((b) => b.bottom));
-    expect(lowestTop, 'header items share one row').toBeLessThan(highestBottom);
-    for (const b of h.boxes) {
-      expect(b.lines, `${b.t} wraps`).toBe(1);
-      expect(b.left, `${b.t} off screen`).toBeGreaterThanOrEqual(0);
-      expect(b.right, `${b.t} off screen`).toBeLessThanOrEqual(375);
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(p || './');
+      await page.evaluate(() => document.fonts.ready);
+      const h = await page.evaluate(() => {
+        const box = (e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent || e.className).trim(), top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: r.width, h: r.height, lines: e.getClientRects().length }; };
+        const all = (s) => [...document.querySelectorAll(s)].map(box);
+        return { first: all('header .logo, header .lang a'), menu: all('header nav.menu a'), header: document.querySelector('header').getBoundingClientRect().height, scroll: document.documentElement.scrollWidth };
+      });
+      const switcher = h.first.length - 1; // legal pages are English only: no language links
+      if (p !== 'legal/terms/') expect(switcher, 'EN, PT, ES links').toBe(3);
+      expect(h.menu.length, 'the five menu links').toBe(5);
+      expect(Math.max(...h.first.map((b) => b.top)), `logo and languages share one row at ${width}px`).toBeLessThan(Math.min(...h.first.map((b) => b.bottom)));
+      expect(Math.min(...h.menu.map((b) => b.top)), 'menu below them').toBeGreaterThanOrEqual(Math.max(...h.first.map((b) => b.bottom)) - 1);
+      for (const b of [...h.first, ...h.menu]) {
+        expect(b.lines, `${b.t} wraps`).toBe(1);
+        expect(b.left, `${b.t} off screen`).toBeGreaterThanOrEqual(-10); // the lock-up's built-in margin is pulled left
+        expect(b.right, `${b.t} off screen`).toBeLessThanOrEqual(width);
+      }
+      for (const b of h.menu) {
+        expect(b.h, `${b.t} tap height`).toBeGreaterThanOrEqual(44);
+        expect(b.w, `${b.t} tap width`).toBeGreaterThanOrEqual(44);
+      }
+      expect(h.header, `header height at ${width}px`).toBeLessThanOrEqual(190);
+      expect(h.scroll, 'no sideways scroll').toBeLessThanOrEqual(width);
     }
-    expect(h.header, 'header height').toBeLessThanOrEqual(100);
-    expect(h.scroll, 'no sideways scroll').toBeLessThanOrEqual(375);
   });
 }
+
+test('a menu link shows its focus ring from the keyboard', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone projects only');
+  await page.goto('airports/');
+  const link = page.locator('header nav.menu a').first();
+  for (let i = 0; i < 6 && !(await link.evaluate((a) => a === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  const ring = await link.evaluate((a) => [getComputedStyle(a).outlineStyle, parseFloat(getComputedStyle(a).outlineWidth), getComputedStyle(a).outlineColor]);
+  expect(ring).toEqual(['solid', 2, 'rgb(244, 241, 234)']);
+});

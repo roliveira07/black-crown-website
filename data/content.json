@@ -1,14 +1,14 @@
 {
  "en": {
   "lang": "en",
-  "nav": [
-   "Prices",
-   "Quote",
-   "Cruise",
-   "Why us",
-   "FAQ",
-   "Book"
-  ],
+  "menu": {
+   "quote": "Quote",
+   "airports": "Airports",
+   "cruise": "Cruise",
+   "events": "Events",
+   "book": "Book"
+  },
+  "menu_label": "Menu",
   "hero_kicker": "Executive Chauffeurs · London",
   "hero": "Your private chauffeur in London",
   "hero_sub": "Mercedes V-Class for up to 6 passengers and 7 suitcases, or S-Class for executives. Fixed prices, no surprises, and a chauffeur waiting for you inside arrivals.",
@@ -113,8 +113,6 @@
   "q_v": "V-Class (up to 6 passengers)",
   "q_s": "S-Class (up to 3 passengers)",
   "q_summary": "Quote",
-  "nav_airports": "Airports",
-  "nav_events": "Events",
   "ui_skip": "Skip to content",
   "ui_consent": "By sending this request you agree to our <a href=\"{terms}\">booking terms</a>. See how we use your details in our <a href=\"{privacy}\">privacy notice</a>.",
   "ui_privacy": "Privacy",
@@ -124,14 +122,14 @@
  },
  "pt": {
   "lang": "pt",
-  "nav": [
-   "Preços",
-   "Orçamento",
-   "Cruzeiros",
-   "Porquê nós",
-   "Perguntas",
-   "Reservar"
-  ],
+  "menu": {
+   "quote": "Orçamento",
+   "airports": "Aeroportos",
+   "cruise": "Cruzeiros",
+   "events": "Eventos",
+   "book": "Reservar"
+  },
+  "menu_label": "Menu principal",
   "hero_kicker": "Motoristas Executivos · Londres",
   "hero": "O seu motorista privado em Londres — reservas em português",
   "hero_sub": "Mercedes Classe V para até 6 passageiros e 7 malas, ou Classe S para executivos. Preços fixos, sem surpresas.",
@@ -224,8 +222,6 @@
   "q_v": "Classe V (até 6 passageiros)",
   "q_s": "Classe S (até 3 passageiros)",
   "q_summary": "Orçamento",
-  "nav_airports": "Aeroportos",
-  "nav_events": "Eventos",
   "ui_skip": "Saltar para o conteúdo",
   "ui_consent": "Ao enviar este pedido, aceita as nossas <a href=\"{terms}\" hreflang=\"en\">condições de reserva</a> (em inglês). Veja como usamos os seus dados na nossa <a href=\"{privacy}\" hreflang=\"en\">política de privacidade</a> (em inglês).",
   "ui_privacy": "Privacidade (em inglês)",
@@ -235,14 +231,14 @@
  },
  "es": {
   "lang": "es",
-  "nav": [
-   "Precios",
-   "Presupuesto",
-   "Cruceros",
-   "Por qué nosotros",
-   "Preguntas",
-   "Reservar"
-  ],
+  "menu": {
+   "quote": "Presupuesto",
+   "airports": "Aeropuertos",
+   "cruise": "Cruceros",
+   "events": "Eventos",
+   "book": "Reservar"
+  },
+  "menu_label": "Menú principal",
   "hero_kicker": "Chóferes Ejecutivos · Londres",
   "hero": "Su chófer privado en Londres — reservas en español",
   "hero_sub": "Mercedes Clase V para hasta 6 pasajeros y 7 maletas, o Clase S para ejecutivos. Precios fijos, sin sorpresas.",
@@ -335,8 +331,6 @@
   "q_v": "Clase V (hasta 6 pasajeros)",
   "q_s": "Clase S (hasta 3 pasajeros)",
   "q_summary": "Presupuesto",
-  "nav_airports": "Aeropuertos",
-  "nav_events": "Eventos",
   "ui_skip": "Saltar al contenido",
   "ui_consent": "Al enviar esta solicitud, acepta nuestras <a href=\"{terms}\" hreflang=\"en\">condiciones de reserva</a> (en inglés). Consulte cómo usamos sus datos en nuestro <a href=\"{privacy}\" hreflang=\"en\">aviso de privacidad</a> (en inglés).",
   "ui_privacy": "Privacidad (en inglés)",

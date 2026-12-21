@@ -1,6 +1,6 @@
 """Privacy notice + booking terms -> docs/legal/{privacy,terms}/index.html"""
 import pathlib, sys, html
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, nav, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
@@ -40,7 +40,7 @@ def page(title, body, slug):
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/legal/'+slug+'/')}<meta name="robots" content="index,follow"><link rel="canonical" href="{co['domain'].rstrip('/')}/legal/{slug}/">
 <link rel="stylesheet" href="../../styles.css"><style>.legal h2{{font-size:22px;margin:32px 0 8px}}.legal{{max-width:760px;padding:40px 0}}.legal table{{margin:12px 0}}</style></head><body>
-<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#book">Book</a></nav></header>
+<div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en','/legal/'+slug+'/')}</header>
 <main class=legal>{body}</main><footer>© {NAME} · {e(LIC)}</footer></div></body></html>"""
 for slug,title,body in [('privacy','Privacy notice',PRIVACY),('terms','Booking terms',TERMS)]:
     d=R/'docs'/'legal'/slug; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(title,body,slug))

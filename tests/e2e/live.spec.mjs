@@ -94,6 +94,8 @@ test('404 page: branded at any depth, noindex, root-absolute paths, a way home',
   const refs = await page.evaluate(() => [...document.querySelectorAll('[href], [src]')].map((el) => el.getAttribute('href') ?? el.getAttribute('src'))
     .filter((ref) => ref !== '#main')); // the skip link stays on the page
   expect(refs.length).toBeGreaterThan(10);
+  await expect(page.locator('header nav.menu a')).toHaveText(['Quote', 'Airports', 'Cruise', 'Events', 'Book']);
+  await expect(page.locator('header nav.menu a[aria-current]')).toHaveCount(0);
   for (const ref of refs) {
     expect(ref).toMatch(/^\/(?!\/)/);
     expect((await request.get(ROOT + ref.replace(/#.*/, ''))).status(), ref).toBe(200);

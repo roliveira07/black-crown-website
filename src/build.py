@@ -2,6 +2,7 @@
 import json, html, pathlib
 import seo  # titles and meta descriptions (data/seo.json)
 import contact  # email buttons (data/company.json)
+import nav  # the menu every page shares
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
 e = html.escape; P = {r['id']: r for r in pr['routes']}
@@ -26,11 +27,11 @@ BRAND_CSS = """:root{--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}::selection{background:var(--bc-black);color:var(--bc-ivory)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px 24px}
+header{display:flex;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px 24px}
 .logo{display:block;line-height:0;padding:8px 0}.logo img{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0571)}
-nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1024px){header,nav{flex-wrap:nowrap;white-space:nowrap}}
-.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}nav a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
-.lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.menu{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin-left:auto}@media(min-width:960px){header,.menu{flex-wrap:nowrap;white-space:nowrap}}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}.menu a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
+.menu a{min-width:44px}.lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.menu a[aria-current],.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .hero{position:relative;z-index:1;padding:56px 0 72px}.top{overflow:hidden}
 /* Hero cars (data/company.json brand.cars; brand/cars/README.md). Depth: the V-Class sits behind, higher and to the right;
    the S-Class in front, lower and to the left. Widths 58% / 70% put the S-Class front wheel at least as large as the
@@ -54,7 +55,8 @@ section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-alig
 details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}details p{margin:0 0 16px}.crumb a{display:inline-block;padding:12px 0}
 .card p>a:only-child,td>a,footer a,.alt a{display:inline-block;padding:10px 0;min-height:44px}footer a{padding:12px 0}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{min-height:48px;height:52px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background:transparent;color:var(--bc-black);font:inherit;font-size:16px}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--bc-black)}
-@media(max-width:640px){nav>a{display:none}.logo img{--w:150px}}
+@media(max-width:959px){header{row-gap:0}.lang{margin-left:auto}.menu{order:1;width:100%;margin:0}}
+@media(max-width:640px){.logo img{--w:150px}.menu{gap:0 16px}}@media(max-width:359px){header{column-gap:8px}.logo img{--w:134px}}
 .qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display);font-family:var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
@@ -85,7 +87,7 @@ def page(L):
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/' if L == 'en' else f'/{L}/')}<link rel="canonical" href="{url}">{alt}
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
-<div class=wrap><header><a class=logo href="{pre}index.html"></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
+<div class=wrap><header><a class=logo href="{pre}index.html"></a>{nav.menu(L, '/' if L == 'en' else f'/{L}/')}</header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
 <div class=btns><a class=btn href="{contact.href()}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
 <div class=trust>{trust}</div>

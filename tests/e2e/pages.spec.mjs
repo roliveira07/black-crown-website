@@ -65,6 +65,7 @@ for (const p of sitemapPaths) {
     const desc = await page.locator('meta[name=description]').getAttribute('content');
     expect(title).toBe(renderSeo(seo['/' + p].title));
     expect(desc).toBe(renderSeo(seo['/' + p].desc));
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
     expect([...title].length).toBeLessThanOrEqual(60);
     expect([...desc].length).toBeLessThanOrEqual(155);
     expect(desc.length).toBeGreaterThan(50);
@@ -127,24 +128,36 @@ for (const p of ['', 'pt/', 'es/', 'pt/airports/heathrow/']) {
   });
 }
 
+// The home titles say what the business is (son, 21 Dec).
+for (const [p, title] of [['', 'Black Crown Executive Chauffeurs | London'], ['pt/', 'Black Crown Executive Chauffeurs | Motoristas em Londres'],
+  ['es/', 'Black Crown Executive Chauffeurs | Chóferes en Londres']]) {
+  test(`/${p} tab title names the business`, async ({ page }) => {
+    await page.goto(p || './');
+    await expect(page).toHaveTitle(title);
+  });
+}
+
 // Web fonts blocked (slow network, font-display optional gives up): the size-adjusted fallback faces from the kit keep the
-// PT/ES nav on one row where it used to wrap (860/861px).
+// PT/ES menu on one row, and from 960px the whole header (logo, menu, languages) is one row.
 for (const p of ['pt/', 'es/']) {
-  test(`/${p} header is one row at 860 and 861px with the web fonts blocked`, async ({ browser }) => {
-    for (const width of [860, 861]) {
+  test(`/${p} menu is one row on tablets and the header one row from 960px, with the web fonts blocked`, async ({ browser }) => {
+    for (const width of [641, 860, 861, 959, 960, 1024]) {
       const ctx = await browser.newContext({ viewport: { width, height: 800 } });
       const page = await ctx.newPage();
       await page.route(/\.woff2$/, (r) => r.abort());
       await page.goto(p);
       await page.evaluate(() => document.fonts.ready);
       const h = await page.evaluate(() => {
-        const items = [...document.querySelectorAll('header nav a, header .lang a')].filter((a) => a.getClientRects().length);
-        return { n: items.length, tops: [...new Set(items.map((a) => Math.round(a.getBoundingClientRect().top)))], wrapped: items.filter((a) => a.getClientRects().length > 1).length,
+        const items = (s) => [...document.querySelectorAll(s)].filter((a) => a.getClientRects().length);
+        const tops = (s) => [...new Set(items(s).map((a) => Math.round(a.getBoundingClientRect().top)))];
+        return { n: items('header nav a, header .lang a').length, menu: tops('header nav a'), all: tops('header nav a, header .lang a'),
+          wrapped: items('header nav a, header .lang a').filter((a) => a.getClientRects().length > 1).length,
           loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')) };
       });
       expect(h.loaded, 'web fonts really blocked').not.toContain('Jost');
-      expect(h.n, 'nav and language links shown').toBeGreaterThan(3);
-      expect(h.tops, `one row at ${width}px`).toHaveLength(1);
+      expect(h.n, 'menu and language links shown').toBe(8);
+      expect(h.menu, `menu on one row at ${width}px`).toHaveLength(1);
+      if (width >= 960) expect(h.all, `one header row at ${width}px`).toHaveLength(1);
       expect(h.wrapped, `no link wraps at ${width}px`).toBe(0);
       await ctx.close();
     }

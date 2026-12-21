@@ -20,4 +20,6 @@ TODO (accounting): the quote surcharges (extra stop £15, night £20) are hard-c
 
 Contact details: `domain`, `email` and `phone` in `data/company.json`. Email is the only call to action: every contact button, and the booking form while there is no `booking_endpoint`, opens a prefilled email, so every job arrives where it can be registered. The site has no WhatsApp button by decision (the son, 21 Dec 2026); the privacy notice still names Meta because clients are messaged there. While `phone` is empty no number is published. Never put a made-up number there.
 
+Menu: `src/nav.py` writes the one menu every page has (labels in `data/content.json`); `src/postbuild.py` adds the language links after it.
+
 Roadmap: booking form → confirmations → review requests → AI quote assistant → dispatch. Data stays in `data/` so the same engine can serve other chauffeur companies later.
