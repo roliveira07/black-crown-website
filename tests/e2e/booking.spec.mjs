@@ -76,6 +76,8 @@ for (const lang of ['en', 'pt', 'es']) {
       await expect(page.locator('#bfmail')).toBeVisible(); // said before the tap, not after
       await expect(page.locator('#bfmail')).toHaveText(c.mail_note);
       await expect(page.locator('#bf button[type=submit]')).toHaveText(c.mail_send);
+      await expect(page.locator('#bf button[type=submit]')).toHaveAccessibleDescription(c.mail_note);
+      await expect(page.locator('#bfconsent')).toBeVisible();
       await expect(page.locator('#bfmsg')).toBeHidden();
       await fill(page, data);
       await page.click('#bf button[type=submit]');
@@ -97,6 +99,7 @@ for (const lang of ['en', 'pt', 'es']) {
       await serveVariant(page, file, WITH_NUMBERS, catchOpen);
       await page.goto(start);
       await expect(page.locator('#bfmail')).toHaveCount(0);
+      await expect(page.locator('#bf button[type=submit]')).not.toHaveAttribute('aria-describedby');
       await expect(page.locator('#bf button[type=submit]')).toHaveText(c.f_send);
       await fill(page);
       await page.click('#bf button[type=submit]');
@@ -113,6 +116,7 @@ for (const lang of ['en', 'pt', 'es']) {
       await page.route(ENDPOINT, (r) => { body = r.request().postData(); return r.fulfill({ status: 200, body: 'ok' }); });
       await page.goto(start);
       await expect(page.locator('#bfmail')).toHaveCount(0);
+      await expect(page.locator('#bf button[type=submit]')).not.toHaveAttribute('aria-describedby');
       await expect(page.locator('#bf button[type=submit]')).toHaveText(content[lang].f_send);
       await fill(page);
       await page.click('#bf button[type=submit]');

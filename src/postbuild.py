@@ -87,7 +87,7 @@ for f in D.rglob('*.html'):
         h=h.replace('</footer>',f' · <a href="{up}legal/privacy/index.html"{en}>{T["ui_privacy"]}</a> · <a href="{up}legal/terms/index.html"{en}>{T["ui_terms"]}</a></footer>',1)
     if 'id=bf' in h and 'bfconsent' not in h:
         consent=T['ui_consent'].format(terms=f'{up}legal/terms/index.html', privacy=f'{up}legal/privacy/index.html')
-        h=h.replace('<button class=btn type=submit>',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;margin:0">{consent}</p><button class=btn type=submit>',1)
+        h=h.replace('<button class=btn type=submit',f'<p id=bfconsent style="grid-column:1/-1;font-size:13px;margin:0">{consent}</p><button class=btn type=submit',1)
     f.write_text(h); n+=1
 sm=(D/'sitemap.xml').read_text()
 if '/legal/' not in sm: (D/'sitemap.xml').write_text(sm.replace('</urlset>',f'<url><loc>{base}/legal/privacy/</loc></url><url><loc>{base}/legal/terms/</loc></url></urlset>'))
