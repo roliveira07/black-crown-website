@@ -13,6 +13,10 @@ const hits = (files, re) => Object.entries(files).flatMap(([f, s]) => (s.match(r
 const count = (s, re) => (s.match(re) || []).length;
 const PLACEHOLDER = /example\.(com|org)|0000\s?000000|github\.io/i;
 const ANY_WHATSAPP = /whatsapp|wa\.me/i;
+// Always in the privacy notice, number or not: we do message clients on WhatsApp. The only WhatsApp mention allowed without a number.
+const DISCLOSURE = '<li>If we message each other on WhatsApp, Meta processes your number and our messages to deliver them</li>';
+const PRIVACY = 'legal/privacy/index.html';
+const withoutDisclosure = (files) => ({ ...files, [PRIVACY]: files[PRIVACY].replace(DISCLOSURE, '') }); // removes one copy only
 const ANY_PHONE = /href="tel:|"telephone"/i;
 
 test.describe('contact details', () => {
@@ -26,7 +30,7 @@ test.describe('contact details', () => {
 
   test('docs/ mentions WhatsApp and a phone number only if data/company.json has them', () => {
     const files = textFiles(DOCS);
-    if (!company.whatsapp) expect(hits(files, ANY_WHATSAPP)).toEqual([]);
+    if (!company.whatsapp) expect(hits(withoutDisclosure(files), ANY_WHATSAPP)).toEqual([]);
     if (!company.phone) expect(hits(files, ANY_PHONE)).toEqual([]);
     expect(files['index.html']).toContain(`"email": "${company.email}"`);
     expect(files['llms.txt']).toContain(`- Email: ${company.email}`);
@@ -34,7 +38,7 @@ test.describe('contact details', () => {
 
   test('without numbers every contact button is an email; adding the numbers brings the same buttons back as WhatsApp', () => {
     const none = textFiles(buildVariant(EMAIL_ONLY)); const set = textFiles(buildVariant(WITH_NUMBERS));
-    expect(hits(none, ANY_WHATSAPP)).toEqual([]);
+    expect(hits(withoutDisclosure(none), ANY_WHATSAPP)).toEqual([]);
     expect(hits(none, ANY_PHONE)).toEqual([]);
     expect(Object.keys(set)).toEqual(Object.keys(none));
     const waButton = new RegExp(`<a class=btn href="https://wa\\.me/${WITH_NUMBERS.whatsapp}["?]`, 'g');
@@ -48,7 +52,13 @@ test.describe('contact details', () => {
     expect(buttons, '3 home pages with one button, 48 landing pages with two').toBe(3 + 48 * 2);
     for (const f of ['index.html', 'pt/index.html', 'es/index.html']) expect(set[f]).toContain(`"telephone": "${WITH_NUMBERS.phone}"`);
     expect(set['llms.txt']).toContain(`- WhatsApp: https://wa.me/${WITH_NUMBERS.whatsapp}`);
-    for (const f of ['legal/privacy/index.html', 'legal/terms/index.html']) expect(set[f]).toMatch(ANY_WHATSAPP);
+    expect(set['legal/terms/index.html']).toMatch(ANY_WHATSAPP);
+  });
+
+  test('the privacy notice always says Meta processes WhatsApp messages, with or without a number on the site', () => {
+    for (const files of [textFiles(DOCS), textFiles(buildVariant(EMAIL_ONLY)), textFiles(buildVariant(WITH_NUMBERS))]) {
+      expect(files[PRIVACY].split(DISCLOSURE), 'once').toHaveLength(2);
+    }
   });
 
   test('the privacy notice says what the booking form really does', () => {

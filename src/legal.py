@@ -4,22 +4,22 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, s
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
-# Contact channels named in the notice and the terms follow data/company.json; the last line of the notice says what the form really does.
-WA=bool(contact.WA); CHANNELS=['email']+(['WhatsApp'] if WA else [])+(['phone'] if contact.PHONE else [])
-BY=' or '.join([', '.join(CHANNELS[:-1]),CHANNELS[-1]]) if len(CHANNELS)>1 else CHANNELS[0]
+# WhatsApp is offered as a way to reach us only when data/company.json has a number. The notice always says that Meta handles
+# WhatsApp messages, number or not: we message clients there. Its last line says what the booking form really does.
+WA=bool(contact.WA)
 FORM_USE=('The booking form sends your details only to our booking system.' if co.get('booking_endpoint') else
  'The booking form opens WhatsApp with your details filled in; they reach us when you send that message.' if WA else
  'The booking form opens your own email app with your details filled in; they reach us when you send that email.')
 PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 21 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
 <h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC_MID)}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
-<h2>What we collect</h2><ul><li>Your name, email address and phone{" or WhatsApp" if WA else ""} number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us by {BY}</li></ul>
+<h2>What we collect</h2><ul><li>Your name, email address and phone{" or WhatsApp" if WA else ""} number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us</li></ul>
 <h2>Why we use it, and our lawful basis</h2><table><tr><th>Purpose</th><th>Lawful basis</th></tr>
 <tr><td>Quoting, confirming and carrying out your journey; sending confirmations, reminders and chauffeur details</td><td>Contract: we need it to provide the service you ask for</td></tr>
 <tr><td>Invoicing and keeping accounts</td><td>Legal obligation (tax and accounting law)</td></tr>
 <tr><td>Licensing and safety records required of a private hire operator</td><td>Legal obligation</td></tr>
 <tr><td>One email after your trip asking for a review</td><td>Legitimate interests. You can opt out at any time by replying "stop"</td></tr></table>
 <p>We do not sell your information, and we do not send marketing newsletters.</p>
-<h2>Who we share it with</h2><ul><li>The chauffeur carrying out your journey, including vetted partner chauffeurs when we use one, who receive only what they need for your trip</li><li>Service providers that host our email, booking sheet, messages and invoices: Google (Gmail and Google Sheets),{" Meta (WhatsApp)," if WA else ""} Invoice2go and our card payment provider</li><li>Our accountant, and authorities such as HMRC or the licensing council when the law requires it</li></ul>
+<h2>Who we share it with</h2><ul><li>The chauffeur carrying out your journey, including vetted partner chauffeurs when we use one, who receive only what they need for your trip</li><li>Service providers that host our email, booking sheet, messages and invoices: Google (Gmail and Google Sheets), Invoice2go and our card payment provider</li><li>If we message each other on WhatsApp, Meta processes your number and our messages to deliver them</li><li>Our accountant, and authorities such as HMRC or the licensing council when the law requires it</li></ul>
 <p>Some of these providers store data outside the UK, including in the United States. They do so under safeguards recognised by UK law, such as the UK–US Data Bridge or the UK International Data Transfer Agreement.</p>
 <h2>How long we keep it</h2><p>Booking and invoice records are kept for 6 years after the end of the financial year, as tax law requires. Enquiries that do not become bookings are deleted within 12 months.</p>
 <h2>Your rights</h2><p>You can ask us for a copy of your information, to correct it, to delete it, to restrict or object to how we use it, or to receive it in a portable format. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; we reply within one month.</p>
