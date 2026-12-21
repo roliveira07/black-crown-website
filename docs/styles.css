@@ -1,7 +1,8 @@
-@font-face{font-family:'Tenor Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/tenor-sans-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Jost';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Jost';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
-:root{--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc-black);--muted:var(--bc-line);--display:var(--bc-font-display);--body:var(--bc-font-body)}
+@font-face{font-family:'Tenor Sans';font-weight:400;font-style:normal;font-display:optional;src:url(fonts/tenor-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:400;font-style:normal;font-display:optional;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:500;font-style:normal;font-display:optional;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Liberation Sans'),local('Arimo');size-adjust:94.3%}
+:root{--bc-font-body:"Jost","Jost Fallback","Helvetica Neue",Arial,sans-serif;--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc-black);--muted:var(--bc-line);--display:var(--bc-font-display);--body:var(--bc-font-body)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}::selection{background:var(--bc-black);color:var(--bc-ivory)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -14,12 +15,13 @@ nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1
 .hero{position:relative;z-index:1;padding:56px 0 72px}.top{overflow:hidden}
 /* Hero cars (data/company.json brand.cars; brand/cars/README.md). Depth: the V-Class sits behind, higher and to the right;
    the S-Class in front, lower and to the left. Widths 58% / 70% put the S-Class front wheel at least as large as the
-   V-Class's on screen, and with the 5:2 slot the two ground lines (image bottoms) sit 12% of the slot height apart. */
+   V-Class's on screen. From 1200px the slot is 450px wide and reaches 40px into the right gutter, keeping >= 64px clear
+   of the hero text (56% of 1040 = 582px). Depth rules: brand/cars/README.md; checks: tests/e2e/cars.spec.mjs. */
 .cars{position:absolute;right:20px;top:calc(50% + 34px);transform:translateY(-50%);width:min(34vw,440px);aspect-ratio:5/2;pointer-events:none}
 .car{position:absolute;isolation:isolate;animation:bc-drive 1.4s cubic-bezier(.16,.84,.3,1) both}.car img{display:block;width:100%;height:auto}
 .car::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-5%;height:14%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));filter:blur(6px)}
 .car-v{width:58%;right:0;top:0}.car-s{width:70%;left:0;bottom:0;animation-delay:.25s}.top .wrap:has(.cars) h1{font-size:clamp(34px,4.2vw,50px)}
-@media(min-width:1200px){.cars{right:-40px;width:min(500px,calc(100vw - 780px))}}
+@media(min-width:1200px){.cars{right:-40px;width:450px}}
 @keyframes bc-drive{from{transform:translateX(100vw)}to{transform:none}}@media(prefers-reduced-motion:reduce){.car{animation:none}}
 @media(min-width:861px){.top .hero{max-width:680px}.top .hero .sub{max-width:600px}.top .wrap:has(.cars) .hero{max-width:min(600px,56%)}}@media(max-width:860px){.hero{padding-top:24px}.hero:has(+.cars){padding-bottom:8px}.cars{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:360px;margin:8px 0 40px}}
 .kicker{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase}

@@ -27,7 +27,15 @@ which the E2E depth check uses (the S-Class front wheel must be at least as larg
 4. The cars slide in; nothing inside the images animates.
 
 ## Depth rules (design review)
+- Depth is judged by wheel contact points, not image bottoms: the rear car's (V-Class) front-wheel contact sits at
+  least 10% of the slot height above the front car's (S-Class) rear-wheel contact, with at least 16px of clear space
+  between the two tyres. In `brand.cars`, `wheelX`/`wheelBottom` are that contact point and `wheelD` that tyre's
+  diameter, in source pixels (V-Class: its front wheel; S-Class: its rear wheel); `wheel` is the front-wheel diameter.
+  The E2E test checks these whenever the cars are enabled.
+- Each photo has a transparent margin of at least 2% on every side (tested).
+- Any plate treatment stays inside the bumper outline.
+- Interior alpha is 255 (fully opaque car), with a 1px choke on the cut-out edge.
+- At 1200px and wider, at least 64px between the hero text and the car slot (tested).
 - The front car's wheels are the same size as, or larger than, the rear car's.
-- Two ground lines, about 10–14% of the slot height apart (rear car higher, front car lower).
 - No outline or edge of one car touching the other.
 - A soft floor shadow under each car.

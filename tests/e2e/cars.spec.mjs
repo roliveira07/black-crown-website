@@ -66,7 +66,8 @@ for (const p of HOMES) {
       const g = await page.evaluate(() => {
         const r = (sel) => document.querySelector(sel).getBoundingClientRect().toJSON();
         const sh = (sel) => { const cs = getComputedStyle(document.querySelector(sel), '::after'); return { filter: cs.filter, bg: cs.backgroundImage, z: cs.zIndex }; };
-        return { v: r('.car-v'), s: r('.car-s'), cars: r('.cars'), top: r('.top'), w: window.innerWidth, transform: getComputedStyle(document.querySelector('.car-s')).transform, shadows: [sh('.car-v'), sh('.car-s')] };
+        const textRight = Math.max(...[...document.querySelectorAll('.hero h1, .hero .sub, .hero .btns')].map((e) => e.getBoundingClientRect().right));
+        return { textRight, v: r('.car-v'), s: r('.car-s'), cars: r('.cars'), top: r('.top'), w: window.innerWidth, transform: getComputedStyle(document.querySelector('.car-s')).transform, shadows: [sh('.car-v'), sh('.car-s')] };
       });
       expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(g.transform); // landed: no offset left
       for (const box of [g.v, g.s]) {
@@ -83,10 +84,14 @@ for (const p of HOMES) {
       expect(Math.min(g.v.bottom, g.s.bottom) - Math.max(g.v.top, g.s.top)).toBeGreaterThan(0);
       // the front car's wheels are at least as large on screen as the rear car's (wheel = front-wheel diameter in source px)
       expect(g.s.width / CARS.s.w * CARS.s.wheel).toBeGreaterThanOrEqual(g.v.width / CARS.v.w * CARS.v.wheel);
-      // two ground lines (image bottoms) 10-14% of the slot height apart
-      const gap = (g.s.bottom - g.v.bottom) / g.cars.height;
-      expect(gap).toBeGreaterThanOrEqual(0.10);
-      expect(gap).toBeLessThanOrEqual(0.14);
+      // depth by wheel contact points (brand.cars: wheelX/wheelBottom/wheelD = where the tyre facing the other car touches
+      // the ground and its diameter, source px; V-Class: its front wheel, S-Class: its rear wheel)
+      const contact = (box, c) => ({ x: box.left + c.wheelX * box.width / c.w, y: box.top + c.wheelBottom * box.height / c.h, r: c.wheelD * box.width / c.w / 2 });
+      const cv = contact(g.v, CARS.v), cs = contact(g.s, CARS.s);
+      expect((cs.y - cv.y) / g.cars.height, 'rear car contact >= 10% of the slot above the front car contact').toBeGreaterThanOrEqual(0.10);
+      expect(Math.hypot(cv.x - cs.x, (cv.y - cv.r) - (cs.y - cs.r)) - cv.r - cs.r, 'clear space between the tyres').toBeGreaterThanOrEqual(16);
+      // at >= 1200px, a 64px gutter between the hero text and the car slot
+      if (g.w >= 1200) expect(g.cars.left - g.textRight).toBeGreaterThanOrEqual(64);
       // a soft, blurred elliptical floor shadow under each car
       for (const sh of g.shadows) {
         expect(sh.filter).toMatch(/blur\(\d/);
@@ -133,6 +138,20 @@ for (const p of HOMES) {
     });
   });
 }
+
+test('car photos keep a transparent margin of at least 2% on every side', async ({ page }) => {
+  test.skip(!ENABLED, 'cars are switched off');
+  await page.goto('./');
+  const margins = await page.evaluate(() => Promise.all([...document.querySelectorAll('.car img')].map(async (img) => {
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+    let l = c.width, r = -1, t = c.height, b = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+    return [l / c.width, (c.width - 1 - r) / c.width, t / c.height, (c.height - 1 - b) / c.height];
+  })));
+  for (const m of margins) for (const side of m) expect(side).toBeGreaterThanOrEqual(0.02);
+});
 
 test('only the homepages have the cars', async ({ page }) => {
   for (const p of ['cruise/dover/', 'pt/airports/heathrow/', 'legal/terms/']) {

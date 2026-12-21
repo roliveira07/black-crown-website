@@ -75,3 +75,20 @@ for (const p of ['cruise/southampton/', 'cruise/dover/', 'cruise/tilbury/', 'pt/
     expect(text.match(/within the hour|dentro de uma hora|en menos de una hora/i)?.[0] ?? null).toBeNull();
   });
 }
+
+// Fonts are preloaded and never swap in late, so text doesn't reflow after first paint (it did at 860/861px in PT/ES).
+for (const p of ['', 'pt/', 'es/', 'pt/airports/heathrow/']) {
+  test(`/${p} has no layout shift from font loading at tablet widths`, async ({ browser }) => {
+    for (const width of [641, 760, 860, 861, 1024]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      await page.goto(p || './');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => window.__cls), `layout shift at ${width}px`).toBeLessThan(0.05);
+      expect(await page.locator('link[rel=preload][as=font]').count()).toBe(3);
+      await ctx.close();
+    }
+  });
+}

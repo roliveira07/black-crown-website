@@ -28,7 +28,12 @@ assert 'bc-mark-graphite' not in tokens, 'tokens.css layout changed: update the 
 (D/'fonts').mkdir(exist_ok=True); keep=set(); face=''
 for family,file,weight in b['font_files']:
     shutil.copy(K/'fonts'/file, D/'fonts'/file); keep.add(file)
-    face+=f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;font-display:swap;src:url(fonts/{file}) format('woff2')}}\n"
+    # optional + preload (head below): the fonts are in place before first paint, and never swap in later (no reflow)
+    face+=f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;font-display:optional;src:url(fonts/{file}) format('woff2')}}\n"
+# Fallback sized to Jost (Arial and Liberation Sans share metrics; Jost is ~5.7% narrower), for the rare first view where
+# Jost misses its short block period. Before preload + optional, the PT/ES nav wrapped to two rows at 860/861px with the
+# fallback and jumped back when Jost arrived (layout shift ~0.2).
+face+="@font-face{font-family:'Jost Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Liberation Sans'),local('Arimo');size-adjust:94.3%}\n"
 for old in (D/'fonts').iterdir():
     if old.name not in keep: old.unlink()
 css=(D/'styles.css').read_text()
@@ -36,7 +41,8 @@ if '@font-face' not in css: (D/'styles.css').write_text(face+css)
 
 # 2. Every page: head links, logo lock-up, dark hero band, footer links, consent line.
 def head(up):
-    return (f'<link rel="stylesheet" href="{up}brand/tokens.css">'
+    return (''.join(f'<link rel="preload" href="{up}fonts/{file}" as="font" type="font/woff2" crossorigin>' for _, file, _ in b['font_files'])
+            + f'<link rel="stylesheet" href="{up}brand/tokens.css">'
             f'<link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">'
             f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png"><link rel="manifest" href="{up}site.webmanifest">'
             f'<meta name="theme-color" content="{b["theme_color"]}"><meta property="og:image" content="{base}/{b["og_image"]}">'
