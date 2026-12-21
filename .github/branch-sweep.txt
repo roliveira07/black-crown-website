@@ -1,0 +1,6 @@
+# Unmerged branches the sweeper may delete: "<branch> <full sha>", one per line.
+# Add a line only with a delete record and a code-reviewer PASS (OS reviews/). Deleted only while the tip still equals the sha.
+# Merged feat/ fix/ ci/ docs/ debug/ branches need no line: they are swept after the next push to main.
+debug/webkit-home-body ef298dfebd1133c7e0ef072fa4ff2cc7c5f7843b
+fix/webkit-body-read 2e48d797ace8bc7ddc73fda4c993e585c6c9f2cc
+ci/fast-lanes 2805f55a59b746d090daa5831215eb9374f408bb

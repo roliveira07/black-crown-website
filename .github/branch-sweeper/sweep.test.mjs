@@ -112,3 +112,8 @@ test('missing default branch or a malformed list stops before any delete', () =>
   assert.throws(() => sweep({ git: g.git, readList: () => 'junk\n', defaultBranch: 'main', log: () => {} }), /line 1/);
   assert.equal(g.calls.filter((c) => c[0] === 'push').length, 0);
 });
+
+test('the committed sweep list parses and every line is a temporary branch', () => {
+  const list = parseSweepList(readFileSync(new URL('../branch-sweep.txt', import.meta.url), 'utf8'));
+  for (const name of list.keys()) assert.equal(protectedReason(name, 'main'), null, name);
+});
