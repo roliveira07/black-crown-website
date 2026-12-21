@@ -116,6 +116,7 @@ test('target: project, spec glob and grep pass through; an unmatched spec is an 
   assert.deepEqual(plan.runs, [{ files: [specPath('booking'), specPath('brand')], repeat: 1, projects: ['iphone-se-webkit'], grep: 'tokens' }]);
   assert.equal(plan.build, false);
   assert.deepEqual(planTarget({ spec: 'brand.spec.mjs', specFiles: SPECS }).runs[0].files, [specPath('brand')]);
+  assert.deepEqual(planTarget({ spec: 'brand', specFiles: SPECS }).runs[0].files, [specPath('brand')]);
   assert.deepEqual(planTarget({ project: 'desktop, phone', specFiles: SPECS }).runs[0], { files: null, repeat: 1, projects: ['desktop', 'phone'], grep: '' });
   assert.throws(() => planTarget({ spec: 'tests/e2e/nope.spec.mjs', specFiles: SPECS }), /no spec matches/);
 });

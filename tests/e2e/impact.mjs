@@ -56,13 +56,14 @@ export function planImpact({ changed, rules, specFiles, onlyChangedSpecs }) {
   return { mode: 'impact', build, backend, runs, why, unmapped };
 }
 
-/** Manual slice (workflow_dispatch): project (comma-separated), spec (path, file name or glob), grep. */
+/** Manual slice (workflow_dispatch): project (comma-separated), spec (path, file name, short name or glob), grep. */
 export function planTarget({ project = '', spec = '', grep = '', specFiles }) {
   const projects = project.split(',').map((s) => s.trim()).filter(Boolean);
   let files = null;
   if (spec.trim()) {
     const re = globToRegExp(spec.trim());
-    files = specFiles.filter((f) => re.test(f) || re.test(f.split('/').pop()));
+    const names = (f) => { const base = f.split('/').pop(); return [f, base, base.replace(/\.spec\.mjs$/, '')]; };
+    files = specFiles.filter((f) => names(f).some((n) => re.test(n)));
     if (!files.length) throw new Error(`no spec matches "${spec}" (specs: ${specFiles.join(', ')})`);
   }
   const run = projects.length ? { files, repeat: 1, projects, grep: grep.trim() } : { files, repeat: 1, grep: grep.trim() };
