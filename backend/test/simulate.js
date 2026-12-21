@@ -25,6 +25,10 @@ ed('Assigned partner','Owner');
 assert.strictEqual(rows[1][T.COLS.indexOf('Chauffeur')], '', 'Owner leaves Chauffeur blank');
 T.SETTINGS.REMINDER_HOUR=0; const before=sent.length; T.hourly();
 assert.ok(!sent.slice(before).some(x=>/^Amanhã/.test(x)), 'no reminder while Chauffeur phone is empty');
+const alertRe=/^Reminder not sent for BC-X: add the chauffeur's phone -> owner@example\.test$/;
+assert.strictEqual(sent.slice(before).filter(x=>alertRe.test(x)).length, 1, 'owner alerted once about the missing phone');
+const before2=sent.length; T.hourly(); T.hourly();
+assert.strictEqual(sent.slice(before2).filter(x=>alertRe.test(x)).length, 0, 'the missing-phone alert is not repeated');
 // Owner with a phone: reminder without a name
 rows[1][T.COLS.indexOf('Chauffeur phone')]='+44 7111'; rows[1][T.COLS.indexOf('Confirm sent')]=''; T.hourly();
 const anon=bodies[bodies.length-1];

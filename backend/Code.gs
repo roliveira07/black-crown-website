@@ -23,7 +23,7 @@ var SETTINGS = {
 var SHEET = 'Bookings';
 var COLS = ['ID','Received','Status','Source','Language','Name','Email','Phone','Pickup date','Pickup time','From','To',
   'Passengers & cases','Flight / ship','Vehicle','Notes','Price £','Assigned partner','Partner rate £','Margin £',
-  'Chauffeur','Chauffeur phone','Car & plate','Ack sent','Confirm sent','Reminder sent','Review sent'];
+  'Chauffeur','Chauffeur phone','Car & plate','Ack sent','Confirm sent','Reminder sent','Review sent','Phone alert sent'];
 var PARTNERS = 'Partners';
 var PCOLS = ['Name','Phone','Email','Vehicle','Car & plate','PHV driver licence expiry','Vehicle licence expiry','MOT expiry',
   'Insurance expiry','Licensing council','Agreement signed','Active','Last warned'];
@@ -125,8 +125,14 @@ function hourly(){
     var row = read_(i); if (!row['Email']) continue;
     var d = dateStr_(row['Pickup date']);
     var cphone = row['Chauffeur phone'] || SETTINGS.DEFAULT_CHAUFFEUR_PHONE;  // no phone yet: wait, try again next hour
-    if (row['Status']==='Confirmed' && !row['Reminder sent'] && d===tomorrow && hour>=SETTINGS.REMINDER_HOUR && cphone){
+    var due = row['Status']==='Confirmed' && !row['Reminder sent'] && d===tomorrow && hour>=SETTINGS.REMINDER_HOUR;
+    if (due && cphone){
       send_(row,'reminder'); write_(i,'Reminder sent',now);
+    } else if (due && !row['Phone alert sent']){  // tell the owner once; the reminder goes out on the first run after a phone is added
+      MailApp.sendEmail(ownerEmail_(), 'Reminder not sent for ' + row['ID'] + ': add the chauffeur\'s phone',
+        'The day-before reminder for ' + row['ID'] + ' (' + d + ', ' + row['From'] + ') needs a Chauffeur phone on the booking. '
+        + 'Add it in the Bookings sheet and the reminder goes out at the next hourly run.');
+      write_(i,'Phone alert sent',now);
     }
     var pickup = pickupDate_(row);
     var direct = row['Source']==='Website' || row['Source']==='Direct';
