@@ -10,6 +10,18 @@ const json = (p) => JSON.parse(readFileSync(path.join(SITE, p), 'utf8'));
 export const company = json('data/company.json');
 export const prices = json('data/prices.json');
 export const content = json('data/content.json');
+export const seo = json('data/seo.json');
+
+/** Renders a seo.json template: {id.v}, {id.s}, {usd(id.v)}, {min(a.v,b.v)} from prices.json (independent of src/seo.py). */
+export function renderSeo(template) {
+  const P = Object.fromEntries(prices.routes.map((r) => [r.id, r]));
+  const value = (x) => {
+    let m = /^usd\((.+)\)$/.exec(x); if (m) return Math.round(value(m[1]) * prices.usd_rate);
+    m = /^min\((.+),(.+)\)$/.exec(x); if (m) return Math.min(value(m[1]), value(m[2]));
+    const [id, cls] = x.split(/\.(?=[vs]$)/); return P[id][cls];
+  };
+  return template.replace(/\{([^{}]+)\}/g, (_, x) => String(value(x)));
+}
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 
 // Surcharges used by the instant quote. They are not in prices.json yet; values from knowledge/pricing.md (OS repo).

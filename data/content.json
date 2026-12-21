@@ -1,8 +1,6 @@
 {
  "en": {
   "lang": "en",
-  "title": "Black Crown | Mercedes chauffeur in London, fixed prices",
-  "desc": "London chauffeur, Mercedes V-Class and S-Class. Fixed prices: Heathrow, Gatwick, Southampton cruises, private jets. Book in English, Portuguese or Spanish.",
   "nav": [
    "Prices",
    "Quote",
@@ -123,8 +121,6 @@
  },
  "pt": {
   "lang": "pt",
-  "title": "Black Crown | Motorista em Londres, reservas em português",
-  "desc": "Motorista privado em Londres, Mercedes Classe V e S. Preços fixos para Heathrow, Gatwick, cruzeiros em Southampton e jatos privados. Reservas em português.",
   "nav": [
    "Preços",
    "Orçamento",
@@ -233,8 +229,6 @@
  },
  "es": {
   "lang": "es",
-  "title": "Black Crown | Chófer privado en Londres, reservas en español",
-  "desc": "Chófer privado en Londres, Mercedes Clase V y Clase S. Precios fijos para Heathrow, Gatwick, cruceros en Southampton y jets privados. Reservas en español.",
   "nav": [
    "Precios",
    "Presupuesto",

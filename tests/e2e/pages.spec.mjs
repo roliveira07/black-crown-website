@@ -1,6 +1,6 @@
 // Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
 import { test, expect } from '@playwright/test';
-import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal } from './helpers.mjs';
+import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo } from './helpers.mjs';
 const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar al contenido' };
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
@@ -46,14 +46,24 @@ for (const p of sitemapPaths) {
   });
 }
 
-// Search snippets: homepage titles fit in 60 characters and descriptions in 155 (EN/PT/ES).
-for (const p of ['', 'pt/', 'es/']) {
-  test(`/${p} title ≤ 60 and description ≤ 155 characters`, async ({ page }) => {
+// Search snippets: every page's title and meta description are exactly the ones in data/seo.json (prices from
+// prices.json), titles at most 60 characters and descriptions at most 155.
+test('data/seo.json covers exactly the sitemap', () => {
+  expect(Object.keys(seo).filter((k) => !k.startsWith('_')).sort()).toEqual(sitemapPaths.map((p) => '/' + p).sort());
+});
+for (const p of sitemapPaths) {
+  test(`/${p} title and description match data/seo.json and fit`, async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1000, 'markup check, not layout');
     await page.goto(p || './');
-    expect([...(await page.title())].length).toBeLessThanOrEqual(60);
+    const title = await page.title();
     const desc = await page.locator('meta[name=description]').getAttribute('content');
-    expect(desc.length).toBeGreaterThan(50);
+    expect(title).toBe(renderSeo(seo['/' + p].title));
+    expect(desc).toBe(renderSeo(seo['/' + p].desc));
+    expect([...title].length).toBeLessThanOrEqual(60);
     expect([...desc].length).toBeLessThanOrEqual(155);
+    expect(desc.length).toBeGreaterThan(50);
+    expect(title).not.toMatch(/\| Black Crown Executive Chauffeurs$/);
+    expect(desc).not.toMatch(/[£$]\{|\{[a-z]/); // every placeholder rendered
   });
 }
 

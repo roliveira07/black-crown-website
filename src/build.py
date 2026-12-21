@@ -1,5 +1,6 @@
 """Builds the static site into docs/ (served by GitHub Pages). Run: python3 src/build.py"""
 import json, html, pathlib
+import seo  # titles and meta descriptions (data/seo.json)
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
 e = html.escape; P = {r['id']: r for r in pr['routes']}
@@ -66,7 +67,7 @@ def page(L):
     pre = '' if L == 'en' else '../'
     wa = co['whatsapp']
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(c['title'])}</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">{alt}
+{seo.head('/' if L == 'en' else f'/{L}/')}<link rel="canonical" href="{url}">{alt}
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="{pre}index.html"></a><nav><a href="#prices">{e(c['nav'][0])}</a><a href="airports/index.html">{e(c['nav_airports'])}</a><a href="cruise/index.html">{e(c['nav'][2])}</a><a href="events/index.html">{e(c['nav_events'])}</a><a href="#book">{e(c['nav'][5])}</a></nav></header>
 <div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>

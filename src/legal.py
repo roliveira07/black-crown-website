@@ -1,6 +1,6 @@
 """Privacy notice + booking terms -> docs/legal/{privacy,terms}/index.html"""
 import pathlib, sys, html
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 19 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
@@ -33,7 +33,7 @@ TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 19 December 2026. Thes
 <h2>11. Complaints and law</h2><p>Please tell us about any problem at <a href="mailto:{EMAIL}">{EMAIL}</a> and we will reply within 5 working days. These terms are governed by the law of England and Wales.</p>"""
 def page(title, body, slug):
     mark=co['brand'].get('mark','')
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | {NAME}</title><meta name="robots" content="index,follow"><link rel="canonical" href="{co['domain'].rstrip('/')}/legal/{slug}/">
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/legal/'+slug+'/')}<meta name="robots" content="index,follow"><link rel="canonical" href="{co['domain'].rstrip('/')}/legal/{slug}/">
 <link rel="stylesheet" href="../../styles.css"><style>.legal h2{{font-size:22px;margin:32px 0 8px}}.legal{{max-width:760px;padding:40px 0}}.legal table{{margin:12px 0}}</style></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#book">Book</a></nav></header>
 <main class=legal>{body}</main><footer>© {NAME} · {e(LIC)}</footer></div></body></html>"""

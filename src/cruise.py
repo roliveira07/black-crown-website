@@ -1,6 +1,6 @@
 """Cruise port landing pages -> docs/cruise/<port>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: round(g*pr['usd_rate']); wa=co['whatsapp']; base=co['domain'].rstrip('/')
 PORTS=[
@@ -55,7 +55,7 @@ def page(p):
     mark=co['brand'].get('mark','')
     msg=f"Cruise transfer request ({p['name']}):%0AShip:%0ADate:%0APassengers %26 suitcases:%0ADestination:"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(p['h1'])} | {co['name']}</title><meta name="description" content="{e(f(p['desc']))}"><link rel="canonical" href="{url}">
+{seo.head('/cruise/'+p['slug']+'/')}<link rel="canonical" href="{url}">
 <link rel="stylesheet" href="../../styles.css"><style>{EXTRA_CSS}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../index.html#faq">FAQ</a><a href="#book">Book</a></nav></header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Cruise transfers</a> › {p['name']}</div>
@@ -73,8 +73,7 @@ def page(p):
 def hub():
     cards=''.join(f'<div class=card><h3>{q["name"]}</h3><p>{e(f(q["desc"]))}</p><p><a href="{q["slug"]}/index.html">See {q["name"]} prices →</a></p></div>' for q in PORTS)
     mark=co['brand'].get('mark','')
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cruise port transfers to London | {co['name']}</title>
-<meta name="description" content="Private Mercedes V-Class transfers between London and the Southampton, Dover and Tilbury cruise terminals. Fixed prices, ship tracking, room for all your luggage.">
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/cruise/')}
 <link rel="canonical" href="{base}/cruise/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../index.html#faq">FAQ</a></nav></header>
 <div class=hero><div class=kicker>Cruise transfers</div><h1>Ship to door, in London</h1><p class=sub>Private Mercedes V-Class transfers from the cruise ports serving London, with your ship tracked and your luggage handled.</p></div>

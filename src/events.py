@@ -1,6 +1,6 @@
 """Event package pages -> docs/events/<slug>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: round(g*pr['usd_rate']); wa=co['whatsapp']; base=co['domain'].rstrip('/')
 EV,ES=P['event']['v'],P['event']['s']; HV,HS=P['half']['v'],P['half']['s']; DV,DS=P['day']['v'],P['day']['s']
@@ -45,7 +45,7 @@ def page(ev):
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in EVENTS if o is not ev)
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chauffeur for {e(ev['name'])} 2027 | {co['name']}</title><meta name="description" content="Private Mercedes chauffeur from London for {e(ev['name'])} 2027 ({e(ev['dates'])}). Fixed price, chauffeur waits all day.">
+{seo.head('/events/'+ev['slug']+'/')}
 <link rel="canonical" href="{url}"><link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}}</style>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../../index.html#prices">Prices</a><a href="../../cruise/index.html">Cruise</a><a href="#book">Book</a></nav></header>
@@ -61,8 +61,7 @@ def page(ev):
 def hub():
     cards=''.join(f'<div class=card><h3>{e(o["name"])}</h3><p>{e(o["dates"])}</p><p><a href="{o["slug"]}/index.html">Details and price →</a></p></div>' for o in EVENTS)
     mark=co['brand'].get('mark','')
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event chauffeur 2027: Ascot, Wimbledon, Goodwood, Silverstone | {co['name']}</title>
-<meta name="description" content="Private Mercedes chauffeur from London for Royal Ascot, Wimbledon, Goodwood, the British Grand Prix and weddings in 2027. Event day from £{EV}."><link rel="canonical" href="{base}/events/">
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/events/')}<link rel="canonical" href="{base}/events/">
 <link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a><nav><a href="../index.html#prices">Prices</a><a href="../cruise/index.html">Cruise</a></nav></header>
 <div class=hero><div class=kicker>Events 2027</div><h1>The British summer, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event day from £{EV} in a V-Class.</p></div>

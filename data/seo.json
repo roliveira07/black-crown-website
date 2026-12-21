@@ -1,0 +1,256 @@
+{
+ "_notes": {
+  "what": "Title and meta description of every page, emitted verbatim by the generators through src/seo.py (no suffix is added).",
+  "prices": "Prices are placeholders rendered from data/prices.json: {id.v}, {id.s}, {usd(id.v)} (dollars at usd_rate), {min(a.v,b.v)}. Never type a price here.",
+  "source": "From /tmp/seo_fixes.json (marketing, content-reviewer PASS, event dates confirmed by research), 2026-12-21.",
+  "tests": "tests/e2e/pages.spec.mjs: every page matches this file; titles <= 60 and descriptions <= 155 characters."
+ },
+ "/": {
+  "title": "Black Crown | Mercedes chauffeur in London, fixed prices",
+  "desc": "London chauffeur, Mercedes V-Class and S-Class. Fixed prices: Heathrow, Gatwick, Southampton cruises, private jets. Book in English, Portuguese or Spanish."
+ },
+ "/pt/": {
+  "title": "Black Crown | Motorista em Londres, reservas em português",
+  "desc": "Motorista privado em Londres, Mercedes Classe V e S. Preços fixos para Heathrow, Gatwick, cruzeiros em Southampton e jatos privados. Reservas em português."
+ },
+ "/es/": {
+  "title": "Black Crown | Chófer privado en Londres, reservas en español",
+  "desc": "Chófer privado en Londres, Mercedes Clase V y Clase S. Precios fijos para Heathrow, Gatwick, cruceros en Southampton y jets privados. Reservas en español."
+ },
+ "/cruise/": {
+  "title": "Cruise port transfers to London | Black Crown",
+  "desc": "Fixed Mercedes V-Class cruise transfers to central London: Southampton £{sou.v}, Dover £{dov.v}, Tilbury £{til.v}. Ship tracking, room for 7 large cases."
+ },
+ "/cruise/southampton/": {
+  "title": "Southampton cruise transfer to London, £{sou.v} | Black Crown",
+  "desc": "Southampton cruise terminal to central London: £{sou.v} fixed in a Mercedes V-Class (≈ ${usd(sou.v)}), or £{sou-lhr.v} to Heathrow. Ship tracking, meet at the terminal."
+ },
+ "/cruise/dover/": {
+  "title": "Dover cruise transfers to London, £{dov.v} | Black Crown",
+  "desc": "Dover cruise terminal to central London: £{dov.v} fixed in a Mercedes V-Class (≈ ${usd(dov.v)}), £{dov.s} in an S-Class. Ship tracking, meet at Cruise Terminal 1 or 2."
+ },
+ "/cruise/tilbury/": {
+  "title": "Tilbury cruise transfers to London, £{til.v} | Black Crown",
+  "desc": "Tilbury cruise terminal to central London: £{til.v} fixed in a Mercedes V-Class (≈ ${usd(til.v)}), £{til.s} in an S-Class. About 1 hour; airports on request."
+ },
+ "/events/": {
+  "title": "Ascot, Wimbledon & Goodwood chauffeur 2027 | Black Crown",
+  "desc": "An event-day chauffeur from London is £{event.v} fixed (≈ ${usd(event.v)}) in a Mercedes V-Class: Royal Ascot, Wimbledon, Goodwood and the British Grand Prix 2027."
+ },
+ "/events/royal-ascot/": {
+  "title": "Royal Ascot 2027 chauffeur, £{event.v} fixed | Black Crown",
+  "desc": "A Mercedes V-Class for Royal Ascot from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 15–19 June 2027."
+ },
+ "/events/wimbledon/": {
+  "title": "Wimbledon 2027 chauffeur, £{event.v} fixed | Black Crown",
+  "desc": "A Mercedes V-Class for Wimbledon from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 28 June – 11 July 2027."
+ },
+ "/events/goodwood/": {
+  "title": "Goodwood 2027 chauffeur, £{event.v} fixed | Black Crown",
+  "desc": "A Mercedes V-Class for Goodwood from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. Festival of Speed and Revival 2027."
+ },
+ "/events/silverstone/": {
+  "title": "Silverstone Grand Prix 2027 chauffeur | Black Crown",
+  "desc": "A Mercedes V-Class for the British Grand Prix from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 2–4 July 2027."
+ },
+ "/events/weddings/": {
+  "title": "Wedding chauffeur in London, from £{half.v} | Black Crown",
+  "desc": "Wedding cars in London: a Mercedes V-Class is £{half.v} for a half day or £{day.v} for a full day; S-Class £{half.s} / £{day.s}. Fixed prices, chauffeur included."
+ },
+ "/airports/": {
+  "title": "London airport chauffeur fixed prices | Black Crown",
+  "desc": "Fixed V-Class prices to London: Heathrow £{lhr.v}, Gatwick £{lgw.v}, Stansted £{stn.v}, Luton £{ltn.v}, London City £{lcy.v}, St Pancras £{stp.v}, private jets from £{min(fab.v,bqh.v)}."
+ },
+ "/airports/heathrow/": {
+  "title": "Heathrow chauffeur to London, £{lhr.v} fixed | Black Crown",
+  "desc": "Heathrow to central London: £{lhr.v} fixed in a Mercedes V-Class (≈ ${usd(lhr.v)}), £{lhr.s} in an S-Class. Flight tracking, meet and greet and waiting included."
+ },
+ "/airports/gatwick/": {
+  "title": "Gatwick chauffeur to London, £{lgw.v} fixed | Black Crown",
+  "desc": "Gatwick to central London: £{lgw.v} fixed in a Mercedes V-Class (≈ ${usd(lgw.v)}), £{lgw.s} in an S-Class. Flight tracking, meet and greet and waiting included."
+ },
+ "/airports/stansted/": {
+  "title": "Stansted chauffeur to London, £{stn.v} fixed | Black Crown",
+  "desc": "Stansted to central London: £{stn.v} fixed in a Mercedes V-Class (≈ ${usd(stn.v)}), £{stn.s} in an S-Class. Flight tracking, meet and greet and waiting included."
+ },
+ "/airports/luton/": {
+  "title": "Luton chauffeur to London, £{ltn.v} fixed | Black Crown",
+  "desc": "Luton to central London: £{ltn.v} fixed in a Mercedes V-Class (≈ ${usd(ltn.v)}), £{ltn.s} in an S-Class. Flight tracking, meet and greet and waiting included."
+ },
+ "/airports/london-city/": {
+  "title": "London City Airport chauffeur, £{lcy.v} fixed | Black Crown",
+  "desc": "London City to central London: £{lcy.v} fixed in a Mercedes V-Class (≈ ${usd(lcy.v)}), £{lcy.s} in an S-Class. Flight tracking, meet and greet and waiting included."
+ },
+ "/airports/st-pancras/": {
+  "title": "St Pancras Eurostar chauffeur, £{stp.v} fixed | Black Crown",
+  "desc": "St Pancras Eurostar to central London: £{stp.v} fixed in a Mercedes V-Class (≈ ${usd(stp.v)}), £{stp.s} in an S-Class. Train tracking and meet and greet included."
+ },
+ "/airports/farnborough/": {
+  "title": "Farnborough private jet chauffeur, £{fab.v} | Black Crown",
+  "desc": "Farnborough private jets to central London: £{fab.v} fixed in a Mercedes V-Class (≈ ${usd(fab.v)}), £{fab.s} in an S-Class. Tail number tracked, NDA on request."
+ },
+ "/airports/biggin-hill/": {
+  "title": "Biggin Hill private jet chauffeur, £{bqh.v} | Black Crown",
+  "desc": "Biggin Hill private jets to central London: £{bqh.v} fixed in a Mercedes V-Class (≈ ${usd(bqh.v)}), £{bqh.s} in an S-Class. Tail number tracked, NDA on request."
+ },
+ "/pt/cruise/": {
+  "title": "Transferes de cruzeiro para Londres | Black Crown",
+  "desc": "Transferes privados em Mercedes Classe V dos portos de cruzeiro de Southampton, Dover e Tilbury para Londres. Acompanhamos o navio e tratamos da bagagem."
+ },
+ "/pt/cruise/southampton/": {
+  "title": "Transferes de cruzeiro em Southampton, £{sou.v} | Black Crown",
+  "desc": "Do terminal de cruzeiros de Southampton ao centro de Londres: £{sou.v}, preço fixo, em Mercedes Classe V, ou £{sou-lhr.v} até Heathrow. Acompanhamos o navio."
+ },
+ "/pt/cruise/dover/": {
+  "title": "Transferes de cruzeiro em Dover, £{dov.v} | Black Crown",
+  "desc": "Do terminal de cruzeiros de Dover ao centro de Londres: £{dov.v}, preço fixo, em Mercedes Classe V (≈ ${usd(dov.v)}); Classe S £{dov.s}. Acompanhamos o navio."
+ },
+ "/pt/cruise/tilbury/": {
+  "title": "Transferes de cruzeiro em Tilbury, £{til.v} | Black Crown",
+  "desc": "Do terminal de cruzeiros de Tilbury ao centro de Londres: £{til.v}, preço fixo, em Mercedes Classe V (≈ ${usd(til.v)}); Classe S £{til.s}. Acompanhamos o navio."
+ },
+ "/pt/events/": {
+  "title": "Motorista para Ascot, Wimbledon e Goodwood | Black Crown",
+  "desc": "Um dia de evento com motorista a partir de Londres custa £{event.v} em Mercedes Classe V, preço fixo: Royal Ascot, Wimbledon, Goodwood e Silverstone 2027."
+ },
+ "/pt/events/royal-ascot/": {
+  "title": "Motorista para Royal Ascot 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Classe V para Royal Ascot a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 15–19 de junho de 2027."
+ },
+ "/pt/events/wimbledon/": {
+  "title": "Motorista para Wimbledon 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Classe V para Wimbledon a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 28 jun – 11 jul 2027."
+ },
+ "/pt/events/goodwood/": {
+  "title": "Motorista para Goodwood 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Classe V para Goodwood a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. Festival of Speed e Revival 2027."
+ },
+ "/pt/events/silverstone/": {
+  "title": "Motorista para o GP de Silverstone 2027 | Black Crown",
+  "desc": "Mercedes Classe V para o GP de Silverstone a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 2–4 de julho de 2027."
+ },
+ "/pt/events/weddings/": {
+  "title": "Motorista para casamentos em Londres | Black Crown",
+  "desc": "Carro para casamento em Londres: Mercedes Classe V, meio dia £{half.v} ou dia inteiro £{day.v}, preço fixo; Classe S £{half.s} / £{day.s}. Motorista incluído."
+ },
+ "/pt/airports/": {
+  "title": "Motorista nos aeroportos de Londres | Black Crown",
+  "desc": "Preços fixos em Classe V até ao centro de Londres: Heathrow £{lhr.v}, Gatwick £{lgw.v}, Stansted £{stn.v}, Luton £{ltn.v}, London City £{lcy.v}, St Pancras £{stp.v}."
+ },
+ "/pt/airports/heathrow/": {
+  "title": "Motorista de Heathrow para Londres, £{lhr.v} | Black Crown",
+  "desc": "De Heathrow ao centro de Londres: £{lhr.v}, preço fixo, em Mercedes Classe V (≈ ${usd(lhr.v)}); Classe S £{lhr.s}. Acompanhamento do voo e receção incluídos."
+ },
+ "/pt/airports/gatwick/": {
+  "title": "Motorista de Gatwick para Londres, £{lgw.v} | Black Crown",
+  "desc": "De Gatwick ao centro de Londres: £{lgw.v}, preço fixo, em Mercedes Classe V (≈ ${usd(lgw.v)}); Classe S £{lgw.s}. Acompanhamento do voo e receção incluídos."
+ },
+ "/pt/airports/stansted/": {
+  "title": "Motorista de Stansted para Londres, £{stn.v} | Black Crown",
+  "desc": "De Stansted ao centro de Londres: £{stn.v}, preço fixo, em Mercedes Classe V (≈ ${usd(stn.v)}); Classe S £{stn.s}. Acompanhamento do voo e receção incluídos."
+ },
+ "/pt/airports/luton/": {
+  "title": "Motorista de Luton para Londres, £{ltn.v} | Black Crown",
+  "desc": "De Luton ao centro de Londres: £{ltn.v}, preço fixo, em Mercedes Classe V (≈ ${usd(ltn.v)}); Classe S £{ltn.s}. Acompanhamento do voo e receção incluídos."
+ },
+ "/pt/airports/london-city/": {
+  "title": "Motorista no aeroporto London City, £{lcy.v} | Black Crown",
+  "desc": "De London City ao centro de Londres: £{lcy.v}, preço fixo, em Mercedes Classe V (≈ ${usd(lcy.v)}); Classe S £{lcy.s}. Acompanhamento do voo e receção incluídos."
+ },
+ "/pt/airports/st-pancras/": {
+  "title": "Motorista em St Pancras (Eurostar), £{stp.v} | Black Crown",
+  "desc": "De St Pancras (Eurostar) ao centro de Londres: £{stp.v}, preço fixo, em Mercedes Classe V (≈ ${usd(stp.v)}); Classe S £{stp.s}. Receção nas chegadas incluída."
+ },
+ "/pt/airports/farnborough/": {
+  "title": "Motorista em Farnborough (jatos privados) | Black Crown",
+  "desc": "De Farnborough (jatos privados) ao centro de Londres: £{fab.v}, preço fixo, em Mercedes Classe V (≈ ${usd(fab.v)}); Classe S £{fab.s}. Discrição, NDA a pedido."
+ },
+ "/pt/airports/biggin-hill/": {
+  "title": "Motorista em Biggin Hill (jatos privados) | Black Crown",
+  "desc": "De Biggin Hill (jatos privados) ao centro de Londres: £{bqh.v}, preço fixo, em Mercedes Classe V (≈ ${usd(bqh.v)}); Classe S £{bqh.s}. Discrição, NDA a pedido."
+ },
+ "/es/cruise/": {
+  "title": "Traslados de cruceros a Londres | Black Crown",
+  "desc": "Traslados en Mercedes Clase V desde los puertos de cruceros de Southampton, Dover y Tilbury a Londres. Seguimos su barco y llevamos el equipaje."
+ },
+ "/es/cruise/southampton/": {
+  "title": "Traslados de cruceros en Southampton, £{sou.v} | Black Crown",
+  "desc": "De la terminal de cruceros de Southampton al centro de Londres: £{sou.v}, precio fijo, en Mercedes Clase V, o £{sou-lhr.v} a Heathrow. Seguimos su barco."
+ },
+ "/es/cruise/dover/": {
+  "title": "Traslados de cruceros en Dover, £{dov.v} | Black Crown",
+  "desc": "De la terminal de cruceros de Dover al centro de Londres: £{dov.v}, precio fijo, en Mercedes Clase V (≈ ${usd(dov.v)}); Clase S £{dov.s}. Seguimos su barco."
+ },
+ "/es/cruise/tilbury/": {
+  "title": "Traslados de cruceros en Tilbury, £{til.v} | Black Crown",
+  "desc": "De la terminal de cruceros de Tilbury al centro de Londres: £{til.v}, precio fijo, en Mercedes Clase V (≈ ${usd(til.v)}); Clase S £{til.s}. Seguimos su barco."
+ },
+ "/es/events/": {
+  "title": "Chófer para Ascot, Wimbledon y Goodwood | Black Crown",
+  "desc": "Un día de evento con chófer desde Londres cuesta £{event.v} en Mercedes Clase V, precio fijo: Royal Ascot, Wimbledon, Goodwood y Silverstone 2027."
+ },
+ "/es/events/royal-ascot/": {
+  "title": "Chófer para Royal Ascot 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Clase V para Royal Ascot desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 15–19 de junio de 2027."
+ },
+ "/es/events/wimbledon/": {
+  "title": "Chófer para Wimbledon 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Clase V para Wimbledon desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 28 jun – 11 jul 2027."
+ },
+ "/es/events/goodwood/": {
+  "title": "Chófer para Goodwood 2027, £{event.v} | Black Crown",
+  "desc": "Mercedes Clase V para Goodwood desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. Festival of Speed y Revival 2027."
+ },
+ "/es/events/silverstone/": {
+  "title": "Chófer para el GP de Silverstone 2027 | Black Crown",
+  "desc": "Mercedes Clase V para el GP de Silverstone desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 2–4 de julio de 2027."
+ },
+ "/es/events/weddings/": {
+  "title": "Chófer para bodas en Londres, desde £{half.v} | Black Crown",
+  "desc": "Vehículo para bodas en Londres: Mercedes Clase V, medio día £{half.v} o día completo £{day.v}, precio fijo; Clase S £{half.s} / £{day.s}. Chófer incluido."
+ },
+ "/es/airports/": {
+  "title": "Chófer en los aeropuertos de Londres | Black Crown",
+  "desc": "Precios fijos en Clase V al centro de Londres: Heathrow £{lhr.v}, Gatwick £{lgw.v}, Stansted £{stn.v}, Luton £{ltn.v}, London City £{lcy.v}, St Pancras £{stp.v}."
+ },
+ "/es/airports/heathrow/": {
+  "title": "Chófer de Heathrow a Londres, £{lhr.v} | Black Crown",
+  "desc": "De Heathrow al centro de Londres: £{lhr.v}, precio fijo, en Mercedes Clase V (≈ ${usd(lhr.v)}); Clase S £{lhr.s}. Seguimiento del vuelo y recepción incluidos."
+ },
+ "/es/airports/gatwick/": {
+  "title": "Chófer de Gatwick a Londres, £{lgw.v} | Black Crown",
+  "desc": "De Gatwick al centro de Londres: £{lgw.v}, precio fijo, en Mercedes Clase V (≈ ${usd(lgw.v)}); Clase S £{lgw.s}. Seguimiento del vuelo y recepción incluidos."
+ },
+ "/es/airports/stansted/": {
+  "title": "Chófer de Stansted a Londres, £{stn.v} | Black Crown",
+  "desc": "De Stansted al centro de Londres: £{stn.v}, precio fijo, en Mercedes Clase V (≈ ${usd(stn.v)}); Clase S £{stn.s}. Seguimiento del vuelo y recepción incluidos."
+ },
+ "/es/airports/luton/": {
+  "title": "Chófer de Luton a Londres, £{ltn.v} | Black Crown",
+  "desc": "De Luton al centro de Londres: £{ltn.v}, precio fijo, en Mercedes Clase V (≈ ${usd(ltn.v)}); Clase S £{ltn.s}. Seguimiento del vuelo y recepción incluidos."
+ },
+ "/es/airports/london-city/": {
+  "title": "Chófer en el aeropuerto London City, £{lcy.v} | Black Crown",
+  "desc": "De London City al centro de Londres: £{lcy.v}, precio fijo, en Mercedes Clase V (≈ ${usd(lcy.v)}); Clase S £{lcy.s}. Seguimiento del vuelo y recepción incluidos."
+ },
+ "/es/airports/st-pancras/": {
+  "title": "Chófer en St Pancras (Eurostar), £{stp.v} | Black Crown",
+  "desc": "De St Pancras (Eurostar) al centro de Londres: £{stp.v}, precio fijo, en Mercedes Clase V (≈ ${usd(stp.v)}); Clase S £{stp.s}. Recepción en llegadas incluida."
+ },
+ "/es/airports/farnborough/": {
+  "title": "Chófer en Farnborough (jets privados), £{fab.v} | Black Crown",
+  "desc": "De Farnborough (jets privados) al centro de Londres: £{fab.v}, precio fijo, en Mercedes Clase V (≈ ${usd(fab.v)}); Clase S £{fab.s}. Discreción, NDA bajo petición."
+ },
+ "/es/airports/biggin-hill/": {
+  "title": "Chófer en Biggin Hill (jets privados), £{bqh.v} | Black Crown",
+  "desc": "De Biggin Hill (jets privados) al centro de Londres: £{bqh.v}, precio fijo, en Mercedes Clase V (≈ ${usd(bqh.v)}); Clase S £{bqh.s}. Discreción, NDA bajo petición."
+ },
+ "/legal/privacy/": {
+  "title": "Privacy notice | Black Crown",
+  "desc": "We use your details to quote, carry out and invoice your journey. See what we collect, who we share it with, how long we keep it and your rights."
+ },
+ "/legal/terms/": {
+  "title": "Booking terms | Black Crown",
+  "desc": "Free cancellation more than 24 hours before pickup. Fixed prices per vehicle, 60 minutes' free waiting at airports and ports, and how payment works."
+ }
+}
