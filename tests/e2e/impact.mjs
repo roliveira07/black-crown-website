@@ -3,6 +3,8 @@
 
 export const specPath = (name) => `tests/e2e/${name}.spec.mjs`;
 const escapeRe = (s) => s.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+/** A Markdown code span for the job summary: file names and dispatch inputs can't add formatting or links. */
+export const code = (s) => `\`${String(s).replace(/[`\r\n]/g, '')}\``;
 
 /** Glob to an anchored RegExp: `**\/` any folders (or none), `**` anything, `*` anything but `/`, `?` one character. */
 export function globToRegExp(glob) {
@@ -40,12 +42,12 @@ export function planImpact({ changed, rules, specFiles, onlyChangedSpecs }) {
   const all = () => { backend = true; specFiles.forEach((f) => once.add(f)); }; // everything includes the simulator
   for (const file of changed) {
     const rule = compiled.find((r) => r.res.some((re) => re.test(file)));
-    if (!rule) { unmapped.push(file); build = true; all(); why.push(`${file}: not in impact.json, so every spec`); continue; }
+    if (!rule) { unmapped.push(file); build = true; all(); why.push(`${code(file)}: not in impact.json, so every spec`); continue; }
     build ||= !!rule.build; backend ||= !!rule.backend;
     if (rule.specs === 'all') all();
     else if (rule.specs === 'only-changed') (onlyChangedSpecs ?? specFiles).forEach((f) => once.add(f));
     else rule.specs.forEach((s) => once.add(specPath(s)));
-    why.push(`${file}: ${rule.specs === 'only-changed' && !onlyChangedSpecs ? 'all (changed specs unknown)' : JSON.stringify(rule.specs)}${rule.build ? ' + build' : ''}${rule.backend ? ' + simulator' : ''}`);
+    why.push(`${code(file)}: ${rule.specs === 'only-changed' && !onlyChangedSpecs ? 'all (changed specs unknown)' : JSON.stringify(rule.specs)}${rule.build ? ' + build' : ''}${rule.backend ? ' + simulator' : ''}`);
   }
   // A spec whose own file changed (and still exists) runs 3 times, so a flaky new test fails here, not on main.
   const repeat = changed.filter((f) => specFiles.includes(f));
