@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { code, globToRegExp, modeFor, planImpact, planTarget, planFull, playwrightArgs, specPath } from './impact.mjs';
 
 const MAP = JSON.parse(readFileSync(new URL('./impact.json', import.meta.url), 'utf8'));
-const SPECS = ['booking', 'brand', 'cars', 'legal', 'links', 'pages', 'phone', 'quote'].map(specPath);
+const SPECS = ['booking', 'brand', 'cars', 'legal', 'links', 'live', 'pages', 'phone', 'quote'].map(specPath);
 const impact = (changed, onlyChanged = []) => planImpact({ changed, rules: MAP.rules, specFiles: SPECS, onlyChangedSpecs: onlyChanged });
 const files = (plan, repeat = 1) => (plan.runs.find((r) => r.repeat === repeat)?.files || []).slice().sort();
 
@@ -63,7 +63,7 @@ test('styles: brand, phone and pages (font layout shift)', () => {
 test('a rebuilt landing page: the build (docs/ must match it) plus every spec that visits such pages', () => {
   const plan = impact(['docs/pt/airports/heathrow/index.html']);
   assert.equal(plan.build, true);
-  assert.deepEqual(files(plan), ['booking', 'brand', 'cars', 'legal', 'links', 'pages', 'phone'].map(specPath));
+  assert.deepEqual(files(plan), ['booking', 'brand', 'cars', 'legal', 'links', 'live', 'pages', 'phone'].map(specPath));
   assert.deepEqual(files(impact(['docs/es/index.html'])), SPECS.slice().sort(), 'home pages: every spec');
   assert.deepEqual(files(impact(['src/cruise.py'])), files(plan), 'a generator: the same specs as its pages');
 });
@@ -151,7 +151,7 @@ const SITEMAP = [...readFileSync(new URL('docs/sitemap.xml', SITE), 'utf8').matc
 const HELPER_FILES = {
   company: ['data/company.json'], LIVE_BASE: ['data/company.json'], prices: ['data/prices.json'], expectedQuote: ['data/prices.json'],
   usd: ['data/prices.json'], content: ['data/content.json'], seo: ['data/seo.json'], renderSeo: ['data/seo.json', 'data/prices.json'],
-  sitemapPaths: ['docs/sitemap.xml'],
+  sitemapPaths: ['docs/sitemap.xml'], buildVariant: ['data/company.json', 'data/content.json'],
 };
 const generatorOf = (p) => (/^(pt|es)\/(cruise|events|airports)\//.test(p) ? 'src/landing_i18n.py'
   : /^(cruise|events|airports|legal)\//.test(p) ? `src/${{ cruise: 'cruise', events: 'events', airports: 'airports', legal: 'legal' }[p.split('/')[0]]}.py`

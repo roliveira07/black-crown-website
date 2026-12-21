@@ -18,6 +18,6 @@ CI (`.github/workflows/e2e.yml`, lane chosen by `tests/e2e/plan.mjs`):
 
 TODO (accounting): the quote surcharges (extra stop £15, night £20) are hard-coded in `src/build.py` and `tests/e2e/helpers.mjs`; move them into `data/prices.json` so the price file stays the only source.
 
-Placeholders to replace before going live: `domain`, `phone`, `whatsapp`, `email` in `data/company.json`.
+Contact details: `domain`, `email`, `phone` and `whatsapp` in `data/company.json`. While `whatsapp` is empty the site never mentions WhatsApp: every contact button, and the booking form, opens a prefilled email instead. While `phone` is empty no number is published. Fill them in and rebuild, and the WhatsApp buttons come back; no code change. Never put a made-up number there.
 
 Roadmap: booking form → confirmations → review requests → AI quote assistant → dispatch. Data stays in `data/` so the same engine can serve other chauffeur companies later.

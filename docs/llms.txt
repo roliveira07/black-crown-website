@@ -22,31 +22,30 @@
 - Event day: Ascot, Wimbledon, Goodwood, Silverstone: V-Class £650, S-Class £750
 
 ## Booking
-- WhatsApp: https://wa.me/440000000000
-- Email: bookings@example.com
+- Email: bookings@blackcrownchauffeurs.co.uk
 
 ## Policies
 - 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals
 - Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show
 
 ## Cruise pages
-- Southampton cruise transfers to London & Heathrow: https://roliveira07.github.io/black-crown-website/docs/cruise/southampton/
-- Dover cruise port transfers to London: https://roliveira07.github.io/black-crown-website/docs/cruise/dover/
-- London Tilbury cruise terminal transfers: https://roliveira07.github.io/black-crown-website/docs/cruise/tilbury/
+- Southampton cruise transfers to London & Heathrow: https://blackcrownchauffeurs.co.uk/cruise/southampton/
+- Dover cruise port transfers to London: https://blackcrownchauffeurs.co.uk/cruise/dover/
+- London Tilbury cruise terminal transfers: https://blackcrownchauffeurs.co.uk/cruise/tilbury/
 
 ## Event pages (2027)
-- Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://roliveira07.github.io/black-crown-website/docs/events/royal-ascot/
-- Wimbledon (Monday 28 June – Sunday 11 July 2027): https://roliveira07.github.io/black-crown-website/docs/events/wimbledon/
-- Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://roliveira07.github.io/black-crown-website/docs/events/goodwood/
-- British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://roliveira07.github.io/black-crown-website/docs/events/silverstone/
-- Weddings (Any date, all year): https://roliveira07.github.io/black-crown-website/docs/events/weddings/
+- Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://blackcrownchauffeurs.co.uk/events/royal-ascot/
+- Wimbledon (Monday 28 June – Sunday 11 July 2027): https://blackcrownchauffeurs.co.uk/events/wimbledon/
+- Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://blackcrownchauffeurs.co.uk/events/goodwood/
+- British Grand Prix, Silverstone (Friday 2 – Sunday 4 July 2027): https://blackcrownchauffeurs.co.uk/events/silverstone/
+- Weddings (Any date, all year): https://blackcrownchauffeurs.co.uk/events/weddings/
 
 ## Airport pages
-- Heathrow chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/heathrow/
-- Gatwick chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/gatwick/
-- Stansted chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/stansted/
-- Luton Airport chauffeur to central London: https://roliveira07.github.io/black-crown-website/docs/airports/luton/
-- London City Airport chauffeur: https://roliveira07.github.io/black-crown-website/docs/airports/london-city/
-- St Pancras Eurostar chauffeur: https://roliveira07.github.io/black-crown-website/docs/airports/st-pancras/
-- Farnborough Airport chauffeur (private jets): https://roliveira07.github.io/black-crown-website/docs/airports/farnborough/
-- London Biggin Hill chauffeur (private jets): https://roliveira07.github.io/black-crown-website/docs/airports/biggin-hill/
+- Heathrow chauffeur to central London: https://blackcrownchauffeurs.co.uk/airports/heathrow/
+- Gatwick chauffeur to central London: https://blackcrownchauffeurs.co.uk/airports/gatwick/
+- Stansted chauffeur to central London: https://blackcrownchauffeurs.co.uk/airports/stansted/
+- Luton Airport chauffeur to central London: https://blackcrownchauffeurs.co.uk/airports/luton/
+- London City Airport chauffeur: https://blackcrownchauffeurs.co.uk/airports/london-city/
+- St Pancras Eurostar chauffeur: https://blackcrownchauffeurs.co.uk/airports/st-pancras/
+- Farnborough Airport chauffeur (private jets): https://blackcrownchauffeurs.co.uk/airports/farnborough/
+- London Biggin Hill chauffeur (private jets): https://blackcrownchauffeurs.co.uk/airports/biggin-hill/
