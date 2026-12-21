@@ -210,6 +210,15 @@ test('workflow: a pull request from this repo is not tested twice (its branch pu
   assert.match(yml, /^ {4}if: github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name != github\.repository$/m);
 });
 
+test('workflow: the skipped pull_request job and the push job have different check names on the same commit', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/e2e.yml', import.meta.url), 'utf8');
+  const m = yml.match(/^ {4}name: \$\{\{ github\.event_name == 'pull_request' && '([^']+)' \|\| '([^']+)' \}\}$/m);
+  assert.ok(m, 'the e2e job name depends on the event');
+  const [, prName, otherName] = m;
+  assert.equal(otherName, 'e2e', 'push, schedule and dispatch runs keep the check name e2e');
+  assert.notEqual(prName, otherName);
+});
+
 test('step summary: names and commands are code spans, with backticks and line breaks stripped', () => {
   assert.equal(code('a`b\n# c\r'), '`ab# c`');
   assert.equal(code('tests/e2e/brand.spec.mjs'), '`tests/e2e/brand.spec.mjs`');

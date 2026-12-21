@@ -36,6 +36,8 @@ concurrency:
 
 jobs:
   e2e:
+    # A same-repo PR's skipped pull_request job would otherwise add a second check called e2e on the push run's commit.
+    name: ${{ github.event_name == 'pull_request' && 'e2e (fork PR)' || 'e2e' }}
     # Same-repo PRs are already tested by their branch push; only PRs from forks run here.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
