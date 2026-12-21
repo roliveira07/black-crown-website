@@ -8,7 +8,8 @@ e = html.escape; P = {r['id']: r for r in pr['routes']}
 usd = lambda g: round(g * pr['usd_rate'])
 fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr']['v']), 'sou_v': P['sou']['v'], 'soulhr_v': P['sou-lhr']['v'], 'fab_v': P['fab']['v'], 'fab_s': P['fab']['s']}
 EXTRA_STOP=15; NIGHT=20
-# WhatsApp fallback of the booking form: one labelled line per field, labels from content.json (lang and the honeypot are left out)
+# With no booking_endpoint the form opens WhatsApp, or the visitor's email app when there is no WhatsApp number: one labelled
+# line per field, labels from content.json (lang and the honeypot are left out). Neither path ever says the request was sent.
 # Booking form maxlength: the same caps as LIMITS in backend/Code.gs (backend/test/simulate.js checks they match).
 FORM_MAX = {'name': 80, 'email': 120, 'phone': 30, 'from': 500, 'to': 500, 'pax': 80, 'flight': 40, 'notes': 500}
 WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'wa_notes'}
@@ -74,7 +75,14 @@ def page(L):
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f(q), "acceptedAnswer": {"@type": "Answer", "text": f(a)}} for q, a in c['faq']]}]}
     alt = ''.join(f'<link rel="alternate" hreflang="{l}" href="{base + ("/" if l == "en" else f"/{l}/")}">' for l in co['languages'])
     pre = '' if L == 'en' else '../'
-    wa = co['whatsapp']
+    wa = co['whatsapp']; mail = lambda s: s.replace('{email}', co['email'])
+    by_email = not co.get('booking_endpoint') and not wa  # what the form does: post to the endpoint, open WhatsApp, or open an email
+    f_phone, f_err = (c['f_phone_whatsapp'], c['f_err_whatsapp']) if wa else (c['f_phone'], mail(c['f_err_email']))
+    labels = {k: c[f] for k, f in WA_LABELS.items()} | {'phone': f_phone}
+    note = f'<p id=bfmail style="grid-column:1/-1;margin:0">{e(c["mail_note"])}</p>' if by_email else ''
+    if wa: open_js = f"window.location.href='https://wa.me/{wa}?text='+encodeURIComponent(W.head+'\\n'+t.join('\\n'));"
+    else: open_js = (f"window.location.href='mailto:{co['email']}?subject='+encodeURIComponent(W.head.replace(/:$/,''))+'&body='+encodeURIComponent(t.join('\\r\\n'));"
+                     f"m.textContent={json.dumps(mail(c['mail_fallback']), ensure_ascii=False)};m.style.display='block';")
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/' if L == 'en' else f'/{L}/')}<link rel="canonical" href="{url}">{alt}
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
@@ -105,15 +113,15 @@ document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
 <section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
-<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name maxlength={FORM_MAX['name']}></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email maxlength={FORM_MAX['email']} pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+"></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel maxlength={FORM_MAX['phone']}></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required maxlength={FORM_MAX['from']}></label><label>{e(c['f_to'])}<input name=to required maxlength={FORM_MAX['to']}></label><label>{e(c['f_pax'])}<input name=pax maxlength={FORM_MAX['pax']}></label><label>{e(c['f_flight'])}<input name=flight maxlength={FORM_MAX['flight']}></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes maxlength={FORM_MAX['notes']}></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
-<button class=btn type=submit>{e(c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p class=alt><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
+<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name maxlength={FORM_MAX['name']}></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email maxlength={FORM_MAX['email']} pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+"></label><label>{e(f_phone)}<input name=phone type=tel autocomplete=tel maxlength={FORM_MAX['phone']}></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required maxlength={FORM_MAX['from']}></label><label>{e(c['f_to'])}<input name=to required maxlength={FORM_MAX['to']}></label><label>{e(c['f_pax'])}<input name=pax maxlength={FORM_MAX['pax']}></label><label>{e(c['f_flight'])}<input name=flight maxlength={FORM_MAX['flight']}></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes maxlength={FORM_MAX['notes']}></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
+{note}<button class=btn type=submit>{e(c['mail_send'] if by_email else c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p class=alt><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
 <footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
 <script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
 f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
-if(!ep){{var t=[],W={json.dumps(dict(head=c['wa_form'], **{k: c[f] for k, f in WA_LABELS.items()}), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});window.location.href='https://wa.me/{wa}?text='+encodeURIComponent(W.head+'\\n'+t.join('\\n'));return;}}
+if(!ep){{var t=[],W={json.dumps(dict(head=c['wa_form'], **labels), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});{open_js}return;}}
 var b=f.querySelector('button');b.disabled=true;
 fetch(ep,{{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}}).then(function(){{f.style.display='none';m.textContent={json.dumps(c['f_ok'])};m.style.display='block';}})
-.catch(function(){{b.disabled=false;m.textContent={json.dumps(c['f_err'])};m.style.display='block';}});}});}})();</script>
+.catch(function(){{b.disabled=false;m.textContent={json.dumps(f_err)};m.style.display='block';}});}});}})();</script>
 </body></html>"""
 def main():
     out = R/'docs'

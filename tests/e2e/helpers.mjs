@@ -1,5 +1,7 @@
 // Shared data for the specs. Everything is read from the repo's data files and the built docs/, never typed in.
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
@@ -23,6 +25,25 @@ export function renderSeo(template) {
   };
   return template.replace(/\{([^{}]+)\}/g, (_, x) => String(value(x)));
 }
+const variants = new Map();
+/** Builds the site in a temporary folder with some data/company.json values changed; returns its docs/ folder. Once per worker. */
+export function buildVariant(overrides) {
+  const key = JSON.stringify(overrides);
+  if (!variants.has(key)) {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'bc-site-'));
+    process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+    for (const f of ['src', 'data', 'brand', 'build.sh']) cpSync(path.join(SITE, f), path.join(dir, f), { recursive: true });
+    mkdirSync(path.join(dir, 'docs'));
+    writeFileSync(path.join(dir, 'data/company.json'), JSON.stringify({ ...company, ...overrides }));
+    execFileSync('./build.sh', { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
+    variants.set(key, path.join(dir, 'docs'));
+  }
+  return variants.get(key);
+}
+// Contact set-ups to build: no numbers yet (email only), and numbers set (an Ofcom drama number, never a real one).
+export const EMAIL_ONLY = { phone: '', whatsapp: '', booking_endpoint: '' };
+export const WITH_NUMBERS = { phone: '+44 7700 900123', whatsapp: '447700900123', booking_endpoint: '' };
+
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 
 // Surcharges used by the instant quote. They are not in prices.json yet; values from knowledge/pricing.md (OS repo).
