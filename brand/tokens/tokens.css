@@ -16,15 +16,47 @@
   --bc-line: #D8D3C8;         /* hairlines and borders on ivory */
   --bc-surface-dark-2: #141416; /* raised surface on black */
 
+  /* UI neutrals, approved by the son 21 Dec 2026 (tints of ivory and black; text pairs pass 4.5:1) */
+  --bc-surface: #FAF8F3;          /* raised surface on ivory: cards, panels, row hover */
+  --bc-surface-2: #EDE9E0;        /* table heads, disabled rows */
+  --bc-rule: #E6E1D6;             /* row rules inside tables */
+  --bc-field: #7A766E;            /* form field borders (4.0:1 on ivory, 4.5:1 on white) */
+  --bc-on-black-muted: #B9B4A9;   /* secondary text on black (9.5:1) */
+  --bc-error-on-black: #FFB4AB;   /* error text on black (11.6:1) */
+
+  /* State colours, approved by the son 21 Dec 2026: meaning only (problem, warning, done), always with an icon and
+     words; text on ivory 5.8:1, 5.6:1, 5.8:1 */
+  --bc-state-red: #B3261E;
+  --bc-state-amber: #8A5300;
+  --bc-state-green: #1E6B3A;
+
   /* Polished graphite: use for the large mark in hero areas, metal buttons/badges sparingly */
   --bc-graphite-gradient: linear-gradient(135deg, #3A3D42 0%, #8C9096 32%, #5A5E64 48%, #C4C8CD 60%, #4A4D52 78%, #7D8187 100%);
   /* Studio-light background for dark hero sections */
   --bc-hero-dark: radial-gradient(ellipse at 70% 20%, #33363B 0%, #0B0B0C 62%);
 
   /* Type */
-  --bc-font-display: "Tenor Sans", "Helvetica Neue", Arial, sans-serif;  /* headings; matches the wordmark */
-  --bc-font-body: "Jost", "Helvetica Neue", Arial, sans-serif;            /* body/UI */
+  --bc-font-display: "Tenor Sans", "Tenor Sans Fallback", "Helvetica Neue", Arial, sans-serif;  /* headings; matches the wordmark */
+  --bc-font-body: "Jost", "Jost Fallback", "Helvetica Neue", Arial, sans-serif;                  /* body/UI */
   --bc-tracking-caps: 0.16em;  /* small uppercase labels, nav */
+}
+
+/* Fallback faces: a local Arial-metric font scaled to the web font's average advance, so text barely reflows
+   while Jost/Tenor Sans load (or if they fail). Arial, Liberation Sans and Arimo share metrics.
+   Jost 92%: design-reviewer figure. Chrome measurement (canvas measureText, Jost 400 vs Liberation Sans 400):
+   95.7% on mixed-case English text, 89.8% on uppercase; 92% sits between body text and caps labels.
+   Tenor Sans 110%: measured 21 Dec 2026 the same way (Tenor Sans 400 vs Liberation Sans 400, same font-size):
+   109.8% on mixed-case English sentences, 107.5% on a-z, 105.7% on uppercase; headings are mixed case. */
+@font-face {
+  font-family: "Jost Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 92%;
+  font-weight: 400 500;
+}
+@font-face {
+  font-family: "Tenor Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 110%;
 }
 
 /* Logo in metal: put the SVG on an element as a mask and fill it with the gradient */

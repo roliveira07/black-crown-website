@@ -164,3 +164,23 @@ test('the brand files the site ships are the vendored kit', async ({ request, ba
   expect(css).not.toMatch(/Syncopate|'Inter'|fonts\.googleapis|gold/i);
   expect(css).not.toMatch(/#[0-9a-f]{6}\b/i); // colours come from tokens.css only
 });
+
+// optional + preload: Jost and Tenor Sans are in place before first paint or not used at all, so text never reflows late.
+// The fallback faces (size-adjusted local Arial) and the font stacks come only from the kit's tokens.css.
+test('every Jost and Tenor Sans @font-face uses font-display optional; fallbacks come from the kit', async ({ page }) => {
+  await page.goto('./');
+  const f = await page.evaluate(() => {
+    const faces = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSFontFaceRule)
+      .map((r) => ({ family: r.style.getPropertyValue('font-family').replace(/["']/g, '').trim(), display: r.style.getPropertyValue('font-display'),
+        sheet: r.parentStyleSheet.href.split('/').pop(), adjust: r.style.getPropertyValue('size-adjust') }));
+    const root = getComputedStyle(document.documentElement);
+    return { faces, body: root.getPropertyValue('--bc-font-body'), display: root.getPropertyValue('--bc-font-display') };
+  });
+  const web = f.faces.filter((x) => /^(Jost|Tenor Sans)$/.test(x.family));
+  expect(web.map((x) => x.family).sort()).toEqual(['Jost', 'Jost', 'Tenor Sans']);
+  for (const x of web) expect(x.display, `${x.family} font-display`).toBe('optional');
+  const fallback = f.faces.filter((x) => /Fallback$/.test(x.family));
+  expect(fallback.map((x) => [x.family, x.sheet])).toEqual([['Jost Fallback', 'tokens.css'], ['Tenor Sans Fallback', 'tokens.css']]);
+  expect(f.body).toMatch(/^\s*"Jost", "Jost Fallback",/);
+  expect(f.display).toMatch(/^\s*"Tenor Sans", "Tenor Sans Fallback",/);
+});

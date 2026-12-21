@@ -30,10 +30,7 @@ for family,file,weight in b['font_files']:
     shutil.copy(K/'fonts'/file, D/'fonts'/file); keep.add(file)
     # optional + preload (head below): the fonts are in place before first paint, and never swap in later (no reflow)
     face+=f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;font-display:optional;src:url(fonts/{file}) format('woff2')}}\n"
-# Fallback sized to Jost (Arial and Liberation Sans share metrics; Jost is ~5.7% narrower), for the rare first view where
-# Jost misses its short block period. Before preload + optional, the PT/ES nav wrapped to two rows at 860/861px with the
-# fallback and jumped back when Jost arrived (layout shift ~0.2).
-face+="@font-face{font-family:'Jost Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Liberation Sans'),local('Arimo');size-adjust:94.3%}\n"
+# Fallback faces ("Jost Fallback", "Tenor Sans Fallback") and their size-adjust live in the kit's tokens.css only.
 for old in (D/'fonts').iterdir():
     if old.name not in keep: old.unlink()
 css=(D/'styles.css').read_text()
