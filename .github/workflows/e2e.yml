@@ -1,18 +1,35 @@
 name: e2e
 
-# Builds the site, checks the committed docs/ matches the build, then runs the Playwright pack (tests/e2e/).
+# One workflow, three lanes, chosen by tests/e2e/plan.mjs:
+#   full    main pushes and a manual run with no inputs: build + docs/ check, booking simulator, every spec;
+#           a test that only passes on its retry is flaky and fails the run (--fail-on-flaky-tests).
+#   impact  other branches and PRs: only what the changed files need (tests/e2e/impact.json; unmapped paths run everything),
+#           no retries, and changed specs run 3 times so a flake shows up before main.
+#   target  a manual run with inputs: one project / spec / grep, only that browser installed. See README.md.
 on:
   push:
-    paths: ['src/**', 'data/**', 'docs/**', 'brand/**', 'tests/**', 'package*.json', 'build.sh', '.github/workflows/e2e.yml']
+    branches: ['**']
   pull_request:
-    paths: ['src/**', 'data/**', 'docs/**', 'brand/**', 'tests/**', 'package*.json', 'build.sh', '.github/workflows/e2e.yml']
   workflow_dispatch:
+    inputs:
+      project:
+        description: 'Playwright project(s), comma-separated, e.g. iphone-se-webkit (empty: all)'
+        required: false
+        default: ''
+      spec:
+        description: 'Spec file, name or glob, e.g. tests/e2e/brand.spec.mjs (empty: all)'
+        required: false
+        default: ''
+      grep:
+        description: 'Only tests whose title matches this regular expression (empty: all)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.ref }}-${{ github.event_name }}-${{ inputs.project }}-${{ inputs.spec }}-${{ inputs.grep }}
   cancel-in-progress: true
 
 jobs:
@@ -23,34 +40,55 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-      - name: Build the site
-        run: ./build.sh
-      - name: Committed docs/ must match the build
-        run: |
-          git status --porcelain -- docs/
-          git diff --exit-code -- docs/
-          test -z "$(git status --porcelain -- docs/)"
+          fetch-depth: 0 # the impact lane diffs against origin/main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm
       - name: Install test dependencies
         run: npm ci --ignore-scripts
-      - name: Install chromium and webkit
-        run: npx playwright install --with-deps chromium webkit
+      - name: Planner unit tests
+        run: node --test tests/e2e/impact.test.mjs
+      # Dispatch inputs reach the planner as environment variables only, never pasted into a shell line.
+      - name: Plan what this run tests
+        id: plan
+        run: node tests/e2e/plan.mjs
+        env:
+          INPUT_PROJECT: ${{ inputs.project }}
+          INPUT_SPEC: ${{ inputs.spec }}
+          INPUT_GREP: ${{ inputs.grep }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.plan.outputs.build == 'true'
+        with:
+          python-version: '3.12'
+      - name: Build the site
+        if: steps.plan.outputs.build == 'true'
+        run: ./build.sh
+      - name: Committed docs/ must match the build
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          git status --porcelain -- docs/
+          git diff --exit-code -- docs/
+          test -z "$(git status --porcelain -- docs/)"
+      - name: Booking backend simulator
+        if: steps.plan.outputs.backend == 'true'
+        run: node backend/test/simulate.js
+      # browsers is chromium and/or webkit, taken from the Playwright config's projects (not from the inputs).
+      - name: Install the browsers this run needs
+        if: steps.plan.outputs.playwright == 'true'
+        run: npx playwright install --with-deps $BROWSERS
+        env:
+          BROWSERS: ${{ steps.plan.outputs.browsers }}
       # The fallback faces in brand/tokens.css need a local Arial-metric font (Arial, Liberation Sans or Arimo). Playwright's
       # deps already pull fonts-liberation; this names the dependency and logs which of those fonts the runner has.
       - name: Fonts for the fallback faces
+        if: steps.plan.outputs.playwright == 'true'
         run: |
           sudo apt-get install -y --no-install-recommends fonts-liberation
           fc-list : family fullname | grep -iE 'arial|liberation sans|arimo|helvetica' | sort || true
-      - name: Run the E2E pack
-        run: npm run e2e
-        env:
-          CI: 'true'
+      - name: Run the planned E2E tests
+        if: steps.plan.outputs.playwright == 'true'
+        run: node tests/e2e/plan.mjs --run
       - name: Upload the report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
