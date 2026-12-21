@@ -64,7 +64,8 @@ def langs(f, h, cur):
     return h
 n=0
 for f in D.rglob('*.html'):
-    h=f.read_text(); depth=len(f.relative_to(D).parts)-1; up='../'*depth
+    h=f.read_text(); depth=len(f.relative_to(D).parts)-1
+    up='/' if f.name=='404.html' else '../'*depth  # the 404 page is served at any address, so its paths start at the root
     L=re.search(r'<html lang="(\w+)"', h).group(1); T=ct[L]
     h=langs(f, h, L)
     if 'rel="manifest"' not in h:

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
-import { company, buildVariant, EMAIL_ONLY, WITH_NUMBERS } from './helpers.mjs';
+import { company, buildVariant, sitemapPaths, watchErrors, EMAIL_ONLY, WITH_NUMBERS } from './helpers.mjs';
 
 const DOCS = fileURLToPath(new URL('../../docs/', import.meta.url));
 /** Every text file of a built site: {'pt/index.html': '...', 'llms.txt': '...'}. */
@@ -58,3 +58,64 @@ test.describe('contact details', () => {
     expect(notice({ ...EMAIL_ONLY, booking_endpoint: 'https://booking.invalid/exec' })).toContain('only to our booking system');
   });
 });
+
+// Pages set to /docs on the custom domain: docs/ served at the root, docs/404.html for anything missing (server.mjs, second port).
+const ROOT = `http://127.0.0.1:${Number(process.env.E2E_PORT || 4173) + 1}`;
+
+test('docs/ carries the custom domain and .nojekyll, and a build keeps both', () => {
+  expect(company.domain).toBe('https://blackcrownchauffeurs.co.uk');
+  expect(readFileSync(new URL('../../docs/CNAME', import.meta.url), 'utf8')).toBe('blackcrownchauffeurs.co.uk');
+  expect(readFileSync(new URL('../../docs/.nojekyll', import.meta.url), 'utf8')).toBe('');
+  const built = readdirSync(buildVariant(EMAIL_ONLY));
+  for (const f of ['CNAME', '.nojekyll', '404.html']) expect(built).toContain(f);
+});
+
+test('every sitemap page is served at the domain root', async ({ request }) => {
+  test.skip((test.info().project.use.viewport?.width ?? 0) < 1000, 'not layout');
+  for (const p of sitemapPaths) expect((await request.get(`${ROOT}/${p}`)).status(), p).toBe(200);
+  expect(sitemapPaths).not.toContain('404.html');
+});
+
+test('404 page: branded at any depth, noindex, root-absolute paths, a way home', async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const res = await page.goto(`${ROOT}/pt/no/such/page`);
+  expect(res.status()).toBe(404);
+  await expect(page).toHaveURL(`${ROOT}/pt/no/such/page`);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+  const refs = await page.evaluate(() => [...document.querySelectorAll('[href], [src]')].map((el) => el.getAttribute('href') ?? el.getAttribute('src'))
+    .filter((ref) => ref !== '#main')); // the skip link stays on the page
+  expect(refs.length).toBeGreaterThan(10);
+  for (const ref of refs) {
+    expect(ref).toMatch(/^\/(?!\/)/);
+    expect((await request.get(ROOT + ref.replace(/#.*/, ''))).status(), ref).toBe(200);
+  }
+  expect(await page.locator('.logo img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Jost');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'no sideways scroll').toBeLessThanOrEqual(0);
+  expect(errors.filter((e) => !/status of 404/.test(e)), 'only the page itself is a 404').toEqual([]);
+  await page.getByRole('link', { name: 'Go to the homepage' }).click();
+  await expect(page).toHaveURL(`${ROOT}/`);
+});
+
+for (const [from, to] of [
+  ['/docs', '/'], ['/docs/', '/'], ['/docs/index.html', '/index.html'],
+  ['/docs/cruise/dover/', '/cruise/dover/'], ['/docs/pt/airports/heathrow/index.html?a=1&b=2#book', '/pt/airports/heathrow/index.html?a=1&b=2#book'],
+  ['/docs/no-such-page', '/no-such-page'], // still missing: the 404 page, no loop
+  ['/docsearch', '/docsearch'], ['/pt/docs/x', '/pt/docs/x'], // only a leading /docs/
+  // never another site
+  ['/docs//evil.com', '/evil.com'], ['/docs///evil.com/x', '/evil.com/x'], ['/docs/\\evil.com', '/evil.com'], ['/docs/\\/evil.com', '/evil.com'],
+  ['/docs/%2F%2Fevil.com', '/%2F%2Fevil.com'], ['/docs/%5C%5Cevil.com', '/%5C%5Cevil.com'], ['/docs/https://evil.com', '/https://evil.com'],
+  ['/docs/@evil.com', '/@evil.com'], ['/docs/docs//evil.com', '/evil.com'], ['/docs/?//evil.com', '/?//evil.com'],
+]) {
+  test(`old link ${from} lands on ${to}, on this site`, async ({ page }) => {
+    const away = [];
+    await page.route((url) => url.origin !== ROOT, (route) => { away.push(route.request().url()); return route.abort(); });
+    await page.goto(ROOT + from, { waitUntil: 'commit' });
+    await expect(page).toHaveURL((url) => url.href === ROOT + to);
+    await page.waitForLoadState();
+    expect(page.url()).toBe(ROOT + to);
+    expect(away).toEqual([]);
+  });
+}

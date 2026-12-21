@@ -1,5 +1,6 @@
 // Tiny static server for the E2E tests. Serves docs/ under the same path prefix as GitHub Pages
 // (/black-crown-website/docs/), so a root-absolute link such as "/favicon.ico" fails here as it would live.
+// A second port (E2E_PORT + 1) serves docs/ at the root with docs/404.html for missing pages: the custom domain with Pages set to /docs.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,9 +15,9 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
 };
 
-async function resolveFile(urlPath) {
-  if (!urlPath.startsWith(PREFIX)) return null;
-  const rel = decodeURIComponent(urlPath.slice(PREFIX.length));
+async function resolveFile(urlPath, prefix) {
+  if (!urlPath.startsWith(prefix)) return null;
+  const rel = decodeURIComponent(urlPath.slice(prefix.length)).replace(/^\/+/, '');
   let file = path.resolve(ROOT, rel);
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return null; // no path traversal
   try {
@@ -29,11 +30,14 @@ async function resolveFile(urlPath) {
   } catch { return null; }
 }
 
-http.createServer(async (req, res) => {
-  const urlPath = new URL(req.url, 'http://localhost').pathname;
-  const hit = await resolveFile(urlPath);
+const serve = (prefix, notFound) => http.createServer(async (req, res) => {
+  const urlPath = new URL(`http://localhost${req.url}`).pathname;
+  const hit = await resolveFile(urlPath, prefix);
   if (hit?.redirect) { res.writeHead(301, { Location: hit.redirect }); return res.end(); }
-  if (!hit) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
+  if (!hit) { res.writeHead(404, { 'Content-Type': notFound ? TYPES['.html'] : 'text/plain' }); return res.end(notFound ? await readFile(notFound) : 'not found'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(hit.file)] || 'application/octet-stream' });
   res.end(await readFile(hit.file));
-}).listen(PORT, '127.0.0.1', () => console.log(`serving docs/ at http://127.0.0.1:${PORT}${PREFIX}`));
+});
+// The root port first: Playwright starts the tests as soon as the main port answers.
+serve('/', path.join(ROOT, '404.html')).listen(PORT + 1, '127.0.0.1', () => serve(PREFIX)
+  .listen(PORT, '127.0.0.1', () => console.log(`serving docs/ at http://127.0.0.1:${PORT}${PREFIX} and http://127.0.0.1:${PORT + 1}/`)));

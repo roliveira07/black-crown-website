@@ -9,7 +9,7 @@ Static site, built in-house, served free by GitHub Pages from `docs/`.
 - `data/content.json` — all copy in English, Portuguese and Spanish
 - `src/build.py` — builds `docs/` (pages, structured data for Google/AI answers, sitemap, robots.txt, llms.txt)
 
-Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Test: `npm ci && npm run e2e` (Playwright, `tests/e2e/`; runs in CI on every change, see below) · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain.
+Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Test: `npm ci && npm run e2e` (Playwright, `tests/e2e/`; runs in CI on every change, see below) · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain. `docs/CNAME`, `docs/.nojekyll` and `docs/404.html` are written by the build; the 404 page also sends old `/docs/…` links to their new address.
 
 CI (`.github/workflows/e2e.yml`, lane chosen by `tests/e2e/plan.mjs`):
 - **main** (every push, and nightly): the full suite. A test that passes only on its retry is flaky and fails the run.

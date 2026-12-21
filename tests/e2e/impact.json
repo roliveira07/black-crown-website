@@ -16,6 +16,7 @@
     { "paths": ["tests/e2e/*.spec.mjs", "tests/e2e/helpers.mjs"], "specs": "only-changed" },
     { "paths": ["tests/e2e/**", "package.json", "package-lock.json", ".github/**", "build.sh"], "build": true, "specs": "all" },
     { "paths": ["src/build.py", "src/contact.py", "src/postbuild.py", "data/company.json"], "build": true, "specs": "all" },
+    { "paths": ["src/notfound.py", "docs/404.html", "docs/CNAME", "docs/.nojekyll"], "build": true, "specs": ["live"] },
     { "paths": ["data/prices.json"], "build": true, "specs": ["quote", "pages"] },
     { "paths": ["data/seo.json", "src/seo.py"], "build": true, "specs": ["pages"] },
     { "paths": ["data/content.json"], "build": true, "specs": ["booking", "brand", "legal", "links", "live", "pages", "phone", "quote"] },
