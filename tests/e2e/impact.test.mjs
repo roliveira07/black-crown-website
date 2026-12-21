@@ -203,3 +203,9 @@ test('plan.mjs: when Playwright cannot list the tests, it says which command and
   assert.match(r.stderr, /Project\(s\) "no-such-project" not found/);
   assert.doesNotMatch(r.stderr, /at .*plan\.mjs:\d+/, 'a message, not a stack trace');
 });
+
+test('workflow: a pull request from this repo is not tested twice (its branch push already runs); fork PRs still run', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/e2e.yml', import.meta.url), 'utf8');
+  assert.match(yml, /^ {2}pull_request:/m);
+  assert.match(yml, /^ {4}if: github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name != github\.repository$/m);
+});

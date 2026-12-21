@@ -3,7 +3,7 @@ name: e2e
 # One workflow, three lanes, chosen by tests/e2e/plan.mjs:
 #   full    main pushes, the nightly run and a manual run with no inputs: build + docs/ check, booking simulator, every spec;
 #           a test that only passes on its retry is flaky and fails the run (--fail-on-flaky-tests).
-#   impact  other branches and PRs: only what the changed files need (tests/e2e/impact.json; unmapped paths run everything),
+#   impact  other branches and fork PRs: only what the changed files need (tests/e2e/impact.json; unmapped paths run all),
 #           no retries, and changed specs run 3 times so a flake shows up before main.
 #   target  a manual run with inputs: one project / spec / grep, only that browser installed. See README.md.
 on:
@@ -36,6 +36,8 @@ concurrency:
 
 jobs:
   e2e:
+    # Same-repo PRs are already tested by their branch push; only PRs from forks run here.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
