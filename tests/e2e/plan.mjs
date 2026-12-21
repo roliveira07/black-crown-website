@@ -20,8 +20,16 @@ const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 
 /** Playwright's own list of tests for these arguments: files, projects and a count. Throws if Playwright fails. */
 function list(args) {
-  const out = execFileSync(process.execPath, [PLAYWRIGHT, 'test', '--config', CONFIG, '--list', '--reporter=json', ...args],
-    { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'inherit'] });
+  let out;
+  try {
+    out = execFileSync(process.execPath, [PLAYWRIGHT, 'test', '--config', CONFIG, '--list', '--reporter=json', ...args],
+      { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (err) {
+    // The JSON reporter puts config errors (unknown project, no tests) in its stdout report; show those, then stderr.
+    let errors = '';
+    try { errors = (JSON.parse(err.stdout).errors || []).map((e) => e.message).join('\n'); } catch { /* not JSON */ }
+    throw new Error(`Playwright could not list tests for: playwright test ${args.join(' ')}\n${[errors, err.stderr].filter(Boolean).join('\n').trim()}`);
+  }
   const files = new Set(); const projects = new Set(); let count = 0;
   const walk = (s) => {
     for (const sp of s.specs || []) for (const t of sp.tests) { files.add(`tests/e2e/${sp.file}`); projects.add(t.projectName); count++; }
@@ -89,7 +97,8 @@ function runAll(plan) {
 
 if (argv.includes('--saved')) runAll(JSON.parse(readFileSync(PLAN_FILE, 'utf8')));
 else {
-  const plan = await makePlan();
+  let plan;
+  try { plan = await makePlan(); } catch (err) { console.error(`E2E plan failed: ${err.message}`); process.exit(1); }
   writeFileSync(PLAN_FILE, JSON.stringify(plan, null, 2));
   report(plan);
   if (argv.includes('--run')) runAll(plan);
