@@ -40,9 +40,11 @@ export function buildVariant(overrides) {
   }
   return variants.get(key);
 }
-// Contact set-ups to build: no numbers yet (email only), and numbers set (an Ofcom drama number, never a real one).
+// Contact set-ups to build: no numbers yet (email only), and numbers set (an Ofcom drama number, never a real one), typed the
+// way a person would type them. WA_DIGITS is what wa.me links need.
 export const EMAIL_ONLY = { phone: '', whatsapp: '', booking_endpoint: '' };
-export const WITH_NUMBERS = { phone: '+44 7700 900123', whatsapp: '447700900123', booking_endpoint: '' };
+export const WITH_NUMBERS = { phone: '+44 7700 900123', whatsapp: '+44 7700 900123', booking_endpoint: '' };
+export const WA_DIGITS = '447700900123';
 
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 

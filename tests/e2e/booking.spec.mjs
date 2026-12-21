@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { company, content, buildVariant, EMAIL_ONLY, WITH_NUMBERS } from './helpers.mjs';
+import { company, content, buildVariant, EMAIL_ONLY, WITH_NUMBERS, WA_DIGITS } from './helpers.mjs';
 
 const FAKE = {
   name: 'Test Passenger', email: 'test.passenger@example.com', phone: '07700 900123', date: '2027-03-01', time: '09:30',
@@ -101,7 +101,7 @@ for (const lang of ['en', 'pt', 'es']) {
       await fill(page);
       await page.click('#bf button[type=submit]');
       const url = new URL(await page.evaluate(() => window.opened));
-      expect(url.origin + url.pathname).toBe(`https://wa.me/${WITH_NUMBERS.whatsapp}`);
+      expect(url.origin + url.pathname).toBe(`https://wa.me/${WA_DIGITS}`);
       const text = url.searchParams.get('text');
       expect(text.split('\n')).toEqual([c.wa_form, ...requestLines(c, FAKE, c.f_phone_whatsapp)]);
       if (lang !== 'en') expect(text.match(ENGLISH)?.[0] ?? null).toBeNull();

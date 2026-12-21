@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
-import { company, buildVariant, sitemapPaths, watchErrors, EMAIL_ONLY, WITH_NUMBERS } from './helpers.mjs';
+import { company, buildVariant, sitemapPaths, watchErrors, EMAIL_ONLY, WITH_NUMBERS, WA_DIGITS } from './helpers.mjs';
 
 const DOCS = fileURLToPath(new URL('../../docs/', import.meta.url));
 /** Every text file of a built site: {'pt/index.html': '...', 'llms.txt': '...'}. */
@@ -41,8 +41,9 @@ test.describe('contact details', () => {
     expect(hits(withoutDisclosure(none), ANY_WHATSAPP)).toEqual([]);
     expect(hits(none, ANY_PHONE)).toEqual([]);
     expect(Object.keys(set)).toEqual(Object.keys(none));
-    const waButton = new RegExp(`<a class=btn href="https://wa\\.me/${WITH_NUMBERS.whatsapp}["?]`, 'g');
+    const waButton = new RegExp(`<a class=btn href="https://wa\\.me/${WA_DIGITS}["?]`, 'g');
     const mailButton = new RegExp(`<a class=btn href="mailto:${company.email.replaceAll('.', '\\.')}["?]`, 'g');
+    expect(hits(set, /wa\.me\/(?!447700900123[?"'\n])/), 'every WhatsApp link has the digits only').toEqual([]);
     let buttons = 0;
     for (const f of Object.keys(none)) {
       buttons += count(none[f], mailButton);
@@ -51,7 +52,7 @@ test.describe('contact details', () => {
     }
     expect(buttons, '3 home pages with one button, 48 landing pages with two').toBe(3 + 48 * 2);
     for (const f of ['index.html', 'pt/index.html', 'es/index.html']) expect(set[f]).toContain(`"telephone": "${WITH_NUMBERS.phone}"`);
-    expect(set['llms.txt']).toContain(`- WhatsApp: https://wa.me/${WITH_NUMBERS.whatsapp}`);
+    expect(set['llms.txt']).toContain(`- WhatsApp: https://wa.me/${WA_DIGITS}`);
     expect(set['legal/terms/index.html'], 'the terms do not depend on the numbers').toBe(none['legal/terms/index.html']);
   });
 

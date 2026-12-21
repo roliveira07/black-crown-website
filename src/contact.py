@@ -1,10 +1,11 @@
 """How a visitor reaches us, from data/company.json. With a WhatsApp number the buttons open WhatsApp; with none they open
 an email to co['email'] and WhatsApp is not mentioned anywhere. Setting the number later brings the buttons back."""
-import html, json, pathlib
+import html, json, pathlib, re
 from urllib.parse import quote
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); ct = json.load(open(R/'data/content.json'))
-WA, PHONE, EMAIL = co['whatsapp'], co['phone'], co['email']
+WA = re.sub(r'\D', '', co['whatsapp'])  # wa.me takes digits only, so '+44 7700 900123' may be typed as people write it
+EMAIL = co['email']
 
 def label(text, L):
     """'Book {via}' -> 'Book on WhatsApp' or 'Book by email', in the page language."""
