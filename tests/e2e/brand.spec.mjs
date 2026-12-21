@@ -1,6 +1,6 @@
 // The locked brand is applied: lock-up logo (never live text), icons and manifest, tokens, fonts, no gold or bright colours.
 import { test, expect } from '@playwright/test';
-import { LIVE_BASE, sitemapPaths } from './helpers.mjs';
+import { LIVE_BASE, sitemapPaths, pngPixels, findBodyPoint } from './helpers.mjs';
 
 const BLACK = '#0B0B0C';
 const SAMPLE = ['', 'pt/', 'es/', 'cruise/dover/', 'pt/events/goodwood/', 'es/airports/', 'legal/terms/'];
@@ -10,12 +10,13 @@ const JOST_STACK = /^"?Jost"?, "?Jost Fallback"?,/;
 
 // The page itself is ivory with black Jost text, on every page and in every project (WebKit included). Read from the
 // body's own computed style: on the home pages Playwright's iPhone WebKit once reported an unstyled body here.
+// Read through a locator: WebKit's getComputedStyle(document.body) via page.evaluate returned a stale, unstyled body on the home pages while ivory was painted (debug run 50770134529).
 test('body is ivory, black and set in the Jost stack on every page', async ({ page }) => {
   test.setTimeout(180_000);
   for (const p of sitemapPaths) {
     await page.goto(p || './');
-    const b = await page.evaluate(() => {
-      const cs = getComputedStyle(document.body);
+    const b = await page.locator('body').evaluate((body) => {
+      const cs = getComputedStyle(body);
       return { bg: cs.backgroundColor, fg: cs.color, font: cs.fontFamily };
     });
     expect.soft(b.bg, `/${p} body background`).toBe(IVORY_RGB);
@@ -23,6 +24,18 @@ test('body is ivory, black and set in the Jost stack on every page', async ({ pa
     expect.soft(b.font, `/${p} body font`).toMatch(JOST_STACK);
   }
 });
+
+// What users see: the colour actually painted behind the body (a screenshot pixel where only transparent boxes sit
+// over the body) is ivory, in every project.
+for (const p of ['', 'pt/']) {
+  test(`painted body background is ivory on /${p}`, async ({ page }) => {
+    await page.goto(p || './');
+    const point = await page.evaluate(findBodyPoint);
+    expect(point, `/${p}: a spot that shows the body background`).not.toBeNull();
+    const pixel = pngPixels(await page.screenshot({ scale: 'css' }))(point.x, point.y);
+    expect(pixel, `/${p} painted body background at ${JSON.stringify(point)}`).toBe(IVORY_RGB);
+  });
+}
 
 // Text autosizing off: mobile browsers must not enlarge text on their own (iOS Safari does it in landscape, and
 // iPhone WebKit's autosizing left the long home pages with an unstyled body in getComputedStyle).
@@ -156,7 +169,6 @@ for (const p of SAMPLE) {
             ...(nav.getClientRects().length ? { nav: drawn(nav, '"Jost", "Jost Fallback"') } : {}),
           },
           token: getComputedStyle(document.documentElement).getPropertyValue('--bc-black').trim(),
-          body: cs('body').fontFamily, bodyBg: cs('body').backgroundColor, bodyFg: cs('body').color,
           h1: cs('h1').fontFamily, h1w: cs('h1').fontWeight,
           nav: [getComputedStyle(nav).fontFamily, getComputedStyle(nav).fontWeight, getComputedStyle(nav).textTransform, getComputedStyle(nav).letterSpacing, getComputedStyle(nav).fontSize],
           jost: document.fonts.check('400 16px Jost') && document.fonts.check('500 16px Jost'),
@@ -164,7 +176,12 @@ for (const p of SAMPLE) {
           loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
         };
       });
-      // The page itself first, so a broken body style is the failure you read, not a font symptom of it.
+      // The page itself first, so a broken body style is the failure you read, not a font symptom of it. Body read through a
+      // locator (WebKit stale getComputedStyle(document.body), debug run 50770134529).
+      Object.assign(t, await page.locator('body').evaluate((body) => {
+        const cs = getComputedStyle(body);
+        return { body: cs.fontFamily, bodyBg: cs.backgroundColor, bodyFg: cs.color };
+      }));
       expect(t.bodyBg, 'body background is ivory').toBe(IVORY_RGB);
       expect(t.bodyFg, 'body text is black').toBe(BLACK_RGB);
       expect(t.body, 'body font is the Jost stack').toMatch(JOST_STACK);
