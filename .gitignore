@@ -6,3 +6,8 @@ node_modules/
 test-results/
 playwright-report/
 blob-report/
+# Car photos: drafts stay local until real photos are approved (brand/cars/README.md)
+brand/cars/*.webp
+brand/cars/*.jpg
+brand/cars/*.jpeg
+brand/cars/*.avif
