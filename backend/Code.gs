@@ -1,19 +1,19 @@
 /**
  * Black Crown booking backend (Google Apps Script, free).
- * Lives in a Google Sheet owned by Rui's Gmail. The website form posts here.
- *  - every request -> new row in "Bookings", email alert to Rui, instant "request received" email to the client
- *  - Rui sets Status = Confirmed (and Price)   -> client gets the booking confirmation
+ * Lives in a Google Sheet owned by the owner's Google account. The website form posts here.
+ *  - every request -> new row in "Bookings", email alert to the owner, instant "request received" email to the client
+ *  - The owner sets Status = Confirmed (and Price)   -> client gets the booking confirmation
  *  - the afternoon before pickup               -> client gets the day-before reminder with chauffeur details
  *  - ~3 h after drop-off, direct clients only  -> client gets the Google review request
  *  - Assigned partner chosen                    -> chauffeur, phone and car fill in from the Partners tab; margin is calculated
- *  - daily                                      -> Rui is warned 30 days before any licence, MOT or insurance expires
+ *  - daily                                      -> the owner is warned 30 days before any licence, MOT or insurance expires
  * Setup: see README.md in this folder. Run setup() once.
  */
 var SETTINGS = {
   BUSINESS: 'Black Crown Executive Chauffeurs',
   ALERT_EMAIL: '',   // leave blank = the Google account that owns this script (no address in public code)
-  SIGNATURE: 'Rui, Black Crown Executive Chauffeurs',
-  DEFAULT_CHAUFFEUR: 'your Black Crown chauffeur',
+  SIGNATURE: 'Black Crown Executive Chauffeurs',
+  DEFAULT_CHAUFFEUR: '',                       // blank: the reminder gives the chauffeur's mobile without a name
   DEFAULT_CHAUFFEUR_PHONE: '',                 // e.g. +44 7...
   REVIEW_LINK: '',                             // Google review link, once the Business Profile is verified
   REMINDER_HOUR: 15,                           // send day-before reminders from 15:00
@@ -39,6 +39,7 @@ function setup(){
   var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   sh.getRange(1,1,1,COLS.length).setValues([COLS]).setFontWeight('bold');
   sh.setFrozenRows(1);
+  sh.getRange(1,col_('Chauffeur')).setNote('First name only, as the client will see it in the reminder. Never a company name. Leave blank if unsure.');
   sh.getRange(2,col_('Status'),1000,1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(STATUSES,true).build());
   sh.getRange(2,col_('Source'),1000,1).setDataValidation(
@@ -81,7 +82,7 @@ function onStatusEdit(e){
   var i = r.getRow(), c = r.getColumn();
   if (c===col_('Assigned partner')) {
     var p = partner_(e.value);
-    if (p) { write_(i,'Chauffeur',String(p['Name']).replace(' (owner)','')); write_(i,'Chauffeur phone',p['Phone']); write_(i,'Car & plate',p['Car & plate']); }
+    if (p) { var nm = String(p['Name']); write_(i,'Chauffeur', nm==='Owner' ? '' : nm.replace(' (owner)','')); write_(i,'Chauffeur phone',p['Phone']); write_(i,'Car & plate',p['Car & plate']); }
   }
   if (c===col_('Price £') || c===col_('Partner rate £') || c===col_('Assigned partner')) {
     var row0 = read_(i), price = Number(row0['Price £']), rate = Number(row0['Partner rate £']);
@@ -98,7 +99,7 @@ function partner_(name){
   for (var k=0;k<v.length;k++) if (String(v[k][0])===String(name)) { var o={}; PCOLS.forEach(function(c,j){ o[c]=v[k][j]; }); return o; }
   return null;
 }
-/** Daily check: warn Rui 30 days before any partner's (or his own) licence, MOT or insurance expires. */
+/** Daily check: warn the owner 30 days before any partner's (or the owner's) licence, MOT or insurance expires. */
 function checkExpiries_(now){
   var ps = SpreadsheetApp.getActive().getSheetByName(PARTNERS); if (!ps || ps.getLastRow()<2) return;
   var today = Utilities.formatDate(now, SETTINGS.TZ, 'yyyy-MM-dd'), n = ps.getLastRow(), lines = [];
@@ -123,7 +124,8 @@ function hourly(){
   for (var i=2;i<=n;i++){
     var row = read_(i); if (!row['Email']) continue;
     var d = dateStr_(row['Pickup date']);
-    if (row['Status']==='Confirmed' && !row['Reminder sent'] && d===tomorrow && hour>=SETTINGS.REMINDER_HOUR){
+    var cphone = row['Chauffeur phone'] || SETTINGS.DEFAULT_CHAUFFEUR_PHONE;  // no phone yet: wait, try again next hour
+    if (row['Status']==='Confirmed' && !row['Reminder sent'] && d===tomorrow && hour>=SETTINGS.REMINDER_HOUR && cphone){
       send_(row,'reminder'); write_(i,'Reminder sent',now);
     }
     var pickup = pickupDate_(row);
@@ -154,26 +156,30 @@ function send_(row, kind){
     cphone: row['Chauffeur phone'] || SETTINGS.DEFAULT_CHAUFFEUR_PHONE, car: row['Car & plate'] || ('Mercedes ' + row['Vehicle']),
     review: SETTINGS.REVIEW_LINK, sig: SETTINGS.SIGNATURE, id: row['ID']
   };
+  if (m.who) m = {s: m.s, b: m.b.replace('{who}', v.chauffeur ? m.who.named : m.who.noname)};
   var fill = function(s){ return s.replace(/\{(\w+)\}/g, function(_,k){ return v[k]==null?'':v[k]; }); };
   MailApp.sendEmail({to: row['Email'], subject: fill(m.s), body: fill(m.b), name: SETTINGS.BUSINESS, replyTo: ownerEmail_()});
 }
 var MSG = {
   ack: {
-    en:{s:'We received your booking request ({id})', b:'Hello {name},\n\nThank you for your request for {date} at {time}, {from} to {to}. We will reply with a fixed price and confirm your booking in writing.\n\n{sig}'},
-    pt:{s:'Recebemos o seu pedido de reserva ({id})', b:'Olá {name},\n\nObrigado pelo seu pedido para {date} às {time}, de {from} para {to}. Respondemos com um preço fixo e confirmamos a reserva por escrito.\n\n{sig}'},
-    es:{s:'Hemos recibido su solicitud de reserva ({id})', b:'Hola {name},\n\nGracias por su solicitud para el {date} a las {time}, de {from} a {to}. Le respondemos con un precio fijo y le confirmamos la reserva por escrito.\n\n{sig}'}},
+    en:{s:'We received your booking request ({id})', b:'Hello {name},\n\nThis is an automatic reply to let you know your request has reached us.\n\nThank you for your request for {date} at {time}, {from} to {to}. We will reply with a fixed price and confirm your booking in writing.\n\n{sig}'},
+    pt:{s:'Recebemos o seu pedido de reserva ({id})', b:'Olá {name},\n\nEsta é uma resposta automática para lhe dizer que já recebemos o seu pedido.\n\nObrigado pelo seu pedido para {date} às {time}, de {from} para {to}. Respondemos com um preço fixo e confirmamos a reserva por escrito.\n\n{sig}'},
+    es:{s:'Hemos recibido su solicitud de reserva ({id})', b:'Hola {name},\n\nEsta es una respuesta automática para avisarle de que ya hemos recibido su solicitud.\n\nGracias por su solicitud para el {date} a las {time}, de {from} a {to}. Le respondemos con un precio fijo y le confirmamos la reserva por escrito.\n\n{sig}'}},
   confirm: {
-    en:{s:'Booking confirmed: {date} {time}', b:'Confirmed, {name}. Your booking:\nDate and time: {date}, {time}\nFrom: {from} ({flight})\nTo: {to}\nPassengers and cases: {pax}\nVehicle: Mercedes {vehicle}\nPrice: {price}, fixed, all-inclusive\n\nWe will message you the day before with your chauffeur\'s details. Free cancellation up to 24 hours before pickup.\n\nThank you for choosing Black Crown.\n{sig}'},
-    pt:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. A sua reserva:\nData e hora: {date}, {time}\nDe: {from} ({flight})\nPara: {to}\nPassageiros e malas: {pax}\nViatura: Mercedes {vehicle}\nPreço: {price}, fixo, tudo incluído\n\nEnviamos na véspera os dados do motorista. Cancelamento grátis até 24 horas antes.\n\nObrigado por escolher a Black Crown.\n{sig}'},
-    es:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. Su reserva:\nFecha y hora: {date}, {time}\nDesde: {from} ({flight})\nHasta: {to}\nPasajeros y maletas: {pax}\nVehículo: Mercedes {vehicle}\nPrecio: {price}, fijo, todo incluido\n\nLe enviaremos los datos del chófer el día anterior. Cancelación gratuita hasta 24 horas antes.\n\nGracias por elegir Black Crown.\n{sig}'}},
+    en:{s:'Booking confirmed: {date} {time}', b:'Confirmed, {name}. Your booking:\nDate and time: {date}, {time}\nFrom: {from} ({flight})\nTo: {to}\nPassengers and cases: {pax}\nVehicle: Mercedes {vehicle}\nPrice: {price}, fixed\n\nWe will message you the day before with your chauffeur\'s details. Cancellation: free more than 24 hours before pickup; 50% of the fare 12 to 24 hours before; 100% less than 12 hours before, or no-show.\n\nThank you for choosing Black Crown.\n{sig}'},
+    pt:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. A sua reserva:\nData e hora: {date}, {time}\nDe: {from} ({flight})\nPara: {to}\nPassageiros e malas: {pax}\nViatura: Mercedes {vehicle}\nPreço: {price}, fixo\n\nEnviamos na véspera os dados do motorista. Cancelamento: grátis com mais de 24 horas de antecedência; 50% do valor entre 12 e 24 horas antes; 100% com menos de 12 horas ou se não comparecer.\n\nObrigado por escolher a Black Crown.\n{sig}'},
+    es:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. Su reserva:\nFecha y hora: {date}, {time}\nDesde: {from} ({flight})\nHasta: {to}\nPasajeros y maletas: {pax}\nVehículo: Mercedes {vehicle}\nPrecio: {price}, fijo\n\nLe enviaremos los datos del chófer el día anterior. Cancelación: gratuita con más de 24 horas de antelación; 50% del importe entre 12 y 24 horas antes; 100% con menos de 12 horas o si no se presenta.\n\nGracias por elegir Black Crown.\n{sig}'}},
   reminder: {
-    en:{s:'Tomorrow: your chauffeur at {time}', b:'Hello {name}, a reminder of your transfer tomorrow, {date}, at {time}, from {from}.\nYour chauffeur is {chauffeur}, driving a {car}. Chauffeur\'s mobile: {cphone}.\nAt airports and ports your chauffeur waits in arrivals with a sign bearing your name, and tracks your flight or ship.\n\nSee you tomorrow.\n{sig}'},
-    pt:{s:'Amanhã: o seu motorista às {time}', b:'Olá {name}, lembramos o seu transfere de amanhã, {date}, às {time}, a partir de {from}.\nO seu motorista é {chauffeur}, numa {car}. Telemóvel do motorista: {cphone}.\nEm aeroportos e portos, o motorista espera nas chegadas com uma placa com o seu nome e acompanha o seu voo ou navio.\n\nAté amanhã.\n{sig}'},
-    es:{s:'Mañana: su chófer a las {time}', b:'Hola {name}, le recordamos su traslado de mañana, {date}, a las {time}, desde {from}.\nSu chófer es {chauffeur}, en una {car}. Móvil del chófer: {cphone}.\nEn aeropuertos y puertos, el chófer le espera en llegadas con un cartel con su nombre y sigue su vuelo o barco.\n\nHasta mañana.\n{sig}'}},
+    en:{s:'Tomorrow: your chauffeur at {time}', b:'Hello {name}, a reminder of your transfer tomorrow, {date}, at {time}, from {from}.\n{who}\nAt airports and ports your chauffeur waits in arrivals with a sign bearing your name, and tracks your flight or ship.\n\nHave a good journey.\n{sig}',
+      who:{named:'Your chauffeur is {chauffeur}, driving a {car}. Chauffeur\'s mobile: {cphone}.', noname:'Your chauffeur\'s mobile: {cphone}.'}},
+    pt:{s:'Amanhã: o seu motorista às {time}', b:'Olá {name}, lembramos a sua viagem de amanhã, {date}, às {time}, a partir de {from}.\n{who}\nEm aeroportos e portos, o motorista espera nas chegadas com uma placa com o seu nome e acompanha o seu voo ou navio.\n\nBoa viagem.\n{sig}',
+      who:{named:'O seu motorista é {chauffeur}, num {car}. Telemóvel do motorista: {cphone}.', noname:'Telemóvel do motorista: {cphone}.'}},
+    es:{s:'Mañana: su chófer a las {time}', b:'Hola {name}, le recordamos su traslado de mañana, {date}, a las {time}, desde {from}.\n{who}\nEn aeropuertos y puertos, el chófer le espera en llegadas con un cartel con su nombre y sigue su vuelo o barco.\n\nBuen viaje.\n{sig}',
+      who:{named:'Su chófer es {chauffeur}, en un {car}. Móvil del chófer: {cphone}.', noname:'Teléfono de su chófer: {cphone}.'}}},
   review: {
-    en:{s:'Thank you for travelling with Black Crown', b:'Thank you for travelling with Black Crown, {name}. I hope the journey was comfortable.\nIf you have a moment, a short Google review helps a small family business more than anything: {review}\n\nHave a wonderful stay, and I\'ll be glad to drive you again.\n{sig}'},
-    pt:{s:'Obrigado por viajar com a Black Crown', b:'Obrigado por viajar com a Black Crown, {name}. Espero que a viagem tenha sido confortável.\nSe tiver um minuto, uma pequena avaliação no Google ajuda imenso uma pequena empresa familiar: {review}\n\nBoa estadia, e terei todo o gosto em levá-lo novamente.\n{sig}'},
-    es:{s:'Gracias por viajar con Black Crown', b:'Gracias por viajar con Black Crown, {name}. Espero que el viaje haya sido cómodo.\nSi tiene un momento, una breve reseña en Google ayuda muchísimo a una pequeña empresa familiar: {review}\n\nQue disfrute de su estancia; será un placer llevarle de nuevo.\n{sig}'}}
+    en:{s:'Thank you for travelling with us', b:'Hello {name},\n\nThank you for travelling with Black Crown. We hope the journey went well.\n\nIf you have a minute, a short Google review helps other travellers find us: {review}\n\nAnd if something wasn\'t right, reply and tell us. We\'d rather hear it.\n\n{sig}'},
+    pt:{s:'Obrigado por viajar connosco', b:'Olá {name},\n\nObrigado por viajar com a Black Crown. Esperamos que a viagem tenha corrido bem.\n\nSe tiver um minuto, uma avaliação curta no Google ajuda outros viajantes a encontrar-nos: {review}\n\nE se alguma coisa não correu bem, responda a este email e diga-nos. Preferimos saber.\n\n{sig}'},
+    es:{s:'Gracias por viajar con nosotros', b:'Hola {name}:\n\nGracias por viajar con Black Crown. Esperamos que el trayecto haya ido bien.\n\nSi tiene un minuto, una reseña breve en Google ayuda a otros viajeros a encontrarnos: {review}\n\nY si algo no estuvo bien, responda a este correo y cuéntenoslo. Preferimos saberlo.\n\n{sig}'}}
 };
 
 /** Owner's address: the setting if filled in, otherwise the Google account running the script. */
