@@ -37,11 +37,11 @@ test('an unmapped path runs every spec (a gap in the map never skips tests)', ()
   assert.equal(plan.build, true);
 });
 
-test('backend only: the simulator, no build, no browser', () => {
+test('backend: the simulator plus pages (pages.spec reads Code.gs for response-time promises), no build', () => {
   const plan = impact(['backend/Code.gs', 'backend/test/simulate.js']);
   assert.equal(plan.backend, true);
   assert.equal(plan.build, false);
-  assert.deepEqual(plan.runs, []);
+  assert.deepEqual(files(plan), [specPath('pages')]);
 });
 
 test('prices: the build plus quote and pages', () => {
@@ -134,3 +134,4 @@ test('fast lanes never retry; repeat runs repeat; files are exact-match filters'
   assert.deepEqual(playwrightArgs({ files: null, repeat: 1, projects: ['iphone-se-webkit'], grep: 'a b' }),
     ['--retries=0', '--project=iphone-se-webkit', '--grep=a b']);
 });
+
