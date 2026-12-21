@@ -159,9 +159,9 @@ function send_(row, kind){
 }
 var MSG = {
   ack: {
-    en:{s:'We received your booking request ({id})', b:'Hello {name},\n\nThank you for your request for {date} at {time}, {from} to {to}. We will confirm your fixed price and booking shortly, usually within the hour.\n\n{sig}'},
-    pt:{s:'Recebemos o seu pedido de reserva ({id})', b:'Olá {name},\n\nObrigado pelo seu pedido para {date} às {time}, de {from} para {to}. Confirmamos o preço fixo e a reserva em breve, normalmente dentro de uma hora.\n\n{sig}'},
-    es:{s:'Hemos recibido su solicitud de reserva ({id})', b:'Hola {name},\n\nGracias por su solicitud para el {date} a las {time}, de {from} a {to}. Le confirmaremos el precio fijo y la reserva en breve, normalmente en menos de una hora.\n\n{sig}'}},
+    en:{s:'We received your booking request ({id})', b:'Hello {name},\n\nThank you for your request for {date} at {time}, {from} to {to}. We will reply with a fixed price and confirm your booking in writing.\n\n{sig}'},
+    pt:{s:'Recebemos o seu pedido de reserva ({id})', b:'Olá {name},\n\nObrigado pelo seu pedido para {date} às {time}, de {from} para {to}. Respondemos com um preço fixo e confirmamos a reserva por escrito.\n\n{sig}'},
+    es:{s:'Hemos recibido su solicitud de reserva ({id})', b:'Hola {name},\n\nGracias por su solicitud para el {date} a las {time}, de {from} a {to}. Le respondemos con un precio fijo y le confirmamos la reserva por escrito.\n\n{sig}'}},
   confirm: {
     en:{s:'Booking confirmed: {date} {time}', b:'Confirmed, {name}. Your booking:\nDate and time: {date}, {time}\nFrom: {from} ({flight})\nTo: {to}\nPassengers and cases: {pax}\nVehicle: Mercedes {vehicle}\nPrice: {price}, fixed, all-inclusive\n\nWe will message you the day before with your chauffeur\'s details. Free cancellation up to 24 hours before pickup.\n\nThank you for choosing Black Crown.\n{sig}'},
     pt:{s:'Reserva confirmada: {date} {time}', b:'Confirmado, {name}. A sua reserva:\nData e hora: {date}, {time}\nDe: {from} ({flight})\nPara: {to}\nPassageiros e malas: {pax}\nViatura: Mercedes {vehicle}\nPreço: {price}, fixo, tudo incluído\n\nEnviamos na véspera os dados do motorista. Cancelamento grátis até 24 horas antes.\n\nObrigado por escolher a Black Crown.\n{sig}'},

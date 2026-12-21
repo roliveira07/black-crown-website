@@ -74,10 +74,17 @@ for (const p of sitemapPaths) {
 }
 
 // No response-time promise anywhere: every page's full HTML (including the booking script's thank-you text) and every
-// string in content.json. "Straight away" etc. only count when tied to replying/quoting/confirming; the London City
-// journey-time line ("in the City or the West End within the hour") is about driving time and is allowed.
+// string in content.json: "within/in under N minutes|hours" in any language, and "shortly", "straight away" etc. when
+// tied to replying/quoting/confirming. The London City journey-time line ("in the City or the West End within the hour")
+// is about driving time and is allowed.
+const REPLY = String.raw`\b(reply|replies|replying|respond\w*|quote|quotes|quoting|confirm\w*|responde\w*|damos|enviamos|confirmamos|cotiza\w*|orçamento)\b`;
+const SOON = String.raw`\b(shortly|em breve|en breve)\b`;
 const PROMISE = [
   /within the hour|dentro de uma hora|en menos de una hora/i,
+  // any "within / in under N minutes|hours" in EN, PT or ES
+  /\b(within|in under|em menos de|en menos de|dentro de)\s+\d+\s*(min|minutes|minutos|hours?|horas?)\b/i,
+  // "shortly" / "em breve" / "en breve" only when tied to replying, quoting or confirming (either order)
+  new RegExp(`${REPLY}[^.<"]{0,60}${SOON}|${SOON}[^.<"]{0,60}${REPLY}`, 'i'),
   /\b(reply|replies|respond|quote|quotes|confirm|confirms)\b[^.<"]{0,60}\b(straight away|right away|immediately)\b/i,
   /\b(respond\w*|damos|confirm\w*)\b[^.<"]{0,60}\b(de imediato|imediatamente)\b/i,
   /\b(respond\w*|damos|confirm\w*)\b[^.<"]{0,60}\b(al momento|inmediatamente)\b/i,
@@ -88,6 +95,12 @@ test('content.json makes no response-time promise', () => {
   for (const [lang, strings] of Object.entries(content)) {
     for (const [k, v] of Object.entries(strings)) expect(promiseIn(JSON.stringify(v)), `${lang}.${k}`).toBeNull();
   }
+});
+test('booking backend email templates make no response-time promise', () => {
+  const gs = readFileSync(new URL('../../backend/Code.gs', import.meta.url), 'utf8');
+  const msg = gs.slice(gs.indexOf('var MSG'));
+  expect(gs.indexOf('var MSG'), 'MSG block found in Code.gs').toBeGreaterThan(0);
+  expect(promiseIn(msg)).toBeNull();
 });
 for (const p of sitemapPaths) {
   test(`/${p} makes no response-time promise`, async ({ request, baseURL }) => {
