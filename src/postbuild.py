@@ -18,6 +18,7 @@ for old in (D/'brand/logo').iterdir():
 # Hero cars: off until real photos exist (brand/cars/README.md). Off = nothing under docs/brand/cars ships.
 CARS=b['cars']['enabled']; shutil.rmtree(D/'brand/cars', ignore_errors=True)
 if CARS:
+    assert all(b['cars'][k]['src'] and b['cars'][k]['w'] and b['cars'][k]['h'] for k in ('v','s')), 'brand.cars enabled without photos (src/w/h)'
     (D/'brand/cars').mkdir(parents=True)
     for k in ('v','s'): shutil.copy(K/b['cars'][k]['src'], D/'brand'/b['cars'][k]['src'])
 # The graphite-mark rule in the kit's tokens.css is not used on the site: drop it from the published copy (the kit keeps it).
@@ -72,7 +73,7 @@ for f in D.rglob('*.html'):
         m=re.search(r'(<div class=trust>|<section|<main)', h[h.index('</header>'):])
         main='' if m.group(1)=='<main' else '<main id=main>'
         home=CARS and f.parent in (D, D/'pt', D/'es')  # homepages: the two cars arrive in the hero (brand/cars/README.md)
-        car=lambda k: (lambda c: f'<img class="car car-{k}" src="{up}brand/{c["src"]}" width="{c["w"]}" height="{c["h"]}" alt="">')(b['cars'][k])
+        car=lambda k: (lambda c: f'<div class="car car-{k}"><img src="{up}brand/{c["src"]}" width="{c["w"]}" height="{c["h"]}" decoding="async" fetchpriority="low" alt=""></div>')(b['cars'][k])
         cars=f'<div class=cars aria-hidden="true">{car("v")}{car("s")}</div>' if home else ''
         i=h.index('</header>')+m.start(); h=h[:i]+cars+'</div></div><div class=wrap>'+main+h[i:]
         h=h.replace('<main class=legal>','<main id=main class=legal>',1) if not main else h.replace('<footer>','</main><footer>',1)

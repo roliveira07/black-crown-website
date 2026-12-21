@@ -54,8 +54,8 @@
   "logo_alt": "Black Crown",
    "cars": {
    "enabled": false,
-   "v": {"src": "cars/v-class.svg", "w": 480, "h": 200},
-   "s": {"src": "cars/s-class.svg", "w": 440, "h": 160}
+   "v": {"src": "", "w": 0, "h": 0, "wheel": 0},
+   "s": {"src": "", "w": 0, "h": 0, "wheel": 0}
   },
   "theme_color": "#0B0B0C",
   "og_image": "og-image-1200x630.png",

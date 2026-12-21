@@ -22,10 +22,16 @@ nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}@media(min-width:1
 .skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}nav a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
 .lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .hero{position:relative;z-index:1;padding:56px 0 72px}.top{overflow:hidden}
-.cars{position:absolute;right:20px;top:calc(50% + 34px);transform:translateY(-50%);width:min(34vw,440px);aspect-ratio:2/1;pointer-events:none}
-.car{position:absolute;height:auto;animation:bc-drive 1.4s cubic-bezier(.16,.84,.3,1) both}.car-v{width:86%;left:0;top:0}.car-s{width:74%;right:0;bottom:0;animation-delay:.25s}
+/* Hero cars (data/company.json brand.cars; brand/cars/README.md). Depth: the V-Class sits behind, higher and to the right;
+   the S-Class in front, lower and to the left. Widths 58% / 70% put the S-Class front wheel at least as large as the
+   V-Class's on screen, and with the 5:2 slot the two ground lines (image bottoms) sit 12% of the slot height apart. */
+.cars{position:absolute;right:20px;top:calc(50% + 34px);transform:translateY(-50%);width:min(34vw,440px);aspect-ratio:5/2;pointer-events:none}
+.car{position:absolute;isolation:isolate;animation:bc-drive 1.4s cubic-bezier(.16,.84,.3,1) both}.car img{display:block;width:100%;height:auto}
+.car::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-5%;height:14%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));filter:blur(6px)}
+.car-v{width:58%;right:0;top:0}.car-s{width:70%;left:0;bottom:0;animation-delay:.25s}.top .wrap:has(.cars) h1{font-size:clamp(34px,4.2vw,50px)}
+@media(min-width:1200px){.cars{right:-40px;width:min(500px,calc(100vw - 780px))}}
 @keyframes bc-drive{from{transform:translateX(100vw)}to{transform:none}}@media(prefers-reduced-motion:reduce){.car{animation:none}}
-@media(min-width:861px){.top .hero{max-width:680px}.top .hero .sub{max-width:600px}.top .wrap:has(.cars) .hero{max-width:min(600px,56%)}}@media(max-width:860px){.hero{padding-top:24px}.hero:has(+.cars){padding-bottom:8px}.cars{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:300px;margin:0 0 32px}}
+@media(min-width:861px){.top .hero{max-width:680px}.top .hero .sub{max-width:600px}.top .wrap:has(.cars) .hero{max-width:min(600px,56%)}}@media(max-width:860px){.hero{padding-top:24px}.hero:has(+.cars){padding-bottom:8px}.cars{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:360px;margin:8px 0 40px}}
 .kicker{font:500 12px/1.5 var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase}
 h1{font:400 clamp(34px,5.6vw,58px)/1.12 var(--bc-font-display);margin:14px 0 18px}h2{font:400 clamp(26px,3.6vw,38px)/1.2 var(--bc-font-display);margin:0 0 14px}
 .sub{max-width:640px;font-size:18px;color:var(--bc-ink-muted)}.top .sub{color:inherit;opacity:.88}.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}

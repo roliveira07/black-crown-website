@@ -1,29 +1,32 @@
-# Hero cars (switched off until real photos exist)
+# Hero cars (switched off)
 
-The homepage hero can show our V-Class and S-Class arriving from the right. It is **off** (`data/company.json` →
-`brand.cars.enabled: false`): with it off the hero is the plain studio-lit dark hero, and nothing in this folder is
-copied into `docs/`. The slot, the drive-in animation (`src/build.py`, `.cars`/`.car`), the insert (`src/postbuild.py`)
-and the tests (`tests/e2e/cars.spec.mjs`) stay ready.
+The homepage hero can show our V-Class and S-Class arriving from the right (`data/company.json` → `brand.cars`).
+It is **off** (`enabled: false`): the hero is the plain studio-lit dark hero and nothing from this folder ships.
+No car photos are kept in this repository (it is public) until a shoot is approved; `src` is empty until then.
+The slot, the drive-in and depth layout (`.cars`, `.car-v`, `.car-s` in `src/build.py`), the insert
+(`src/postbuild.py`) and the tests (`tests/e2e/cars.spec.mjs`) stay ready for photos.
 
-`v-class.svg` and `s-class.svg` are static flat placeholder silhouettes used only to build and test the slot. Design review
-found they read as clip-art, so they must not go live. Replace them with real photos of our cars.
+**Rejected 21 Dec: phone snapshots taken in different places and light don't composite. Next time use a proper shoot: both cars in the same place and light, dry, clean, dead side-on, full car in frame with space around it.**
 
-## Photo brief
+Each car in `brand.cars` has `src`, the image's pixel `w`/`h`, and `wheel`: the front-wheel diameter in source pixels,
+which the E2E depth check uses (the S-Class front wheel must be at least as large on screen as the V-Class's).
+
+## Photo brief (for new or better photos)
 - Dead side-on, camera at wheel height, 6–8 m back (a longer lens keeps the profile flat).
 - Plain background; overcast sky or open shade, no harsh reflections.
 - Both cars facing left, clean, wheels straight.
 - Number plates blurred.
 - Deliver as cut-out PNG or WebP with a transparent background, one file per car.
 
-## Going live
+## Swapping photos
 1. Save the cut-outs here (for example `v-class.webp`, `s-class.webp`).
 2. In `data/company.json` → `brand.cars`, set each car's `src` and its pixel `w`/`h` (the photo's own proportions).
    The data file and the images are usually all that change. If the photos' proportions differ a lot from the
-   placeholders, the `.cars` aspect-ratio and the `.car-v`/`.car-s` widths in `src/build.py` may need adjusting to them.
-3. Set `brand.cars.enabled` to `true`, run `./build.sh` and `npm run e2e`.
+   current ones, the `.cars` aspect-ratio and the `.car-v`/`.car-s` widths in `src/build.py` may need adjusting to them.
+3. Set `brand.cars.enabled` to `true`, set `wheel` for each car, run `./build.sh` and `npm run e2e`.
 4. The cars slide in; nothing inside the images animates.
 
-## Depth rules (design review), when the photos go in
+## Depth rules (design review)
 - The front car's wheels are the same size as, or larger than, the rear car's.
 - Two ground lines, about 10–14% of the slot height apart (rear car higher, front car lower).
 - No outline or edge of one car touching the other.

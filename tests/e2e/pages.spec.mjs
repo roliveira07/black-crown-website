@@ -56,3 +56,12 @@ for (const p of ['', 'pt/', 'es/']) {
     expect([...desc].length).toBeLessThanOrEqual(155);
   });
 }
+
+// Cruise pages make no response-time promise (we reply with a fixed price, no "within the hour").
+for (const p of ['cruise/southampton/', 'cruise/dover/', 'cruise/tilbury/', 'pt/cruise/dover/', 'es/cruise/tilbury/']) {
+  test(`/${p} has no response-time promise`, async ({ page }) => {
+    await page.goto(p);
+    const text = await page.locator('body').innerText();
+    expect(text.match(/within the hour|dentro de uma hora|en menos de una hora/i)?.[0] ?? null).toBeNull();
+  });
+}
