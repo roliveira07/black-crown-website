@@ -4,6 +4,7 @@ Static site, built in-house, served free by GitHub Pages from `docs/`.
 
 - `data/company.json` — name, contact, and which brand files the build uses
 - `brand/` — the locked brand kit (logo lock-ups, icons, `tokens.css`, fonts), vendored from the OS repo; see `brand/README.md`
+- Photos: only from a proper shoot of our own cars, with the son's confirmation recorded (date and who confirmed) in `brand/cars/README.md` before anything is committed here; this repository is public. No car photos are in it today (`brand.cars.enabled` is false).
 - `data/prices.json` — fixed prices (mirror of the Black Crown price sheet)
 - `data/content.json` — all copy in English, Portuguese and Spanish
 - `src/build.py` — builds `docs/` (pages, structured data for Google/AI answers, sitemap, robots.txt, llms.txt)

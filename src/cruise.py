@@ -22,7 +22,7 @@ PORTS=[
   routes=[('dov','Dover ↔ central London')],
   time='About 2 hours to central London, depending on traffic. Heathrow, Gatwick and Canterbury on request.',
   faq=[('How much is a private transfer from Dover cruise terminal to London?','A Mercedes V-Class from Dover to central London is £{dov} fixed (about ${dov_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{dov_s}.'),
-       ('Can you take us from Dover to Heathrow or Gatwick?','Yes. Send us your flight time and we quote a fixed price straight away.'),
+       ('Can you take us from Dover to Heathrow or Gatwick?','Yes. Send us your flight time and we reply with a fixed price.'),
        ('Which terminal will you meet us at?','Cruise Terminal 1 or 2. Send us your ship name and date and we confirm the terminal.')]),
  dict(slug='tilbury',name='Tilbury',h1='London Tilbury cruise terminal transfers',
   desc='Private chauffeur from London International Cruise Terminal, Tilbury, to central London and the airports. Mercedes V-Class from £{til}, fixed price.',
@@ -69,7 +69,7 @@ def page(p):
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>
 <p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="mailto:{co['email']}">or email {co['email']}</a></p>
 <div class=portnav>Other ports: {others}</div></section>
-<footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate.</footer></div></body></html>"""
+<footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{q["name"]}</h3><p>{e(f(q["desc"]))}</p><p><a href="{q["slug"]}/index.html">See {q["name"]} prices →</a></p></div>' for q in PORTS)
     mark=co['brand'].get('mark','')

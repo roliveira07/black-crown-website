@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 // Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
 import { test, expect } from '@playwright/test';
-import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo } from './helpers.mjs';
+import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo, content } from './helpers.mjs';
 const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar al contenido' };
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
@@ -48,6 +49,11 @@ for (const p of sitemapPaths) {
 
 // Search snippets: every page's title and meta description are exactly the ones in data/seo.json (prices from
 // prices.json), titles at most 60 characters and descriptions at most 155.
+test('data/seo.json holds no literal price (prices come only from prices.json)', () => {
+  const raw = readFileSync(new URL('../../data/seo.json', import.meta.url), 'utf8');
+  expect(raw.match(/[£$](?!\{)/g), 'a £ or $ not followed by a {placeholder}').toBeNull();
+  expect(raw.match(/\d+\s?(GBP|USD)\b/g), 'an amount in GBP/USD').toBeNull();
+});
 test('data/seo.json covers exactly the sitemap', () => {
   expect(Object.keys(seo).filter((k) => !k.startsWith('_')).sort()).toEqual(sitemapPaths.map((p) => '/' + p).sort());
 });
@@ -67,12 +73,26 @@ for (const p of sitemapPaths) {
   });
 }
 
-// Cruise pages make no response-time promise (we reply with a fixed price, no "within the hour").
-for (const p of ['cruise/southampton/', 'cruise/dover/', 'cruise/tilbury/', 'pt/cruise/dover/', 'es/cruise/tilbury/']) {
-  test(`/${p} has no response-time promise`, async ({ page }) => {
-    await page.goto(p);
-    const text = await page.locator('body').innerText();
-    expect(text.match(/within the hour|dentro de uma hora|en menos de una hora/i)?.[0] ?? null).toBeNull();
+// No response-time promise anywhere: every page's full HTML (including the booking script's thank-you text) and every
+// string in content.json. "Straight away" etc. only count when tied to replying/quoting/confirming; the London City
+// journey-time line ("in the City or the West End within the hour") is about driving time and is allowed.
+const PROMISE = [
+  /within the hour|dentro de uma hora|en menos de una hora/i,
+  /\b(reply|replies|respond|quote|quotes|confirm|confirms)\b[^.<"]{0,60}\b(straight away|right away|immediately)\b/i,
+  /\b(respond\w*|damos|confirm\w*)\b[^.<"]{0,60}\b(de imediato|imediatamente)\b/i,
+  /\b(respond\w*|damos|confirm\w*)\b[^.<"]{0,60}\b(al momento|inmediatamente)\b/i,
+];
+const JOURNEY_TIME = /you are in the City or the West End within the hour/g;
+const promiseIn = (text) => PROMISE.map((re) => text.replace(JOURNEY_TIME, '').match(re)?.[0]).find(Boolean) ?? null;
+test('content.json makes no response-time promise', () => {
+  for (const [lang, strings] of Object.entries(content)) {
+    for (const [k, v] of Object.entries(strings)) expect(promiseIn(JSON.stringify(v)), `${lang}.${k}`).toBeNull();
+  }
+});
+for (const p of sitemapPaths) {
+  test(`/${p} makes no response-time promise`, async ({ request, baseURL }) => {
+    const html = await (await request.get(new URL(p || './', baseURL).href)).text();
+    expect(promiseIn(html)).toBeNull();
   });
 }
 

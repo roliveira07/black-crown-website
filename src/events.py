@@ -57,7 +57,7 @@ def page(ev):
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in faq)}</section>
 <section id=book><h2>Reserve your date</h2><p>Event days book up early. Send your date, pickup address and number of passengers and we confirm a fixed price.</p>
 <p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="mailto:{co['email']}">or email {co['email']}</a></p><div class=portnav>Other events: {others}</div></section>
-<footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate. Event entry tickets not included.</footer></div></body></html>"""
+<footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])} · Event entry tickets not included</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{e(o["name"])}</h3><p>{e(o["dates"])}</p><p><a href="{o["slug"]}/index.html">Details and price →</a></p></div>' for o in EVENTS)
     mark=co['brand'].get('mark','')

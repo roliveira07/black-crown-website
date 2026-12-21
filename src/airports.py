@@ -57,7 +57,7 @@ def page(a):
 <p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>
 <section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="https://wa.me/{wa}?text={msg}">Book on WhatsApp</a></p><p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
-<footer>© {co['name']} · {e(co['licence'])} · Prices in GBP; USD approximate.</footer></div></body></html>"""
+<footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
     rows=''.join(f'<tr><td><a href="{a["slug"]}/index.html">{e(a["name"])}</a></td><td class=n>£{P[a["rid"]]["v"]}</td><td class=n>£{P[a["rid"]]["s"]}</td></tr>' for a in A)
     mark=co['brand'].get('mark','')
