@@ -1,7 +1,8 @@
 // CI test planner: decides what this push needs (impact.mjs), then runs it. Run from the site repo root.
 //   node tests/e2e/plan.mjs              plan: in GitHub Actions reads the event and the dispatch inputs, writes step outputs
-//   node tests/e2e/plan.mjs --run        run the Playwright part of the plan written by the step above
+//   node tests/e2e/plan.mjs --saved      CI only: run the plan the step above wrote (same plan, no second git/Playwright pass)
 //   node tests/e2e/plan.mjs --base origin/main [--run]    locally: what would a branch push run (and run it)
+//   GITHUB_EVENT_NAME=workflow_dispatch INPUT_SPEC=brand node tests/e2e/plan.mjs --run    locally: a manual slice
 // Dispatch inputs arrive as environment variables (INPUT_PROJECT, INPUT_SPEC, INPUT_GREP), never pasted into a shell.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -86,7 +87,7 @@ function runAll(plan) {
   }
 }
 
-if (argv.includes('--run') && !flag('--base')) runAll(JSON.parse(readFileSync(PLAN_FILE, 'utf8')));
+if (argv.includes('--saved')) runAll(JSON.parse(readFileSync(PLAN_FILE, 'utf8')));
 else {
   const plan = await makePlan();
   writeFileSync(PLAN_FILE, JSON.stringify(plan, null, 2));
