@@ -13,7 +13,7 @@ Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Te
 
 CI (`.github/workflows/e2e.yml`, lane chosen by `tests/e2e/plan.mjs`):
 - **main** (every push, and nightly): the full suite. A test that passes only on its retry is flaky and fails the run.
-- **Other branches**: only the specs the change needs, from `tests/e2e/impact.json` (paths not in the map run everything), no retries; a spec you changed runs 3 times. Backend-only changes run the booking simulator and no browser. Preview locally: `node tests/e2e/plan.mjs --base origin/main` (add `--run` to run it).
+- **Other branches**: only the specs the change needs, from `tests/e2e/impact.json` (paths not in the map run everything), no retries; a spec you changed runs 3 times. Backend changes run the booking simulator plus pages.spec (it reads `backend/Code.gs`); a path the map doesn't know runs everything, simulator included. Preview locally: `node tests/e2e/plan.mjs --base origin/main` (add `--run` to run it).
 - **One slice, by hand** (installs only that browser): `gh workflow run e2e.yml --ref <branch> -f project=iphone-se-webkit -f spec=tests/e2e/brand.spec.mjs` (also `-f grep=<title regex>`; any input can be left out). Watch it: `gh run watch $(gh run list --workflow e2e.yml --limit 1 --json databaseId -q '.[0].databaseId')`.
 
 TODO (accounting): the quote surcharges (extra stop £15, night £20) are hard-coded in `src/build.py` and `tests/e2e/helpers.mjs`; move them into `data/prices.json` so the price file stays the only source.
