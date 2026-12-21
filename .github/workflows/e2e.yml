@@ -41,6 +41,12 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Install chromium and webkit
         run: npx playwright install --with-deps chromium webkit
+      # The fallback faces in brand/tokens.css need a local Arial-metric font (Arial, Liberation Sans or Arimo). Playwright's
+      # deps already pull fonts-liberation; this names the dependency and logs which of those fonts the runner has.
+      - name: Fonts for the fallback faces
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+          fc-list : family fullname | grep -iE 'arial|liberation sans|arimo|helvetica' | sort || true
       - name: Run the E2E pack
         run: npm run e2e
         env:
