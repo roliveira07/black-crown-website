@@ -56,6 +56,23 @@ for (const p of HEADER_PAGES) {
   });
 }
 
+// English is short enough for one line on every phone: "Book" never sits alone on a second one (design review, 21 Dec).
+for (const p of ['', 'airports/', 'cruise/southampton/', 'legal/terms/']) {
+  test(`/${p} English menu is one line from 320px, with and without the web fonts`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone projects only');
+    for (const blocked of [false, true]) {
+      if (blocked) await page.route(/\.woff2$/, (r) => r.abort());
+      for (const width of [320, 359, 360, 375, 389, 390]) {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(p || './');
+        await page.evaluate(() => document.fonts.ready);
+        const tops = await page.locator('header nav.menu a').evaluateAll((as) => [...new Set(as.map((a) => Math.round(a.getBoundingClientRect().top)))]);
+        expect(tops, `one line at ${width}px${blocked ? ', fonts blocked' : ''}`).toHaveLength(1);
+      }
+    }
+  });
+}
+
 test('a menu link shows its focus ring from the keyboard', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone projects only');
   await page.goto('airports/');
