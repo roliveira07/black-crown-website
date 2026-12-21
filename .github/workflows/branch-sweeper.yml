@@ -1,0 +1,35 @@
+name: branch-sweeper
+
+# Deletes temporary branches on GitHub's side (rules in .github/branch-sweeper/sweep.mjs):
+# merged feat/ fix/ ci/ docs/ debug/ branches, and unmerged ones listed with their exact tip in .github/branch-sweep.txt.
+# Never runs on pull_request. Only main's copy of this file and of the list can delete (the job checks the ref).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: branch-sweeper
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # ancestry checks against main need full history
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Sweeper unit tests (no deletes if they fail)
+        run: node --test .github/branch-sweeper/sweep.test.mjs
+      - name: Sweep
+        run: node .github/branch-sweeper/sweep.mjs
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

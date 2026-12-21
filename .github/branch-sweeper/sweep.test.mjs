@@ -117,3 +117,16 @@ test('the committed sweep list parses and every line is a temporary branch', () 
   const list = parseSweepList(readFileSync(new URL('../branch-sweep.txt', import.meta.url), 'utf8'));
   for (const name of list.keys()) assert.equal(protectedReason(name, 'main'), null, name);
 });
+
+test('workflow: main pushes and manual runs only, never pull_request, contents: write only, events via env only', () => {
+  const yml = readFileSync(new URL('../workflows/branch-sweeper.yml', import.meta.url), 'utf8')
+    .split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  assert.doesNotMatch(yml, /pull_request/);
+  assert.match(yml, /push:\n\s+branches: \[main\]/);
+  assert.match(yml, /workflow_dispatch/);
+  assert.match(yml, /permissions:\n\s+contents: write\n(?![ \t]+\w+:)/);
+  assert.match(yml, /github\.ref == 'refs\/heads\/main'/);
+  for (const line of yml.split('\n').filter((l) => l.includes('${{'))) {
+    assert.match(line, /^\s+(if:|[A-Z_]+:)/, `expression outside env/if: ${line.trim()}`);
+  }
+});
