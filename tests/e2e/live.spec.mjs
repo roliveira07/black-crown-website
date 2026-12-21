@@ -52,7 +52,7 @@ test.describe('contact details', () => {
     expect(buttons, '3 home pages with one button, 48 landing pages with two').toBe(3 + 48 * 2);
     for (const f of ['index.html', 'pt/index.html', 'es/index.html']) expect(set[f]).toContain(`"telephone": "${WITH_NUMBERS.phone}"`);
     expect(set['llms.txt']).toContain(`- WhatsApp: https://wa.me/${WITH_NUMBERS.whatsapp}`);
-    expect(set['legal/terms/index.html']).toMatch(ANY_WHATSAPP);
+    expect(set['legal/terms/index.html'], 'the terms do not depend on the numbers').toBe(none['legal/terms/index.html']);
   });
 
   test('the privacy notice always says Meta processes WhatsApp messages, with or without a number on the site', () => {

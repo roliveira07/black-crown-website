@@ -17,6 +17,8 @@ test('privacy notice names the controller and the licence', async ({ page }) => 
   await page.goto('legal/privacy/');
   await expect(page.locator('main')).toContainText('licence 375');
   await expect(page.locator('main')).toContainText('controller');
+  // the services every visitor or enquiry passes through
+  for (const provider of ['Google', 'Cloudflare', 'GitHub', 'Meta']) await expect(page.locator('h2:has-text("Who we share it with") + ul')).toContainText(provider);
 });
 
 // The legal pages are English only for now; PT and ES pages show the licence in their language and say the links are in English.
