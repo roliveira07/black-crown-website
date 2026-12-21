@@ -2,7 +2,8 @@
 //   (a) merged: a feat/ fix/ ci/ docs/ debug/ branch whose tip is an ancestor of origin/main. Nothing is lost.
 //   (b) unmerged: only if .github/branch-sweep.txt lists "<branch> <full sha>" and the live tip is still that sha.
 //       That file changes only through a reviewed commit, so an unmerged delete always has a review behind it.
-//   (c) never: main, the default branch, tags (only refs/heads are read), or a name without one of those prefixes.
+//   (c) never: main, the default branch, tags (only refs/heads are read), or a name without one of those prefixes;
+//       nor a branch still sitting on main's tip (fresh, no commits yet: it is about to be worked on).
 //   (d) every delete is logged with its branch, sha and the command that restores it.
 // Usage (in CI): node .github/branch-sweeper/sweep.mjs   env: DEFAULT_BRANCH, SWEEP_DRY_RUN=1 to only log.
 import { execFileSync } from 'node:child_process';
@@ -38,14 +39,16 @@ export function protectedReason(name, defaultBranch) {
 }
 
 /**
- * Pure selection. branches: [{ name, sha }] (refs/heads only); isMerged(sha) -> bool (ancestor of origin/main);
- * sweepList: Map name -> sha. Returns { remove: [{ name, sha, why }], keep: [{ name, sha, why }] }.
+ * Pure selection. branches: [{ name, sha }] (refs/heads only); mainSha: origin/main's tip; isMerged(sha) -> bool
+ * (ancestor of origin/main); sweepList: Map name -> sha. Returns { remove: [{ name, sha, why }], keep: [{ name, sha, why }] }.
  */
-export function selectDeletions({ branches, defaultBranch, isMerged, sweepList }) {
+export function selectDeletions({ branches, defaultBranch, mainSha, isMerged, sweepList }) {
+  if (!SHA.test(mainSha || '')) throw new Error("origin/main's sha is missing");
   const remove = []; const keep = [];
   for (const { name, sha } of branches) {
     const no = protectedReason(name, defaultBranch);
     if (no) { keep.push({ name, sha, why: no }); continue; }
+    if (sha === mainSha) { keep.push({ name, sha, why: 'on main\'s tip with no commits yet' }); continue; }
     if (isMerged(sha)) { remove.push({ name, sha, why: 'merged: tip is in main' }); continue; }
     const listed = sweepList.get(name);
     if (!listed) { keep.push({ name, sha, why: 'unmerged and not in branch-sweep.txt' }); continue; }
@@ -67,8 +70,9 @@ export function sweep({ git, readList, defaultBranch, dryRun = false, log = cons
   const branches = git(['for-each-ref', '--format=%(refname:strip=3) %(objectname)', 'refs/remotes/origin/'])
     .split('\n').filter(Boolean).map((l) => { const [name, sha] = l.split(' '); return { name, sha }; })
     .filter((b) => b.name !== 'HEAD');
+  const mainSha = git(['rev-parse', '--verify', 'refs/remotes/origin/main^{commit}']).trim();
   const isMerged = (sha) => { try { git(['merge-base', '--is-ancestor', sha, 'refs/remotes/origin/main']); return true; } catch { return false; } };
-  const { remove, keep } = selectDeletions({ branches, defaultBranch, isMerged, sweepList: parseSweepList(readList()) });
+  const { remove, keep } = selectDeletions({ branches, defaultBranch, mainSha, isMerged, sweepList: parseSweepList(readList()) });
   for (const b of keep) log(`keep   ${b.name} ${b.sha} (${b.why})`);
   let failed = 0;
   for (const b of remove) {

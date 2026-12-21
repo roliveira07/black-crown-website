@@ -8,7 +8,7 @@ import { parseSweepList, selectDeletions, protectedReason, restoreCommand, delet
 const A = 'a'.repeat(40); const B = 'b'.repeat(40); const C = 'c'.repeat(40); const M = 'f'.repeat(40);
 const merged = new Set([A, M]);
 const pick = (branches, list = '') =>
-  selectDeletions({ branches, defaultBranch: 'main', isMerged: (s) => merged.has(s), sweepList: parseSweepList(list) });
+  selectDeletions({ branches, defaultBranch: 'main', mainSha: M, isMerged: (s) => merged.has(s), sweepList: parseSweepList(list) });
 const names = (xs) => xs.map((x) => x.name);
 
 test('merged temporary branch is deleted', () => {
@@ -20,6 +20,22 @@ test('merged temporary branch is deleted', () => {
 test('every temporary prefix is swept when merged', () => {
   const r = pick(['feat/a', 'fix/a', 'ci/a', 'docs/a', 'debug/a'].map((name) => ({ name, sha: A })));
   assert.equal(r.remove.length, 5);
+});
+
+test('a fresh branch whose tip equals main (no commits yet) is kept, even when listed', () => {
+  const r = pick([{ name: 'feat/new', sha: M }, { name: 'debug/new', sha: M }], `debug/new ${M}\n`);
+  assert.deepEqual(names(r.remove), []);
+  assert.ok(r.keep.every((k) => /no commits/.test(k.why)));
+});
+
+test('selection refuses to run without main\'s sha', () => {
+  assert.throws(() => selectDeletions({ branches: [], defaultBranch: 'main', isMerged: () => true, sweepList: new Map() }), /main/);
+});
+
+test('sweep reads main\'s sha and keeps a branch sitting on it', () => {
+  const { git, calls } = fakeGit([['main', M], ['ci/fresh', M], ['feat/done', A]]);
+  sweep({ git, readList: () => '', defaultBranch: 'main', log: () => {} });
+  assert.deepEqual(calls.filter((c) => c[0] === 'push').map((c) => c.at(-1)), [':refs/heads/feat/done']);
 });
 
 test('unmerged branch listed at its exact tip is deleted', () => {
@@ -48,7 +64,7 @@ test('branch without a temporary prefix is kept even when merged or listed', () 
 test('main and the default branch are never deleted', () => {
   assert.match(protectedReason('main', 'main'), /default/);
   assert.match(protectedReason('ci/default', 'ci/default'), /default/);
-  const r = selectDeletions({ branches: [{ name: 'main', sha: M }, { name: 'ci/default', sha: M }], defaultBranch: 'ci/default',
+  const r = selectDeletions({ branches: [{ name: 'main', sha: M }, { name: 'ci/default', sha: M }], defaultBranch: 'ci/default', mainSha: M,
     isMerged: () => true, sweepList: parseSweepList(`ci/default ${M}\n`) });
   assert.deepEqual(names(r.remove), []);
 });
@@ -76,6 +92,7 @@ function fakeGit(refs, { failDelete = [] } = {}) {
   const calls = [];
   const git = (args) => {
     calls.push(args);
+    if (args[0] === 'rev-parse') return `${M}\n`;
     if (args[0] === 'for-each-ref') return refs.map(([n, s]) => `${n} ${s}`).join('\n') + '\n';
     if (args[0] === 'merge-base') { if (!merged.has(args[2])) throw new Error('not ancestor'); return ''; }
     if (args[0] === 'push' && failDelete.some((n) => args.at(-1) === `:refs/heads/${n}`)) throw new Error('stale info');
