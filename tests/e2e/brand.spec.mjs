@@ -107,18 +107,32 @@ for (const p of SAMPLE) {
         const cs = (s) => getComputedStyle(document.querySelector(s));
         const nav = document.querySelector('header .lang a') || document.querySelector('header nav a');
         // What the text is really drawn in, in any engine: a probe that inherits the element's font family and weight (at a
-        // fixed large size, so small caps labels can be told apart too) must be as wide as
-        // the same probe set to the brand stack, and the brand stack must be measurably different from the browser default.
+        // fixed large size, so small caps labels can be told apart too) must be as wide as the same probe set to the brand
+        // stack. The brand stack ends in monospace, so it is only wider or narrower than plain monospace if one of its faces
+        // (the web font or its size-adjusted local fallback) is really drawn. We don't compare with the browser default: in
+        // WebKit on Linux the default can be the very font the fallback face points at, which made that check meaningless.
         const width = (el, family) => {
           const s = document.createElement('span');
           s.textContent = 'Hamburgefonstiv Wimbledon 0123';
           s.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden;font-size:40px;letter-spacing:0;text-transform:none' + (family ? `;font-family:${family}` : '');
           el.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
         };
-        const drawn = (el, stack) => ({ own: width(el, ''), brand: width(el, stack), plain: width(el, 'initial') });
+        const drawn = (el, stack) => ({ own: width(el, ''), brand: width(el, `${stack}, monospace`), mono: width(el, 'monospace'),
+          // for the CI debug print only
+          web: width(el, `${stack.split(',')[0]}, monospace`), plain: width(el, 'initial') });
+        const main = document.querySelector('main p') || document.body;
         return {
+          // TEMP (remove once WebKit is understood): what each engine really loaded and used
+          debug: {
+            faces: [...document.fonts].map((f) => [f.family.replace(/"/g, ''), f.weight, f.status, f.display ?? '?'].join(' ')),
+            preloads: [...document.querySelectorAll('link[rel=preload][as=font]')].map((l) => l.href.split('/').pop()),
+            requests: performance.getEntriesByType('resource').filter((r) => /\.woff2$/.test(r.name))
+              .map((r) => `${r.name.split('/').pop()} via ${r.initiatorType} start ${Math.round(r.startTime)}ms end ${Math.round(r.responseEnd)}ms`),
+            firstPaint: Math.round(performance.getEntriesByType('paint')[0]?.startTime ?? -1),
+            computed: { body: getComputedStyle(document.body).fontFamily, mainP: getComputedStyle(main).fontFamily },
+          },
           drawn: {
-            body: drawn(document.querySelector('main p') || document.body, '"Jost", "Jost Fallback"'),
+            body: drawn(main, '"Jost", "Jost Fallback"'),
             h1: drawn(document.querySelector('h1'), '"Tenor Sans", "Tenor Sans Fallback"'),
             // a caps label that is on screen (on phones the menu links of some pages are folded away)
             ...(nav.getClientRects().length ? { nav: drawn(nav, '"Jost", "Jost Fallback"') } : {}),
@@ -132,10 +146,14 @@ for (const p of SAMPLE) {
           loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
         };
       });
+      // TEMP CI debug print for WebKit, before any expect so it shows even when one fails.
+      if (process.env.CI === 'true' && browserName === 'webkit') {
+        console.log(`[fonts-debug] ${test.info().project.name} /${p} ${JSON.stringify({ ...t.debug, drawn: t.drawn })}`);
+      }
       expect(t.token).toBe(BLACK);
       for (const [el, d] of Object.entries(t.drawn)) {
-        expect(Math.abs(d.brand - d.plain), `${el}: the brand font and the default font can be told apart`).toBeGreaterThan(2);
-        expect(d.own, `${el} is drawn in the brand font`).toBeCloseTo(d.brand, 1);
+        expect(Math.abs(d.brand - d.mono), `${el}: a brand face (web font or its fallback) is drawn, not the generic`).toBeGreaterThan(2);
+        expect(d.own, `${el} is drawn in the brand font stack`).toBeCloseTo(d.brand, 1);
       }
       // Playwright's WebKit with iPhone emulation reported "-webkit-standard" for body on the home pages while desktop
       // WebKitGTK 2.52 reports the brand stack; the drawn-width checks above are what count in WebKit.
