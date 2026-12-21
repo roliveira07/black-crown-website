@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { globToRegExp, modeFor, planImpact, planTarget, planFull, playwrightArgs, specPath } from './impact.mjs';
+import { code, globToRegExp, modeFor, planImpact, planTarget, planFull, playwrightArgs, specPath } from './impact.mjs';
 
 const MAP = JSON.parse(readFileSync(new URL('./impact.json', import.meta.url), 'utf8'));
 const SPECS = ['booking', 'brand', 'cars', 'legal', 'links', 'pages', 'phone', 'quote'].map(specPath);
@@ -208,4 +208,11 @@ test('workflow: a pull request from this repo is not tested twice (its branch pu
   const yml = readFileSync(new URL('../../.github/workflows/e2e.yml', import.meta.url), 'utf8');
   assert.match(yml, /^ {2}pull_request:/m);
   assert.match(yml, /^ {4}if: github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name != github\.repository$/m);
+});
+
+test('step summary: names and commands are code spans, with backticks and line breaks stripped', () => {
+  assert.equal(code('a`b\n# c\r'), '`ab# c`');
+  assert.equal(code('tests/e2e/brand.spec.mjs'), '`tests/e2e/brand.spec.mjs`');
+  assert.ok(impact(['data/prices.json']).why[0].startsWith('`data/prices.json`: '));
+  assert.ok(impact(['x`y.txt']).why[0].startsWith('`xy.txt`: '));
 });

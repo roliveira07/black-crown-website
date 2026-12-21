@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { modeFor, planFull, planImpact, planTarget, playwrightArgs } from './impact.mjs';
+import { code, modeFor, planFull, planImpact, planTarget, playwrightArgs } from './impact.mjs';
 
 const CONFIG = 'tests/e2e/playwright.config.mjs';
 const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js';
@@ -77,7 +77,7 @@ function report(plan) {
     ...(plan.base ? [`Base: ${plan.base.slice(0, 7)} · ${plan.changed.length} changed file(s)`] : []),
     ...plan.why.map((w) => `- ${w}`),
     `Build + docs/ check: ${plan.build ? 'yes' : 'no'} · booking simulator: ${plan.backend ? 'yes' : 'no'} · browsers: ${plan.browsers.join(' ') || 'none'}`,
-    ...plan.runs.map((r) => `- playwright test ${r.args.join(' ')}  (${r.tests} tests)`),
+    ...plan.runs.map((r) => `- ${code(`playwright test ${r.args.join(' ')}`)} (${r.tests} tests)`),
     ...(plan.runs.length ? [] : ['- no Playwright run needed']),
   ].join('\n');
   console.log(text);
