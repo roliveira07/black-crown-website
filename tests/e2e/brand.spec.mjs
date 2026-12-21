@@ -1,9 +1,37 @@
 // The locked brand is applied: lock-up logo (never live text), icons and manifest, tokens, fonts, no gold or bright colours.
 import { test, expect } from '@playwright/test';
-import { LIVE_BASE } from './helpers.mjs';
+import { LIVE_BASE, sitemapPaths } from './helpers.mjs';
 
 const BLACK = '#0B0B0C';
 const SAMPLE = ['', 'pt/', 'es/', 'cruise/dover/', 'pt/events/goodwood/', 'es/airports/', 'legal/terms/'];
+const IVORY_RGB = 'rgb(244, 241, 234)';
+const BLACK_RGB = 'rgb(11, 11, 12)';
+const JOST_STACK = /^"?Jost"?, "?Jost Fallback"?,/;
+
+// The page itself is ivory with black Jost text, on every page and in every project (WebKit included). Read from the
+// body's own computed style: on the home pages Playwright's iPhone WebKit once reported an unstyled body here.
+test('body is ivory, black and set in the Jost stack on every page', async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const p of sitemapPaths) {
+    await page.goto(p || './');
+    const b = await page.evaluate(() => {
+      const cs = getComputedStyle(document.body);
+      return { bg: cs.backgroundColor, fg: cs.color, font: cs.fontFamily };
+    });
+    expect.soft(b.bg, `/${p} body background`).toBe(IVORY_RGB);
+    expect.soft(b.fg, `/${p} body text colour`).toBe(BLACK_RGB);
+    expect.soft(b.font, `/${p} body font`).toMatch(JOST_STACK);
+  }
+});
+
+// Text autosizing off: mobile browsers must not enlarge text on their own (iOS Safari does it in landscape, and
+// iPhone WebKit's autosizing left the long home pages with an unstyled body in getComputedStyle).
+test('text autosizing is off (text-size-adjust 100% on html)', async ({ page }) => {
+  await page.goto('./');
+  const css = await page.evaluate(async () => (await fetch('styles.css')).text());
+  expect(css).toMatch(/html\{[^}]*-webkit-text-size-adjust:100%[^}]*\}/);
+  expect(css).toMatch(/html\{[^}]*(?<!-webkit-)text-size-adjust:100%[^}]*\}/);
+});
 
 /** Width and height from a PNG header. */
 const pngSize = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
@@ -102,15 +130,15 @@ for (const p of SAMPLE) {
       expect(pngSize(await og.body())).toEqual([1200, 630]);
     });
 
-    test('tokens and fonts: Jost body, Tenor Sans headings, Jost caps nav', async ({ page, browserName }) => {
+    test('tokens and fonts: Jost body, Tenor Sans headings, Jost caps nav', async ({ page }) => {
       const t = await page.evaluate(() => {
         const cs = (s) => getComputedStyle(document.querySelector(s));
         const nav = document.querySelector('header .lang a') || document.querySelector('header nav a');
         // What the text is really drawn in, in any engine: a probe that inherits the element's font family and weight (at a
         // fixed large size, so small caps labels can be told apart too) must be as wide as the same probe set to the brand
-        // stack. The brand stack ends in monospace, so it is only wider or narrower than plain monospace if one of its faces
-        // (the web font or its size-adjusted local fallback) is really drawn. We don't compare with the browser default: in
-        // WebKit on Linux the default can be the very font the fallback face points at, which made that check meaningless.
+        // stack, and as wide as the web font itself (font-display optional + preload: the web font is drawn, not its fallback).
+        // Two controls keep the probe honest: the brand stack must differ from plain monospace (one of its faces is really
+        // drawn) and the element's own font must differ from a non-brand serif (the probe can tell fonts apart).
         const width = (el, family) => {
           const s = document.createElement('span');
           s.textContent = 'Hamburgefonstiv Wimbledon 0123';
@@ -118,19 +146,9 @@ for (const p of SAMPLE) {
           el.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
         };
         const drawn = (el, stack) => ({ own: width(el, ''), brand: width(el, `${stack}, monospace`), mono: width(el, 'monospace'),
-          // for the CI debug print only
-          web: width(el, `${stack.split(',')[0]}, monospace`), plain: width(el, 'initial') });
+          web: width(el, `${stack.split(',')[0]}, monospace`), plain: width(el, '"Times New Roman", serif') });
         const main = document.querySelector('main p') || document.body;
         return {
-          // TEMP (remove once WebKit is understood): what each engine really loaded and used
-          debug: {
-            faces: [...document.fonts].map((f) => [f.family.replace(/"/g, ''), f.weight, f.status, f.display ?? '?'].join(' ')),
-            preloads: [...document.querySelectorAll('link[rel=preload][as=font]')].map((l) => l.href.split('/').pop()),
-            requests: performance.getEntriesByType('resource').filter((r) => /\.woff2$/.test(r.name))
-              .map((r) => `${r.name.split('/').pop()} via ${r.initiatorType} start ${Math.round(r.startTime)}ms end ${Math.round(r.responseEnd)}ms`),
-            firstPaint: Math.round(performance.getEntriesByType('paint')[0]?.startTime ?? -1),
-            computed: { body: getComputedStyle(document.body).fontFamily, mainP: getComputedStyle(main).fontFamily },
-          },
           drawn: {
             body: drawn(main, '"Jost", "Jost Fallback"'),
             h1: drawn(document.querySelector('h1'), '"Tenor Sans", "Tenor Sans Fallback"'),
@@ -146,25 +164,20 @@ for (const p of SAMPLE) {
           loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
         };
       });
-      // TEMP CI debug print for WebKit, before any expect so it shows even when one fails.
-      if (process.env.CI === 'true' && browserName === 'webkit') {
-        console.log(`[fonts-debug] ${test.info().project.name} /${p} ${JSON.stringify({ ...t.debug, drawn: t.drawn })}`);
-      }
+      // The page itself first, so a broken body style is the failure you read, not a font symptom of it.
+      expect(t.bodyBg, 'body background is ivory').toBe(IVORY_RGB);
+      expect(t.bodyFg, 'body text is black').toBe(BLACK_RGB);
+      expect(t.body, 'body font is the Jost stack').toMatch(JOST_STACK);
       expect(t.token).toBe(BLACK);
       for (const [el, d] of Object.entries(t.drawn)) {
         expect(Math.abs(d.brand - d.mono), `${el}: a brand face (web font or its fallback) is drawn, not the generic`).toBeGreaterThan(2);
+        expect(Math.abs(d.own - d.plain), `${el}: the probe tells the brand font from a plain serif`).toBeGreaterThan(2);
         expect(d.own, `${el} is drawn in the brand font stack`).toBeCloseTo(d.brand, 1);
+        expect(d.own, `${el} is drawn in the web font itself`).toBeCloseTo(d.web, 1);
       }
-      // Playwright's WebKit with iPhone emulation reported "-webkit-standard" for body on the home pages while desktop
-      // WebKitGTK 2.52 reports the brand stack; the drawn-width checks above are what count in WebKit.
-      if (browserName !== 'webkit') {
-        expect(t.body).toMatch(/^"?Jost"?,/);
-        expect(t.h1).toMatch(/^"?Tenor Sans"?,/);
-        expect(t.nav[0]).toMatch(/^"?Jost"?,/);
-      }
+      expect(t.h1).toMatch(/^"?Tenor Sans"?,/);
+      expect(t.nav[0]).toMatch(JOST_STACK);
       expect(t.h1w).toBe('400');
-      expect(t.bodyBg).toBe('rgb(244, 241, 234)'); // ivory
-      expect(t.bodyFg).toBe('rgb(11, 11, 12)');    // black
       expect(t.nav.slice(1, 3)).toEqual(['500', 'uppercase']);
       expect(parseFloat(t.nav[3]) / parseFloat(t.nav[4])).toBeCloseTo(0.16, 2);
       expect(t.jost && t.tenor).toBeTruthy();

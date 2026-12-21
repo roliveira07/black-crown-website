@@ -17,8 +17,10 @@ WA_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f
 # Every font shorthand that takes its family from a var() is followed by the same family as a plain font-family longhand:
 # a var() in a shorthand is only parsed once the value is substituted, and an engine that drops it there falls back to its
 # default font. The longhand keeps the brand family in that case; where the shorthand works, the two say the same thing.
+# html text-size-adjust 100%: mobile WebKit must not autosize text (iOS does in landscape; Playwright's iPhone WebKit
+# autosized the long home pages and then reported an unstyled body in getComputedStyle).
 BRAND_CSS = """:root{--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc-black);--muted:var(--bc-line);--display:var(--bc-font-display);--body:var(--bc-font-body)}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}::selection{background:var(--bc-black);color:var(--bc-ivory)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}

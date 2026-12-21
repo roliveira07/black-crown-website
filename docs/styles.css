@@ -2,7 +2,7 @@
 @font-face{font-family:'Jost';font-weight:400;font-style:normal;font-display:optional;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:500;font-style:normal;font-display:optional;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
 :root{--bg:var(--bc-ivory);--fg:var(--bc-black);--accent:var(--bc-black);--muted:var(--bc-line);--display:var(--bc-font-display);--body:var(--bc-font-body)}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:var(--bc-ivory);color:var(--bc-black);font:400 16px/1.6 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}::selection{background:var(--bc-black);color:var(--bc-ivory)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}
