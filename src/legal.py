@@ -3,8 +3,9 @@ import pathlib, sys, html
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
+LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
 PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 19 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
-<h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC.lower())}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC_MID)}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>What we collect</h2><ul><li>Your name, email address and phone or WhatsApp number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us by email, WhatsApp or phone</li></ul>
 <h2>Why we use it, and our lawful basis</h2><table><tr><th>Purpose</th><th>Lawful basis</th></tr>
 <tr><td>Quoting, confirming and carrying out your journey; sending confirmations, reminders and chauffeur details</td><td>Contract: we need it to provide the service you ask for</td></tr>
@@ -29,7 +30,7 @@ TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 19 December 2026. Thes
 <h2>7. If something goes wrong</h2><p>If our vehicle breaks down or we are delayed by events outside our control (severe weather, road closures, accidents), we will arrange a replacement vehicle or partner chauffeur as quickly as possible. Where we cannot complete your journey, you pay only for the part completed. Nothing in these terms limits our liability for death or personal injury caused by our negligence, or any liability that cannot be limited by law.</p>
 <h2>8. Lost property</h2><p>We check every vehicle after each journey. Items found are kept for 30 days; we can return them by courier at your cost.</p>
 <h2>9. Partner chauffeurs</h2><p>On rare occasions, to keep your booking, we may assign a vetted partner chauffeur with an equivalent licensed vehicle. Your price and booking terms stay the same.</p>
-<h2>10. Licensing</h2><p>We operate as a {e(LIC.lower())}. All vehicles and chauffeurs are licensed and insured for private hire.</p>
+<h2>10. Licensing</h2><p>We operate as a {e(LIC_MID)}. All vehicles and chauffeurs are licensed and insured for private hire.</p>
 <h2>11. Complaints and law</h2><p>Please tell us about any problem at <a href="mailto:{EMAIL}">{EMAIL}</a> and we will reply within 5 working days. These terms are governed by the law of England and Wales.</p>"""
 def page(title, body, slug):
     mark=co['brand'].get('mark','')

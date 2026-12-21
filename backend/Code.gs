@@ -53,11 +53,24 @@ function setup(){
   ScriptApp.newTrigger('hourly').timeBased().everyHours(1).create();
 }
 
+/** Form input: trimmed and capped; the email is checked, never cut. */
+var LIMITS = {name:80, email:120, phone:30, from:500, to:500, notes:500, pax:80, flight:40, vehicle:20};
+var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function field_(p, k){ var v = String(p[k]==null ? '' : p[k]).trim(); return k==='email' ? v : v.slice(0, LIMITS[k]); }
+/** A cell starting with = + - @ (or tab/CR) would run as a formula: the apostrophe makes Sheets keep it as text. */
+function sheetSafe_(v){ return typeof v==='string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
+
 /** Website form posts here. */
 function doPost(e){
-  var p = (e && e.parameter) || {};
-  if (p.website) return out_('ok');                    // honeypot: bots fill the hidden field
+  var raw = (e && e.parameter) || {};
+  if (raw.website) return out_('ok');                    // honeypot: bots fill the hidden field
+  var p = {}; Object.keys(LIMITS).forEach(function(k){ p[k] = field_(raw, k); });
+  p.date = String(raw.date||'').trim(); p.time = String(raw.time||'').trim(); p.lang = raw.lang;
   if (!p.name || !(p.email || p.phone)) return out_('missing');
+  if (p.email && (p.email.length > LIMITS.email || !EMAIL_RE.test(p.email))) return out_('invalid email');
+  if (!DATE_RE.test(p.date)) return out_('invalid date');
+  if (!TIME_RE.test(p.time)) return out_('invalid time');
   var lang = ['en','pt','es'].indexOf(p.lang) >= 0 ? p.lang : 'en';
   var id = 'BC-' + Utilities.formatDate(new Date(), SETTINGS.TZ, 'yyMMdd-HHmmss');
   var row = {};
@@ -67,10 +80,10 @@ function doPost(e){
   row['From']=p.from||''; row['To']=p.to||''; row['Passengers & cases']=p.pax||''; row['Flight / ship']=p.flight||'';
   row['Vehicle']=p.vehicle||'V-Class'; row['Notes']=p.notes||'';
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
-  try { sheet_().appendRow(COLS.map(function(c){ return row[c]; })); } finally { lock.releaseLock(); }
+  try { sheet_().appendRow(COLS.map(function(c){ return sheetSafe_(row[c]); })); } finally { lock.releaseLock(); }
   MailApp.sendEmail(ownerEmail_(), 'New booking request ' + id + ': ' + row['Name'] + ', ' + row['Pickup date'],
     COLS.slice(0,16).map(function(c){ return c + ': ' + row[c]; }).join('\n') + '\n\nOpen the Bookings sheet, add the price and set Status to Confirmed.');
-  if (row['Email']) { send_(row, 'ack'); markSent_(id, 'Ack sent'); }
+  if (row['Email'] && EMAIL_RE.test(row['Email'])) { send_(row, 'ack'); markSent_(id, 'Ack sent'); }
   return out_('ok');
 }
 function doGet(){ return out_('Black Crown booking endpoint is running.'); }
@@ -83,6 +96,7 @@ function onStatusEdit(e){
   if (c===col_('Assigned partner')) {
     var p = partner_(e.value);
     if (p) { var nm = String(p['Name']); write_(i,'Chauffeur', nm==='Owner' ? '' : nm.replace(' (owner)','')); write_(i,'Chauffeur phone',p['Phone']); write_(i,'Car & plate',p['Car & plate']); }
+    else { write_(i,'Chauffeur',''); write_(i,'Chauffeur phone',''); write_(i,'Car & plate',''); }  // cleared: hold the reminder
   }
   if (c===col_('Price £') || c===col_('Partner rate £') || c===col_('Assigned partner')) {
     var row0 = read_(i), price = Number(row0['Price £']), rate = Number(row0['Partner rate £']);
