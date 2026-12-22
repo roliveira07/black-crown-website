@@ -27,7 +27,7 @@
  },
  "/cruise/dover/": {
   "title": "Dover cruise transfers to London, £{dov.v} | Black Crown",
-  "desc": "Dover cruise terminal to central London: £{dov.v} fixed in a Mercedes V-Class (≈ ${usd(dov.v)}), £{dov.s} in an S-Class. Ship tracking, meet at Cruise Terminal 1 or 2."
+  "desc": "Dover cruise terminal to central London: £{dov.v} fixed in a Mercedes V-Class (≈ ${usd(dov.v)}), £{dov.s} in an S-Class. Fixed price, ship tracking."
  },
  "/cruise/tilbury/": {
   "title": "Tilbury cruise transfers to London, £{til.v} | Black Crown",

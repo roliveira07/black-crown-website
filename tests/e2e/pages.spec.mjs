@@ -177,3 +177,16 @@ for (const p of ['pt/', 'es/']) {
     }
   });
 }
+
+const docs = (p) => readFileSync(new URL(`../../docs/${p}index.html`, import.meta.url), 'utf8');
+
+// Corrections of 22 December, in all three languages.
+for (const [lang, wd4, berth] of [['', 'port-of-call berth, no indoor terminal', 'Berth 38/39'], ['pt/', 'cais de escala, sem terminal coberto', 'cais 38/39'],
+  ['es/', 'muelle de escala, sin terminal cubierta', 'muelle 38/39']]) {
+  test(`/${lang}cruise/ pages: WD4 at Dover, QEII berths 38/39, no distance for Tilbury, the Windsor closing days`, () => {
+    expect(docs(`${lang}cruise/dover/`)).toContain(`<li>WD4 (${wd4})</li>`);
+    expect(docs(`${lang}cruise/southampton/`)).toContain(`QEII Cruise Terminal (${berth}, Eastern Docks)`);
+    expect(docs(`${lang}cruise/tilbury/`)).not.toMatch(/25 miles|40 km|deep-water|águas profundas|aguas profundas/);
+    expect(docs(`${lang}cruise/southampton/`)).toMatch(/Windsor Castle is closed|Castelo de Windsor fecha|Castillo de Windsor cierra/);
+  });
+}
