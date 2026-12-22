@@ -401,6 +401,12 @@ test.describe('with the E-Class switched on', () => {
       await page.goto(start);
       await expect(page.locator('#bf .vname')).toHaveText([t.cars.s, t.cars.v, t.cars.e]);
       await expect(page.locator('.hero .sub')).toHaveText(content[lang].hero_sub_eclass);
+      // no empty place for a car we have no picture of; side by side, the three names still line up
+      await expect(page.locator('#bf .stage')).toHaveCount(2);
+      if (page.viewportSize().width > 860) {
+        const tops = await page.locator('#bf .vname').evaluateAll((ns) => ns.map((n) => Math.round(n.getBoundingClientRect().top)));
+        expect(new Set(tops).size).toBe(1);
+      }
       await setJourney(page, { from: 'lhr', to: 'london', vehicle: 'E-Class' });
       await expect(vehicle(page, 'E-Class')).toBeChecked();
       await expectNoPrice(page, t.unpriced);

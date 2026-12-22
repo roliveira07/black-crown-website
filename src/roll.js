@@ -2,23 +2,29 @@
 // quote_section.py writes this into the page with R = {base: folder of the pictures, cars: brand/roll/cars.json}.
 // Pictures per car (<key> = s or v): <key>00…27 the body under 28 positions of the light (<key>00 is the parked one),
 // <key>b0 and <key>b1 what is behind each wheel's spokes, <key>w the spokes. Nothing is fetched until the page has loaded
-// and the cards are near the screen. Reduced motion or data saver: the parked car only (four pictures a car).
+// and the cards are near the screen, and the parked cars' pictures (b0, b1, w, 00) come first. The roll happens only if
+// every picture is in within WAIT of a card being on screen; if one is slow, stalled or lost, the cars are shown parked
+// and do not roll. Reduced motion or data saver: the parked cars only (four pictures a car).
 // data-state on each canvas: none, then rolling, parked or failed (empty space; the card works without it).
 var TIME = 2800, DISTANCE = 7.6, EASE = 2.15, LIGHT = 1.6; // ms, metres travelled, braking curve, pace of the light
 var GROUND = 13, HEADROOM = 8; // CSS px under the tyres (for their shadow) and, at the least, over the roof
+var WAIT = 2500, LOST = 20000; // ms a card on screen waits for the roll; ms after which a picture counts as lost
 
 var canvases = Array.prototype.slice.call(document.querySelectorAll('canvas[data-roll]'));
 if (!canvases.length || !window.IntersectionObserver) return;
 var still = matchMedia('(prefers-reduced-motion:reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
-var cars = canvases.map(function (cv) { return { cv: cv, key: cv.dataset.roll, geo: R.cars[cv.dataset.roll], seen: false, ready: false }; });
+var cars = canvases.map(function (cv) { return { cv: cv, key: cv.dataset.roll, geo: R.cars[cv.dataset.roll], seen: false }; });
+var ready = false; // every picture of every car is in
+var parking = still; // there is no roll (any more): a car is shown parked as soon as its own pictures are in
+var waiting; // the timer behind WAIT
 
 function setState(car, state) { car.cv.dataset.state = state; }
 
 function load(name) {
   return new Promise(function (done) {
-    var i = new Image();
-    i.onload = function () { done(i); };
-    i.onerror = function () { done(null); };
+    var i = new Image(), lost = setTimeout(function () { done(null); }, LOST);
+    i.onload = function () { clearTimeout(lost); done(i); };
+    i.onerror = function () { clearTimeout(lost); done(null); };
     i.src = R.base + name + '.webp';
   });
 }
@@ -93,15 +99,21 @@ function draw(car, t, dt) {
 
 function park(car) {
   car.frames.length = 1; // only the parked picture is needed again (redrawn when the window changes)
-  car.parked = true;
+  car.started = car.parked = true;
   draw(car, TIME, 16);
   setState(car, 'parked');
 }
 
-/** One shared start: every car on screen that hasn't moved waits for the slowest of them; one alone on screen goes alone. */
+function parkAll() {
+  parking = true;
+  cars.forEach(function (car) { if (car.frames && !car.parked) park(car); });
+}
+
+/** One shared start for every car on screen that hasn't moved; one alone on screen goes alone. */
 function start() {
-  var due = cars.filter(function (car) { return car.seen && !car.started && !car.failed; });
-  if (!due.length || due.some(function (car) { return !car.ready; })) return;
+  var due = cars.filter(function (car) { return car.seen && !car.started; });
+  if (parking || !due.length) return;
+  if (!ready) { waiting = waiting || setTimeout(function () { if (!ready) parkAll(); }, WAIT); return; }
   due.forEach(function (car) { car.started = true; setState(car, 'rolling'); });
   var begun, last;
   requestAnimationFrame(function tick(now) {
@@ -115,15 +127,31 @@ function start() {
   });
 }
 
-function prepare(car) {
-  var names = [];
-  for (var i = 0; i < (still ? 1 : car.geo.n); i++) names.push((i < 10 ? '0' : '') + i);
-  Promise.all(['b0', 'b1', 'w'].concat(names).map(function (part) { return load(car.key + part); })).then(function (all) {
-    car.back = all.slice(0, 2); car.wheel = all[2]; car.frames = all.slice(3);
-    if (!car.back[0] || !car.back[1] || !car.wheel || !car.frames[0]) { car.failed = true; setState(car, 'failed'); }
-    else if (still || car.frames.indexOf(null) >= 0) { car.started = true; park(car); } // no roll with a picture missing
-    else car.ready = true;
-    start();
+function pictures(car, parts) { return Promise.all(parts.map(function (part) { return load(car.key + part); })); }
+
+/** First what the parked cars need, so there is something to show if the rest is slow; then the other light positions. */
+function fetchAll() {
+  Promise.all(cars.map(function (car) {
+    return pictures(car, ['b0', 'b1', 'w', '00']).then(function (got) {
+      if (got.indexOf(null) >= 0) { setState(car, 'failed'); parkAll(); return; } // the other car is not left empty
+      car.back = got.slice(0, 2); car.wheel = got[2]; car.frames = [got[3]];
+      if (parking) park(car);
+    });
+  })).then(function () {
+    if (parking) return;
+    Promise.all(cars.map(function (car) {
+      var rest = [];
+      for (var i = 1; i < car.geo.n; i++) rest.push((i < 10 ? '0' : '') + i);
+      return pictures(car, rest).then(function (got) {
+        if (!parking) car.frames = car.frames.concat(got);
+        return got.indexOf(null) < 0;
+      });
+    })).then(function (whole) {
+      if (parking) return;
+      if (whole.indexOf(false) >= 0) { parkAll(); return; } // no roll with a picture missing
+      ready = true;
+      start();
+    });
   });
 }
 
@@ -131,7 +159,7 @@ function begin() {
   var near = new IntersectionObserver(function (entries) {
     if (!entries.some(function (e) { return e.isIntersecting; })) return;
     near.disconnect();
-    cars.forEach(prepare);
+    fetchAll();
   }, { rootMargin: '400px 0px' });
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { cars[canvases.indexOf(e.target)].seen = e.intersectionRatio >= .39; });

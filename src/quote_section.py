@@ -69,9 +69,10 @@ def _popular(t, places):
 
 def _vehicles(t):
     def card(key, model, seats):
-        car = f'<canvas data-roll={key} aria-hidden=true></canvas>' if key in ROLL else ''  # decorative: the card names the car
+        # the canvas is decorative (the card names the car); a car without pictures (the E-Class) gets no empty place
+        car = f'<span class=stage><canvas data-roll={key} aria-hidden=true></canvas></span>' if key in ROLL else ''
         return (f'<label class=veh><input type=radio name=vehicle value="{model}"{" checked" if key == "v" else ""}>'
-                f'<span class=vcard><span class=stage>{car}</span><span class=vname>{e(t["cars"][key])}</span><span class=vseats>{e(t["upto"].format(n=seats))}</span>'
+                f'<span class=vcard>{car}<span class=vname>{e(t["cars"][key])}</span><span class=vseats>{e(t["upto"].format(n=seats))}</span>'
                 f'</span></label>')
     cards = card('s', 'S-Class', 3) + card('v', 'V-Class', 6) + (card('e', 'E-Class', 3) if ECLASS else '')
     small = t['small_note_eclass' if ECLASS else 'small_note']
@@ -193,7 +194,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 .swap{margin-top:28px;min-height:52px}
 .pop{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pop .qlab{margin-right:8px}.chip{font-size:13px}
 .vehicles{margin-top:20px!important}.vgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
-.vcard{display:flex;flex-direction:column;gap:2px;height:100%;padding:16px;border:1px solid var(--bc-line);border-radius:2px;line-height:1.35}
+.vcard{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;padding:16px;border:1px solid var(--bc-line);border-radius:2px;line-height:1.35}
 /* the car's place, as tall before the pictures arrive as after, edge to edge in the card */
 .stage{display:block;flex:none;height:196px;margin:-14px -16px 4px;overflow:hidden}.stage canvas{display:block;width:100%;height:100%}
 .veh input:checked+.vcard{border:2px solid var(--bc-black);padding:15px}.veh input:disabled{cursor:default}.veh input:disabled+.vcard{opacity:.5}
@@ -211,6 +212,8 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 @media(min-width:641px){.journey>.f-date{max-width:200px}.journey>.f-time{max-width:170px}.journey>.f-num{max-width:140px}}
 @media(max-width:860px){.chip.wide{display:none}.vgrid{grid-auto-flow:row;gap:10px}}
 @media(max-width:860px){.stage{height:clamp(150px,calc(32vw + 10px),196px)}}
+/* a phone on its side: the cards side by side and lower, so both cars and the price are nearer */
+@media(orientation:landscape) and (max-height:500px){.vgrid{grid-auto-flow:column;gap:16px}.stage{height:clamp(110px,calc(16vw + 16px),196px)}}
 @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .journey>.place,.journey>.f-hours{flex-basis:100%}.journey>.f-date,.journey>.f-time,.journey>.f-num{flex:1 1 calc(50% - 4px)}
 .swap{position:relative;z-index:1;margin:-4px 0 -26px auto;min-height:44px}.pop .qlab{display:none}.pop .chip{flex:1 1 calc(50% - 4px)}
