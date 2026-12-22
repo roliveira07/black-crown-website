@@ -278,3 +278,16 @@ for (const [lang, wd4, berth] of [['', 'port-of-call berth, no indoor terminal',
     expect(docs(`${lang}cruise/southampton/`)).toMatch(/Windsor Castle is closed|Castelo de Windsor fecha|Castillo de Windsor cierra/);
   });
 }
+
+// A table wider than the screen scrolls inside its box, so the page itself never does: check the boxes.
+for (const p of sitemapPaths.filter((q) => /^(?:(?:pt|es)\/)?cruise\//.test(q))) {
+  test(`/${p} no table hides content at 320px`, async ({ page }) => {
+    await blockExternal(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(p);
+    await page.evaluate(() => document.fonts.ready);
+    const hidden = await page.locator('table').evaluateAll((ts) => ts.map((t) => [t.closest('section')?.querySelector('h2')?.textContent ?? '',
+      t.parentElement.scrollWidth - t.parentElement.clientWidth]).filter(([, px]) => px > 0));
+    expect(hidden).toEqual([]);
+  });
+}

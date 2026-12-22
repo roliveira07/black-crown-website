@@ -51,6 +51,7 @@ details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weigh
 .hero.home{padding:20px 0 40px}.hero.home h1{margin:10px 0 12px}.hero.home .btns{margin-top:18px}
 @media(max-width:959px){header{row-gap:0}.lang{margin-left:auto}.menu{order:1;width:100%;margin:0}}
 @media(max-width:640px){.logo svg{--w:150px}.menu{gap:0 16px}}@media(max-width:389px){.menu{gap:0 8px}}@media(max-width:359px){header{column-gap:8px}.logo svg{--w:134px}.menu{gap:0 6px}.menu a{letter-spacing:.08em}}
+@media(max-width:359px){th,td{padding-left:4px;padding-right:4px}th{letter-spacing:.04em}}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
 # Site stylesheet: colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
