@@ -63,9 +63,9 @@ const at=(row,c)=>row[T.COLS.indexOf(c)];
   assert.strictEqual(res,'ok');
   assert.strictEqual(at(row,'Name'), '\'=HYPERLINK("http://x","y")'); assert.strictEqual(at(row,'Phone'), "'+44 7000 000000");
   assert.strictEqual(at(row,'From'), "'@SUM(A1)"); assert.strictEqual(at(row,'To'), "'-1+2"); assert.strictEqual(at(row,'Notes'), "'=1+1"); }
-{ const {row}=post({name:'N'.repeat(200), email:'a'.repeat(100)+'@example.com', phone:'7'.repeat(50), from:'F'.repeat(900), to:'T'.repeat(900), notes:'x'.repeat(900)});
+{ const {row}=post({name:'N'.repeat(200), email:'a'.repeat(100)+'@example.com', phone:'7'.repeat(50), from:'F'.repeat(900), to:'T'.repeat(900), notes:'x'.repeat(4000)});
   assert.ok(row, 'long values are capped, not rejected');
-  assert.deepStrictEqual(['Name','Phone','From','To','Notes'].map(c=>String(at(row,c)).length), [80,30,500,500,500]); }
+  assert.deepStrictEqual(['Name','Phone','From','To','Notes'].map(c=>String(at(row,c)).length), [80,30,500,500,3000]); }
 // Nothing the client typed loses the booking (the form posts no-cors and always shows success): the row is written and
 // the owner alerted with a flag; only the client ack is skipped for a bad email.
 const ownerAlert=(mail)=>mail.filter(x=>/^New booking request .* -> owner@example\.test$/.test(x));
@@ -88,7 +88,7 @@ for (const [date,time] of [['22/12/2026','09:00'],['2026-13-01','09:00'],['tomor
 { const {row}=post({name:'Ann\r\nBcc: x@example.com', from:'A\nB'}); assert.strictEqual(at(row,'Name'), 'Ann Bcc: x@example.com'); assert.strictEqual(at(row,'From'), 'A B'); }
 // the form's maxlength values are the same as the backend's caps
 { const lim=T.LIMITS; const html=fs.readFileSync(__dirname+'/../../docs/index.html','utf8');
-  for (const k of ['name','email','phone','from','to','pax','flight','notes']) assert.ok(new RegExp('<input name='+k+'[^>]*maxlength='+lim[k]+'[ >]').test(html), 'form maxlength for '+k);
+  for (const k of ['name','email','phone','from','to','pax','flight']) assert.ok(new RegExp('<input name='+k+'[^>]*maxlength='+lim[k]+'[ >]').test(html), 'form maxlength for '+k);
   assert.ok(/<input name=email[^>]*pattern="\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+"/.test(html), 'email pattern on the form'); }
 { const {res,row,mail}=post({email:'', phone:'+44 7000 000000'}); assert.strictEqual(res,'ok'); assert.ok(row);
   assert.ok(!mail.some(x=>/client@|-> $/.test(x) && !/owner@/.test(x)), 'no ack without an email'); assert.strictEqual(mail.length,1, 'owner alert only'); }

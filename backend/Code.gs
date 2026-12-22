@@ -54,8 +54,9 @@ function setup(){
 }
 
 /** Form input (every field is a single-line input): line breaks become spaces, then trimmed and capped. The email is
- *  checked, never cut. Caps match the maxlength attributes on the website form (src/build.py FORM_MAX). */
-var LIMITS = {name:80, email:120, phone:30, from:500, to:500, notes:500, pax:80, flight:40, vehicle:20};
+ *  checked, never cut. The website form's maxlength values fit these caps (src/quote_section.py FORM_MAX): notes carries the
+ *  whole journey (stops, addresses, the client's note), so it is the long one. */
+var LIMITS = {name:80, email:120, phone:30, from:500, to:500, notes:3000, pax:80, flight:40, vehicle:20};
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 function field_(p, k, max){ var v = String(p[k]==null ? '' : p[k]).replace(/[\r\n]+/g, ' ').trim(); return v.slice(0, max || LIMITS[k]); }
