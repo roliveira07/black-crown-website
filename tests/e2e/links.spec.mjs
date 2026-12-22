@@ -43,12 +43,12 @@ test.describe('links and assets', () => {
   }
 });
 
-// The menu, as the son asked for it (21 Dec): the same five items in the page's language on every page, "Quote" and "Book"
+// The menu, as the son asked for it (21 Dec): the same five items in the page's language on every page, "Quote" and "FAQ"
 // going to the homepage sections, and the section you are in underlined like the current language.
 const MENU = {
-  en: ['Quote', 'Airports', 'Cruise', 'Events', 'Book'],
-  pt: ['Orçamento', 'Aeroportos', 'Cruzeiros', 'Eventos', 'Reservar'],
-  es: ['Presupuesto', 'Aeropuertos', 'Cruceros', 'Eventos', 'Reservar'],
+  en: ['Quote', 'Airports', 'Cruise', 'Events', 'FAQ'],
+  pt: ['Orçamento', 'Aeroportos', 'Cruzeiros', 'Eventos', 'Perguntas'],
+  es: ['Presupuesto', 'Aeropuertos', 'Cruceros', 'Eventos', 'Preguntas'],
 };
 const SECTIONS = ['airports', 'cruise', 'events']; // menu items 2, 3 and 4
 const noIndex = (url) => url.replace(/index\.html(?=$|#)/, '');
@@ -66,7 +66,7 @@ for (const p of sitemapPaths) {
     await expect(page.locator('header nav')).toHaveCount(1);
     const home = baseURL + prefix;
     expect(items.map((i) => noIndex(i.href))).toEqual(
-      [`${home}#quote`, `${home}airports/`, `${home}cruise/`, `${home}events/`, `${home}#book`]);
+      [`${home}#quote`, `${home}airports/`, `${home}cruise/`, `${home}events/`, `${home}#faq`]);
     for (const i of items) expect(i.shown, `${i.text} is on screen`).toBeTruthy();
 
     const section = SECTIONS.indexOf(rest.split('/')[0]);
@@ -80,9 +80,9 @@ for (const p of sitemapPaths) {
 
 for (const [start, label, expected, target] of [
   ['cruise/dover/', 'Quote', /\/docs\/index\.html#quote$/, '#quote'],
-  ['airports/heathrow/', 'Book', /\/docs\/index\.html#book$/, '#book'],
+  ['airports/heathrow/', 'FAQ', /\/docs\/index\.html#faq$/, '#faq'],
   ['pt/events/goodwood/', 'Orçamento', /\/docs\/pt\/index\.html#quote$/, '#quote'],
-  ['es/cruise/', 'Reservar', /\/docs\/es\/index\.html#book$/, '#book'],
+  ['es/cruise/', 'Preguntas', /\/docs\/es\/index\.html#faq$/, '#faq'],
   ['legal/terms/', 'Quote', /\/docs\/index\.html#quote$/, '#quote'],
   ['', 'Quote', /\/docs\/#quote$/, '#quote'], // on the homepage: a jump, not a reload
 ]) {

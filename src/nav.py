@@ -1,5 +1,5 @@
-"""The one menu every page has: Quote, Airports, Cruise, Events, Book, in the page's language (labels: data/content.json
-"menu"). "Quote" and "Book" go to those sections of that language's homepage. The section you are in is marked with
+"""The one menu every page has: Quote, Airports, Cruise, Events, FAQ, in the page's language (labels: data/content.json
+"menu"). "Quote" and "FAQ" go to those sections of that language's homepage. The section you are in is marked with
 aria-current: "page" on its own page (/airports/), "true" on the pages under it. The EN/PT/ES switch is added by postbuild.py."""
 import html, json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -21,7 +21,7 @@ def links(L, path, root=False):
     t = ct[L]['menu']
     return ([(t['quote'], f'{home}#quote', None)]
             + [(t[s], f'{up}{prefix}{s}/' + ('' if root else 'index.html'), current(s)) for s in SECTIONS]
-            + [(t['book'], f'{home}#book', None)])
+            + [(t['faq'], f'{home}#faq', None)])
 
 def menu(L, path, root=False):
     a = ''.join(f'<a href="{href}"' + (f' aria-current="{cur}"' if cur else '') + f'>{html.escape(text)}</a>'

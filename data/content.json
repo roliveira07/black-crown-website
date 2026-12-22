@@ -6,7 +6,7 @@
    "airports": "Airports",
    "cruise": "Cruise",
    "events": "Events",
-   "book": "Book"
+   "faq": "FAQ"
   },
   "menu_label": "Menu",
   "hero_kicker": "Executive Chauffeurs · London",
@@ -127,7 +127,7 @@
    "airports": "Aeroportos",
    "cruise": "Cruzeiros",
    "events": "Eventos",
-   "book": "Reservar"
+   "faq": "Perguntas"
   },
   "menu_label": "Menu principal",
   "hero_kicker": "Motoristas Executivos · Londres",
@@ -236,7 +236,7 @@
    "airports": "Aeropuertos",
    "cruise": "Cruceros",
    "events": "Eventos",
-   "book": "Reservar"
+   "faq": "Preguntas"
   },
   "menu_label": "Menú principal",
   "hero_kicker": "Chóferes Ejecutivos · Londres",

@@ -56,7 +56,7 @@ for (const p of HEADER_PAGES) {
   });
 }
 
-// English is short enough for one line on every phone: "Book" never sits alone on a second one (design review, 21 Dec).
+// English is short enough for one line on every phone: the last item never sits alone on a second one (design review, 21 Dec).
 for (const p of ['', 'airports/', 'cruise/southampton/', 'legal/terms/']) {
   test(`/${p} English menu is one line from 320px, with and without the web fonts`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone projects only');
