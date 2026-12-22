@@ -1,19 +1,12 @@
 """Builds the static site into docs/ (served by GitHub Pages). Run: python3 src/build.py"""
 import json, html, pathlib
 import seo  # titles and meta descriptions (data/seo.json)
-import contact  # email buttons (data/company.json)
 import nav  # the menu every page shares
+import quote_section  # the homepage quote and request form
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
-e = html.escape; P = {r['id']: r for r in pr['routes']}
-usd = lambda g: round(g * pr['usd_rate'])
-fill = {'lhr_v': P['lhr']['v'], 'lhr_s': P['lhr']['s'], 'lhr_usd': usd(P['lhr']['v']), 'sou_v': P['sou']['v'], 'soulhr_v': P['sou-lhr']['v'], 'fab_v': P['fab']['v'], 'fab_s': P['fab']['s']}
-EXTRA_STOP=15; NIGHT=20
-# With no booking_endpoint the form opens the visitor's email app: one labelled line per field, labels from content.json
-# (lang and the honeypot are left out). It never says the request was sent.
-# Booking form maxlength: the same caps as LIMITS in backend/Code.gs (backend/test/simulate.js checks they match).
-FORM_MAX = {'name': 80, 'email': 120, 'phone': 30, 'from': 500, 'to': 500, 'pax': 80, 'flight': 40, 'notes': 500}
-MAIL_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'mail_notes'}
+e = html.escape
+EXTRA_STOP=15; NIGHT=20  # surcharges, not in prices.json yet (knowledge/pricing.md)
 # .logo svg margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
@@ -56,75 +49,43 @@ section{padding:64px 0}table{width:100%;border-collapse:collapse}th,td{text-alig
 .tw{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.card{border:1px solid var(--bc-line);border-radius:2px;padding:24px}.card h3{font:500 18px/1.3 var(--bc-font-body);font-family:var(--bc-font-body);margin:0 0 8px}
 details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}details p{margin:0 0 16px}.crumb a{display:inline-block;padding:12px 0}
 .card p>a:only-child,td>a,footer a,.alt a{display:inline-block;padding:10px 0;min-height:44px}footer a{padding:12px 0}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{min-height:48px;height:52px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background:transparent;color:var(--bc-black);font:inherit;font-size:16px}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--bc-black)}
+.hero.home{padding:20px 0 40px}.hero.home h1{margin:10px 0 12px}.hero.home .btns{margin-top:18px}
 @media(max-width:959px){header{row-gap:0}.lang{margin-left:auto}.menu{order:1;width:100%;margin:0}}
 @media(max-width:640px){.logo svg{--w:150px}.menu{gap:0 16px}}@media(max-width:389px){.menu{gap:0 8px}}@media(max-width:359px){header{column-gap:8px}.logo svg{--w:134px}.menu{gap:0 6px}.menu a{letter-spacing:.08em}}
-.qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display);font-family:var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """
 # Site stylesheet: colours and fonts come only from the brand tokens (docs/brand/tokens.css, linked before this file).
-CSS = BRAND_CSS
+CSS = BRAND_CSS + quote_section.CSS
+def answer(a, link=None):
+    """A homepage FAQ answer: (visible HTML, the same words as plain text for the structured data)."""
+    if not link: return e(a), a
+    path, text = link
+    return f'{e(a)} <a href="{path}index.html">{e(text)}</a>.', f'{a} {text}.'
 def page(L):
-    c = ct[L]; f = lambda s: s.format(**fill) if '{' in s else s
-    rows = ''.join(f"<tr><td>{e(r['name'][L])}</td><td class=n>£{r['v']}<small>{c['usd']} ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>{c['usd']} ${usd(r['s'])}</small></td></tr>" for r in pr['routes'])
-    faq = ''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p></details>" for q, a in c['faq'])
+    c = ct[L]
+    answers = [(item[0], *answer(*item[1:])) for item in c['faq']]
+    faq = ''.join(f"<details><summary>{e(q)}</summary><p>{shown}</p></details>" for q, shown, _ in answers)
     why = ''.join(f"<div class=card><h3>{e(h)}</h3><p>{e(p)}</p></div>" for h, p in c['why'])
     trust = ''.join(f"<div>✓ {e(t)}</div>" for t in c['trust'])
     base = co['domain'].rstrip('/'); url = base + ('/' if L == 'en' else f'/{L}/')
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "LocalBusiness", "@id": base + "/#business", "name": co['name'], "url": base + "/", **({"telephone": co['phone']} if co['phone'] else {}), "email": co['email'],
-         "areaServed": co['areas'], "knowsLanguage": ["en", "pt", "es"], "priceRange": "££", "openingHours": "Mo-Su 00:00-23:59",
-         "makesOffer": [{"@type": "Offer", "name": r['name']['en'], "priceCurrency": "GBP", "price": r['v'],
-                         "itemOffered": {"@type": "Service", "name": r['name']['en'] + " (Mercedes V-Class)"}} for r in pr['routes']]},
-        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f(q), "acceptedAnswer": {"@type": "Answer", "text": f(a)}} for q, a in c['faq']]}]}
+         "areaServed": co['areas'], "knowsLanguage": ["en", "pt", "es"], "priceRange": "££", "openingHours": "Mo-Su 00:00-23:59"},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": text}} for q, _, text in answers]}]}
     alt = ''.join(f'<link rel="alternate" hreflang="{l}" href="{base + ("/" if l == "en" else f"/{l}/")}">' for l in co['languages'])
     pre = '' if L == 'en' else '../'
-    mail = lambda s: s.replace('{email}', co['email'])
-    by_email = not co.get('booking_endpoint')  # what the form does: post to the endpoint, or open an email
-    f_err = mail(c['f_err'])
-    labels = {k: c[f] for k, f in MAIL_LABELS.items()}
-    note = f'<p id=bfmail style="grid-column:1/-1;margin:0">{e(c["mail_note"])}</p>' if by_email else ''
-    open_js = (f"window.location.href='mailto:{co['email']}?subject='+encodeURIComponent(W.head.replace(/:$/,''))+'&body='+encodeURIComponent(t.join('\\r\\n'));"
-                     f"m.textContent={json.dumps(mail(c['mail_fallback']), ensure_ascii=False)};m.style.display='block';")
     return f"""<!doctype html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/' if L == 'en' else f'/{L}/')}<link rel="canonical" href="{url}">{alt}
 <link rel="stylesheet" href="{pre}styles.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="{pre}index.html"></a>{nav.menu(L, '/' if L == 'en' else f'/{L}/')}</header>
-<div class=hero><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub'])}</p>
-<div class=btns><a class=btn href="{contact.href()}">{e(c['cta'])}</a><a class="btn ghost" href="#prices">{e(c['cta2'])}</a></div></div>
+<div class="hero home"><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub_eclass' if quote_section.ECLASS else 'hero_sub'])}</p>
+<div class=btns><a class=btn href="#quote">{e(c['cta'])}</a></div></div>
+{quote_section.section(L, co, pr, EXTRA_STOP, NIGHT)}
 <div class=trust>{trust}</div>
-<section id=prices><h2>{e(c['prices_h'])}</h2><p>{e(c['prices_sub'])}</p><div class=tw><table><tr><th>{e(c['col_route'])}</th><th>{e(c['col_v'])}</th><th>{e(c['col_s'])}</th></tr>{rows}</table></div></section>
-<section id=quote><h2>{e(c['q_h'])}</h2><p>{e(c['q_sub'])}</p>
-<div class=qbox><label>{e(c['q_route'])}<select id=qr>{''.join(f'<option value="{r["id"]}">{e(r["name"][L])}</option>' for r in pr['routes'])}</select></label>
-<label>{e(c['q_vehicle'])}<select id=qv><option value=v>{e(c['q_v'])}</option><option value=s>{e(c['q_s'])}</option></select></label>
-<label id=qhl hidden>{e(c['q_hours'])}<input id=qh type=number min=4 value=4></label>
-<label>{e(c['q_stops'])}<input id=qs type=number min=0 max=5 value=0></label>
-<label class=chk><input id=qt type=checkbox> {e(c['q_return'])}</label><label class=chk><input id=qn type=checkbox> {e(c['q_night'])}</label></div>
-<div class=qout><div><div class=qlab>{e(c['q_total'])}</div><div id=qp class=qprice>£—</div><div id=qu class=qusd></div></div><button class=btn type=button id=qb>{e(c['q_book'])}</button></div>
-<p class=qnote>{e(c['q_note'])}</p></section>
-<script>(function(){{var P={json.dumps({r['id']:[r['v'],r['s']] for r in pr['routes']})},HR="hour",X={{stop:{EXTRA_STOP},night:{NIGHT}}},R={pr['usd_rate']},N={json.dumps({r['id']:r['name'][L] for r in pr['routes']},ensure_ascii=False)};
-function g(i){{return document.getElementById(i)}}
-function calc(){{var r=g('qr').value,v=g('qv').value=='v'?0:1,b=P[r][v],h=Math.max(4,parseInt(g('qh').value||4));g('qhl').hidden=(r!==HR);var nr=['hour','half','day','event'].indexOf(r)>=0;g('qt').disabled=nr;if(nr)g('qt').checked=false;g('qt').parentNode.style.opacity=nr?.4:1;
-var t=(r===HR?b*h:b)*(g('qt').checked?2:1)+X.stop*Math.max(0,parseInt(g('qs').value||0))+(g('qn').checked?X.night*(g('qt').checked?2:1):0);
-g('qp').textContent='£'+t;g('qu').textContent='≈ $'+Math.round(t*R);return t}}
-['qr','qv','qh','qs','qt','qn'].forEach(function(i){{g(i).addEventListener('input',calc);g(i).addEventListener('change',calc)}});calc();
-g('qb').addEventListener('click',function(){{var t=calc(),f=document.getElementById('bf');if(!f)return;
-f.querySelector('[name=vehicle]').value=g('qv').value=='v'?'V-Class':'S-Class';
-f.querySelector('[name=notes]').value={json.dumps(c['q_summary'])}+': '+N[g('qr').value]+(g('qt').checked?' (return)':'')+(g('qr').value===HR?' '+g('qh').value+'h':'')+(parseInt(g('qs').value)>0?', +'+g('qs').value+' stop(s)':'')+(g('qn').checked?', night':'')+' = £'+t;
-document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}});}})();</script>
 <section id=cruise><h2>{e(c['cruise_h'])}</h2><p class=sub>{e(c['cruise_p'])}</p></section>
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
-<section id=book><h2>{e(c['book_h'])}</h2><p>{e(c['book_p'])}</p>
-<form id=bf><label>{e(c['f_name'])}<input name=name required autocomplete=name maxlength={FORM_MAX['name']}></label><label>{e(c['f_mail'])}<input name=email type=email required autocomplete=email maxlength={FORM_MAX['email']} pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+"></label><label>{e(c['f_phone'])}<input name=phone type=tel autocomplete=tel maxlength={FORM_MAX['phone']}></label><label>{e(c['f_date'])}<input name=date type=date required></label><label>{e(c['f_time'])}<input name=time type=time required></label><label>{e(c['f_from'])}<input name=from required maxlength={FORM_MAX['from']}></label><label>{e(c['f_to'])}<input name=to required maxlength={FORM_MAX['to']}></label><label>{e(c['f_pax'])}<input name=pax maxlength={FORM_MAX['pax']}></label><label>{e(c['f_flight'])}<input name=flight maxlength={FORM_MAX['flight']}></label><label>{e(c['f_vehicle'])}<select name=vehicle><option value="V-Class">{e(c['q_v'])}</option><option value="S-Class">{e(c['q_s'])}</option></select></label><label>{e(c['f_notes'])}<input name=notes maxlength={FORM_MAX['notes']}></label><input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true><input type=hidden name=lang value="{L}">
-{note}<button class=btn type=submit{' aria-describedby=bfmail' if by_email else ''}>{e(c['mail_send'] if by_email else c['f_send'])}</button></form><p id=bfmsg role=status style="display:none"></p><p class=alt><a href="mailto:{co['email']}">{e(c['f_email'])}: {co['email']}</a></p></section>
 <footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
-<script>(function(){{var f=document.getElementById('bf'),m=document.getElementById('bfmsg'),ep="{co.get('booking_endpoint','')}";
-f.addEventListener('submit',function(ev){{ev.preventDefault();var d=new FormData(f);
-if(!ep){{var t=[],W={json.dumps(dict(head=c['mail_form'], **labels), ensure_ascii=False)};d.forEach(function(v,k){{if(!v||!W[k])return;var el=f.elements[k];if(el.tagName==='SELECT')v=el.options[el.selectedIndex].text;t.push(W[k]+': '+v)}});{open_js}return;}}
-var b=f.querySelector('button');b.disabled=true;
-fetch(ep,{{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}}).then(function(){{f.style.display='none';m.textContent={json.dumps(c['f_ok'])};m.style.display='block';}})
-.catch(function(){{b.disabled=false;m.textContent={json.dumps(f_err)};m.style.display='block';}});}});}})();</script>
 </body></html>"""
 def main():
     out = R/'docs'

@@ -205,7 +205,7 @@ for (const p of SAMPLE) {
         };
         const drawn = (el, stack) => ({ own: width(el, ''), brand: width(el, `${stack}, monospace`), mono: width(el, 'monospace'),
           web: width(el, `${stack.split(',')[0]}, monospace`), plain: width(el, '"Times New Roman", serif') });
-        const main = document.querySelector('main p') || document.body;
+        const main = [...document.querySelectorAll('main p')].find((x) => x.getClientRects().length) || document.body; // a paragraph on screen
         return {
           drawn: {
             body: drawn(main, '"Jost", "Jost Fallback"'),

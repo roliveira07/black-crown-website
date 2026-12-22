@@ -1,102 +1,522 @@
-// The instant quote on the homepages shows exactly the prices in data/prices.json.
+// The quote on the homepages, as a visitor uses it: it shows a number only when data/prices.json covers the journey, and
+// that number; otherwise "a fixed price by email". The calculation's own tables are in quote-calc.spec.mjs.
 import { test, expect } from '@playwright/test';
-import { prices, expectedQuote, usd, NO_RETURN } from './helpers.mjs';
+import { company, content, prices, quoteData, usd, inDays, setJourney, addStop, blockExternal, serveVariant, ECLASS_ON, EXTRA_STOP,
+  NIGHT } from './helpers.mjs';
 
-const VEHICLES = ['v', 's'];
+const HOMES = ['en', 'pt', 'es'].map((lang) => [lang, lang === 'en' ? './' : `${lang}/`]);
+const fare = (id, vehicle = 'v') => prices.routes.find((r) => r.id === id)[vehicle];
+const card = (page, car) => page.locator(`#bf [data-car=${car}]`);
+const vehicle = (page, model) => page.locator(`#bf [name=vehicle][value="${model}"]`);
+const panel = (page) => page.locator('#bf .qpanel');
 
-async function setQuote(page, { route, vehicle, hours = 4, stops = 0, ret = false, night = false }) {
-  await page.selectOption('#qr', route);
-  await page.selectOption('#qv', vehicle);
-  if (route === 'hour') await page.fill('#qh', String(hours));
-  await page.fill('#qs', String(stops));
-  if (!NO_RETURN.includes(route)) await page.setChecked('#qt', ret);
-  await page.setChecked('#qn', night);
-}
-async function expectShown(page, q) {
-  const total = expectedQuote(q);
+/** The panel shows this total for the chosen vehicle. */
+async function expectPrice(page, total, lang = 'en') {
   await expect(page.locator('#qp')).toHaveText(`£${total}`);
-  await expect(page.locator('#qu')).toHaveText(`≈ $${usd(total)}`);
+  await expect(page.locator('#qu')).toHaveText(`${content[lang].quote.approx} $${usd(total)}`);
+  await expect(page.locator('#qmsg')).toBeHidden();
+}
+/** No number anywhere in the panel, and this message. */
+async function expectNoPrice(page, message) {
+  await expect(page.locator('#qp')).toBeHidden();
+  await expect(page.locator('#qu')).toBeHidden();
+  await expect(page.locator('#qinc')).toBeHidden();
+  await expect(page.locator('#qmsg')).toHaveText(message);
+  expect(await panel(page).innerText()).not.toMatch(/[£$]|—\s*$/);
 }
 
-test.describe('instant quote', () => {
-  test.beforeEach(async ({ page }) => { await page.goto('./'); });
+test.describe('quote', () => {
+  test.beforeEach(async ({ page }) => { await blockExternal(page); await page.goto('./'); });
+  const t = content.en.quote;
 
-  test('every route and vehicle matches prices.json', async ({ page }) => {
-    const options = await page.locator('#qr option').evaluateAll((os) => os.map((o) => o.value));
-    expect(options).toEqual(prices.routes.map((r) => r.id));
-    for (const r of prices.routes) {
-      for (const vehicle of VEHICLES) {
-        const q = { route: r.id, vehicle };
-        await setQuote(page, q);
-        await expectShown(page, q);
-        expect(expectedQuote(q)).toBe(r.id === 'hour' ? 4 * r[vehicle] : r[vehicle]); // the test's own arithmetic
+  test('starts empty: four trip types, no price, no car priced', async ({ page }) => {
+    await expect(page.locator('#bf .tab span')).toHaveText(['One way', 'Return', 'By the hour', 'Event']);
+    await expect(page.locator('#bf [name=trip][value=oneway]')).toBeChecked();
+    await expect(vehicle(page, 'V-Class')).toBeChecked();
+    await expect(page.locator('#bf .vname')).toHaveText(['S-Class', 'V-Class']);
+    await expect(card(page, 's')).toHaveText('');
+    await expect(card(page, 'v')).toHaveText('');
+    await expectNoPrice(page, t.incomplete.oneway);
+    await expect(page.locator('#qlab')).toBeHidden();
+    await setJourney(page, { from: 'lhr' });
+    await expectNoPrice(page, t.incomplete.oneway);
+  });
+
+  test('the pickers hold the grouped places and "Somewhere else"', async ({ page }) => {
+    for (const end of ['from', 'to']) {
+      const groups = await page.locator(`#bf [name=${end}] optgroup`).evaluateAll((gs) => gs.map((g) => [g.label, [...g.children].map((o) => o.textContent)]));
+      expect(groups.map((g) => g[0])).toEqual(['Airports', 'London', 'Cruise ports', 'Rail', 'Private jets', 'Days out']);
+      expect(groups.flatMap((g) => g[1])).toEqual(quoteData.groups.flatMap((g) => g.places.map((p) => p.name.en ?? p.name)));
+      await expect(page.locator(`#bf [name=${end}] option`).last()).toHaveText('Somewhere else');
+    }
+    await expect(page.locator('#bf [name=pax] option')).toHaveText(['1', '2', '3', '4', '5', '6', '7 or more']);
+    await expect(page.locator('#bf [name=cases] option')).toHaveText(['0', '1', '2', '3', '4', '5', '6', '7', '8 or more']);
+  });
+
+  test('a priced journey shows each car its own price and the panel the chosen one', async ({ page }) => {
+    await setJourney(page, { from: 'lhr', to: 'london', date: inDays(30), time: '09:00' });
+    await expect(card(page, 's')).toHaveText(`£${fare('lhr', 's')}`);
+    await expect(card(page, 'v')).toHaveText(`£${fare('lhr')}`);
+    await expectPrice(page, fare('lhr'));
+    await expect(page.locator('#qlab')).toHaveText('Your fixed price');
+    await expect(page.locator('#qinc p')).toHaveText([t.included, t.licence]);
+    await expect(page.locator('#qcentral')).toHaveText(t.central);
+    await expect(page.locator('#qcentral')).toBeVisible();
+    await expect(page.locator('#qtime')).toBeHidden();
+    await expect(page.locator('#qnight')).toBeHidden();
+    await setJourney(page, { vehicle: 'S-Class' });
+    await expectPrice(page, fare('lhr', 's'));
+    await setJourney(page, { from: 'southampton', to: 'lhr' });
+    await expectPrice(page, fare('sou-lhr', 's'));
+    await expect(page.locator('#qcentral')).toBeHidden();
+  });
+
+  test('every priced pair shows the price in prices.json, both ways', async ({ page }) => {
+    for (const [a, b, id] of quoteData.pairs) {
+      for (const [from, to] of [[a, b], [b, a]]) {
+        await setJourney(page, { from: '', to: '' });
+        await setJourney(page, { from, to });
+        await expectPrice(page, fare(id));
+        await expect(card(page, 's')).toHaveText(`£${fare(id, 's')}`);
       }
     }
   });
 
-  test('return doubles the fare, extra stops and night are added', async ({ page }) => {
-    for (const r of prices.routes.filter((x) => !NO_RETURN.includes(x.id))) {
-      for (const vehicle of VEHICLES) {
-        for (const q of [
-          { route: r.id, vehicle, ret: true },
-          { route: r.id, vehicle, stops: 2 },
-          { route: r.id, vehicle, night: true },
-          { route: r.id, vehicle, ret: true, stops: 1, night: true },
-        ]) { await setQuote(page, q); await expectShown(page, q); }
-      }
+  test('popular journeys fill both ends: two on phones, five on a desktop', async ({ page }) => {
+    const chips = page.locator('#bf .chip:visible');
+    const wide = page.viewportSize().width > 860;
+    const names = ['Heathrow → London', 'Southampton → London', 'Gatwick → London', 'Southampton → Heathrow', 'Stansted → London'];
+    await expect(chips).toHaveText(wide ? names : names.slice(0, 2));
+    const ids = ['lhr', 'sou', 'lgw', 'sou-lhr', 'stn'];
+    for (let i = 0; i < (wide ? 5 : 2); i++) { await chips.nth(i).click(); await expectPrice(page, fare(ids[i])); }
+  });
+
+  test('the place chosen at one end is off at the other, and Swap turns the journey round', async ({ page }) => {
+    await setJourney(page, { from: 'lhr' });
+    await expect(page.locator('#bf [name=to] option[value=lhr]')).toBeDisabled();
+    await expect(page.locator('#bf [name=to] option[value=london]')).toBeEnabled();
+    await expect(page.locator('#bf [name=to] option[value=other]')).toBeEnabled();
+    await setJourney(page, { to: 'other', toOther: 'Test Village' });
+    await page.getByRole('button', { name: 'Swap' }).click();
+    await expect(page.locator('#bf [name=from]')).toHaveValue('other');
+    await expect(page.locator('#bf [name=from_other]')).toHaveValue('Test Village');
+    await expect(page.locator('#bf [name=to]')).toHaveValue('lhr');
+  });
+
+  test('somewhere else, days out and listed pairs without a price are priced by email', async ({ page }) => {
+    await expect(page.locator('#bf [name=from_other]')).toBeHidden();
+    await setJourney(page, { from: 'other', to: 'london' });
+    await expect(page.getByLabel('Address or town').first()).toBeVisible();
+    await expect(page.locator('#bf [name=from_other]')).toHaveAttribute('maxlength', '150');
+    await expectNoPrice(page, t.unpriced);
+    for (const [from, to] of [['windsor', 'london'], ['lhr', 'lgw'], ['dover', 'lhr'], ['wembley', 'london']]) {
+      await setJourney(page, { from: '', to: '' });
+      await setJourney(page, { from, to });
+      await expectNoPrice(page, t.unpriced);
+      await expect(card(page, 'v')).toHaveText('');
     }
   });
 
-  test('time-based hire has no return option', async ({ page }) => {
-    for (const route of NO_RETURN) {
-      await page.selectOption('#qr', route);
-      await expect(page.locator('#qt')).toBeDisabled();
-      await expect(page.locator('#qt')).not.toBeChecked();
+  test('more than 3 passengers or 3 cases means the V-Class; 7 or 8 means a group price by email', async ({ page }) => {
+    await setJourney(page, { from: 'lhr', to: 'london', vehicle: 'S-Class' });
+    for (const over of [{ pax: '4' }, { pax: '2', cases: '4' }]) {
+      await setJourney(page, over);
+      await expect(vehicle(page, 'V-Class')).toBeChecked();
+      await expect(vehicle(page, 'S-Class')).toBeDisabled();
+      await expect(card(page, 's')).toHaveText('');
+      await expect(page.locator('#bf .small-note')).toHaveText(t.small_note);
+      await expectPrice(page, fare('lhr'));
+    }
+    await setJourney(page, { pax: '3', cases: '3' });
+    await expect(vehicle(page, 'S-Class')).toBeEnabled();
+    await expect(page.locator('#bf .small-note')).toBeHidden();
+    for (const over of [{ pax: '7+' }, { pax: '2', cases: '8+' }]) {
+      await setJourney(page, over);
+      await expectNoPrice(page, `${t.group} ${t.unpriced}`);
     }
   });
 
-  test('hourly hire is charged for at least 4 hours', async ({ page }) => {
-    await page.selectOption('#qr', 'hour');
-    await expect(page.locator('#qh')).toBeVisible();
-    for (const vehicle of VEHICLES) {
-      for (const hours of [1, 3, 4, 6, 10]) {
-        const q = { route: 'hour', vehicle, hours };
-        await setQuote(page, q);
-        await expectShown(page, q);
-      }
-      await setQuote(page, { route: 'hour', vehicle, hours: 6, stops: 1, night: true });
-      await expectShown(page, { route: 'hour', vehicle, hours: 6, stops: 1, night: true });
-    }
-    await page.selectOption('#qr', 'lhr');
-    await expect(page.locator('#qh')).toBeHidden();
+  test('a typed field is emptied when the choice it was typed under changes: list, chip or trip type', async ({ page }) => {
+    const value = (name) => page.locator(`#bf [name=${name}]`);
+    const clean = async (name) => {
+      await expect(value(name)).toHaveValue('');
+      await expect(value(name)).not.toHaveAttribute('aria-invalid');
+      await expect(value(name)).not.toHaveAttribute('aria-describedby');
+    };
+    // the list: only the end that changed
+    await setJourney(page, { from: 'london', to: 'southampton' });
+    await page.fill('#bf [name=from_address]', '1 Test Road');
+    await setJourney(page, { to: 'lhr' });
+    await expect(value('from_address')).toHaveValue('1 Test Road');
+    await setJourney(page, { from: 'lgw' });
+    await setJourney(page, { from: 'london' });
+    await clean('from_address');
+    // an error on the address goes with it
+    await page.click('#bf [type=submit]');
+    await expect(value('from_address')).toHaveAttribute('aria-invalid', 'true');
+    await setJourney(page, { from: 'lgw' });
+    await setJourney(page, { from: 'london' });
+    await clean('from_address');
+    // a chip
+    await page.fill('#bf [name=from_address]', '1 Test Road');
+    await page.getByRole('button', { name: 'Heathrow → London' }).click();
+    await page.fill('#bf [name=to_address]', '2 Test Road');
+    await page.getByRole('button', { name: 'Heathrow → London' }).click(); // same places: kept
+    await expect(value('to_address')).toHaveValue('2 Test Road');
+    await setJourney(page, { from: '', to: '' });
+    await setJourney(page, { from: 'london' });
+    await clean('from_address');
+    // the trip type takes back the pickup it filled in, and the address with it
+    await setJourney(page, { from: '', to: '' });
+    await setJourney(page, { trip: 'hour' });
+    await page.fill('#bf [name=from_address]', '1 Test Road');
+    await setJourney(page, { trip: 'oneway' });
+    await setJourney(page, { from: 'london' });
+    await clean('from_address');
   });
 
-  test('Book copies the quote into the booking form', async ({ page }) => {
-    const q = { route: 'lgw', vehicle: 's', ret: true, stops: 1, night: true };
-    await setQuote(page, q);
-    await page.click('#qb');
-    await expect(page.locator('#bf [name=vehicle]')).toHaveValue('S-Class');
-    const route = prices.routes.find((r) => r.id === 'lgw').name.en;
-    const notes = await page.locator('#bf [name=notes]').inputValue();
-    expect(notes).toContain(route);
-    expect(notes).toContain('(return)');
-    expect(notes).toContain('+1 stop(s)');
-    expect(notes).toContain('night');
-    expect(notes.endsWith(`= £${expectedQuote(q)}`)).toBeTruthy();
-    await expect(page.locator('#book')).toBeInViewport();
+  test('typed places, flight, event name and stop address also go with their choice', async ({ page }) => {
+    const value = (name) => page.locator(`#bf [name=${name}]`);
+    await setJourney(page, { from: 'other', fromOther: 'Test Village', to: 'london' });
+    await setJourney(page, { from: 'lhr' });
+    await setJourney(page, { from: 'other' });
+    await expect(value('from_other')).toHaveValue('');
+    // the flight belongs to the airport, port or station it was typed for, not to the other end
+    await setJourney(page, { from: 'lhr', to: 'london' });
+    await page.fill('#bf [name=flight]', 'XX0000');
+    await setJourney(page, { to: 'southampton' });
+    await expect(value('flight')).toHaveValue('XX0000');
+    await setJourney(page, { from: 'lgw' });
+    await expect(value('flight')).toHaveValue('');
+    const row = await addStop(page, { address: 'Test Street' });
+    await row.locator('select').selectOption('windsor');
+    await row.locator('select').selectOption('address');
+    await expect(row.locator('input')).toHaveValue('');
+    await setJourney(page, { trip: 'event', event: 'other', eventName: 'Test Regatta' });
+    await setJourney(page, { event: 'wimbledon' });
+    await setJourney(page, { event: 'other' });
+    await expect(value('event_name')).toHaveValue('');
+  });
+
+  test('Swap carries each address across with its place and clears both address errors', async ({ page }) => {
+    const value = (name) => page.locator(`#bf [name=${name}]`);
+    await setJourney(page, { from: 'london', to: 'lhr' });
+    await page.fill('#bf [name=from_address]', '1 Test Road');
+    await page.getByRole('button', { name: 'Swap' }).click();
+    await expect(value('to_address')).toHaveValue('1 Test Road');
+    await expect(value('from_address')).toHaveValue('');
+    await setJourney(page, { from: '', to: '' });
+    await setJourney(page, { from: 'london', to: 'southampton' });
+    await page.click('#bf [type=submit]');
+    await expect(value('from_address')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByRole('button', { name: 'Swap' }).click();
+    for (const name of ['from_address', 'to_address']) await expect(value(name)).not.toHaveAttribute('aria-invalid');
+    await expect(page.locator('#bf [data-f=to_address] .err')).toBeHidden();
+    await expect(page.locator('#bf [data-f=from_address] .err')).toBeHidden();
+  });
+
+  test('the reading order follows the screen: popular journeys after To on a phone, last on wider screens', async ({ page }) => {
+    const parts = () => page.locator('#bf .journey > *').evaluateAll((els) => els.filter((el) => el.offsetParent)
+      .map((el) => ({ what: ['place-from', 'swap', 'place-to', 'pop'].find((c) => el.classList.contains(c)) ?? el.dataset.f, top: el.getBoundingClientRect().top })));
+    for (const [width, expected] of [[390, ['place-from', 'swap', 'place-to', 'pop', 'date', 'time', 'pax', 'cases']],
+      [1280, ['place-from', 'swap', 'place-to', 'date', 'time', 'pax', 'cases', 'pop']], [640, ['place-from', 'swap', 'place-to', 'pop', 'date', 'time', 'pax', 'cases']]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(async () => (await parts()).map((p) => p.what), `${width}px`).toEqual(expected);
+    }
+    await page.locator('#bf [name=to]').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#bf .chip').first()).toBeFocused();
+  });
+
+  test('screen readers are told the price or the message, and nothing else of the panel', async ({ page }) => {
+    await expect(panel(page)).not.toHaveAttribute('role', /./);
+    await expect(panel(page).locator('[role=status], [aria-live]')).toHaveCount(0);
+    const said = page.locator('#bf [role=status]');
+    await expect(said).toHaveCount(1);
+    await expect(said).toHaveText(''); // nothing is announced just for opening the page
+    expect((await said.boundingBox()).width).toBeLessThanOrEqual(1);
+    await setJourney(page, { from: 'lhr', to: 'london' });
+    await expect(said).toHaveText(`${t.price}: £${fare('lhr')}`);
+    await setJourney(page, { to: 'dover' });
+    await expect(said).toHaveText(t.unpriced);
+  });
+
+  test('a return with the way out timed asks for the return time', async ({ page }) => {
+    await setJourney(page, { trip: 'return', from: 'lgw', to: 'london' });
+    await expect(page.locator('#qtime')).toHaveText(t.add_time);
+    await setJourney(page, { time: '09:00' });
+    await expect(page.locator('#qtime')).toHaveText('Add your return time.');
+    await expect(page.locator('#qtime')).toBeVisible();
+    await setJourney(page, { rtime: '10:00' });
+    await expect(page.locator('#qtime')).toBeHidden();
+    await setJourney(page, { time: '' });
+    await expect(page.locator('#qtime')).toHaveText(t.add_time);
+  });
+
+  test('the car names line up across the cards, at 16px on the narrowest phones', async ({ page }) => {
+    await setJourney(page, { from: 'lhr', to: 'london' });
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const names = await page.locator('#bf .vname').evaluateAll((ns) => ns.map((n) => [Math.round(n.getBoundingClientRect().top), getComputedStyle(n).fontSize]));
+      expect(new Set(names.map((n) => n[0])).size, `tops at ${width}px`).toBe(1);
+      if (width === 320) expect(names.map((n) => n[1])).toEqual(['16px', '16px']);
+    }
+  });
+
+  test('return doubles the fare; a night pickup and a missing time are said', async ({ page }) => {
+    await setJourney(page, { from: 'lgw', to: 'london' });
+    await expect(page.locator('#qtime')).toHaveText(t.add_time);
+    await expect(page.locator('#qtime')).toBeVisible();
+    await setJourney(page, { time: '22:59' });
+    await expect(page.locator('#qtime')).toBeHidden();
+    await expectPrice(page, fare('lgw'));
+    await setJourney(page, { time: '23:00' });
+    await expectPrice(page, fare('lgw') + NIGHT);
+    await expect(page.locator('#qnight')).toHaveText(t.night);
+    await expect(page.locator('#qnight')).toBeVisible();
+    await expect(page.locator('#bf [name=rdate]')).toBeHidden();
+    await setJourney(page, { trip: 'return' });
+    await expect(page.locator('#bf [name=rdate]')).toBeVisible();
+    await expect(page.locator('#bf [name=from]')).toHaveValue('lgw'); // kept
+    await expect(page.locator('#qtime')).toBeVisible();
+    await setJourney(page, { rtime: '05:00' });
+    await expectPrice(page, 2 * fare('lgw') + NIGHT);
+    await setJourney(page, { rtime: '04:59' });
+    await expectPrice(page, 2 * fare('lgw') + 2 * NIGHT);
+  });
+
+  test('stops: up to three a leg, each address costs the stop fee, a removed one comes off', async ({ page }) => {
+    await setJourney(page, { from: 'lhr', to: 'london', time: '09:00' });
+    await expect(page.locator('#bf .stop:visible')).toHaveCount(0);
+    for (let n = 1; n <= 3; n++) {
+      await addStop(page, { address: `Test Street ${n}` });
+      await expectPrice(page, fare('lhr') + n * EXTRA_STOP);
+    }
+    const out = page.locator('#bf .stops[data-leg="0"]');
+    await expect(out.locator('button.add')).toBeHidden();
+    await expect(page.locator('#bf .stops[data-leg="1"]')).toBeHidden(); // one way has no way back
+    await out.getByRole('button', { name: 'Remove stop 1' }).click();
+    await expectPrice(page, fare('lhr') + 2 * EXTRA_STOP);
+    await expect(out.locator('.stop:visible input')).toHaveCount(2);
+    expect(await out.locator('.stop:visible input').evaluateAll((is) => is.map((i) => i.value))).toEqual(['Test Street 2', 'Test Street 3']);
+    await expect(out.locator('button.add')).toBeFocused();
+    await setJourney(page, { trip: 'return', rtime: '09:00' });
+    await addStop(page, { leg: 1, address: 'Test Street back' });
+    await expectPrice(page, 2 * fare('lhr') + 3 * EXTRA_STOP);
+  });
+
+  test('a listed place as a stop is priced by email, except Stonehenge or Windsor between Southampton and London', async ({ page }) => {
+    await setJourney(page, { from: 'southampton', to: 'london', time: '09:00' });
+    const row = await addStop(page, { place: 'stonehenge' });
+    await expect(row.locator('input')).toBeHidden();
+    await expectPrice(page, fare('sou-tour'));
+    await row.locator('select').selectOption('windsor');
+    await expectPrice(page, fare('sou-tour'));
+    await row.locator('select').selectOption('oxford');
+    await expectNoPrice(page, t.unpriced);
+    await row.locator('select').selectOption('windsor');
+    await setJourney(page, { trip: 'return' });
+    await expectNoPrice(page, t.unpriced);
+  });
+
+  test('by the hour: from Central London, each option at published prices; no stops', async ({ page }) => {
+    await setJourney(page, { trip: 'hour', time: '10:00' });
+    await expect(page.locator('#bf [name=from]')).toHaveValue('london');
+    await expect(page.locator('#bf [name=to]')).toBeHidden();
+    await expect(page.locator('#bf .chip').first()).toBeHidden();
+    await expect(page.locator('#bf [name=hours] option')).toHaveText(Object.values(t.hour_opts));
+    const expected = { 4: ['hour', 4], 5: ['half', 1], 6: ['hour', 6], 7: ['hour', 7], 8: ['hour', 8], 10: ['day', 1] };
+    for (const [hours, [id, times]] of Object.entries(expected)) {
+      await setJourney(page, { hours });
+      await expectPrice(page, fare(id) * times);
+      await expect(card(page, 's')).toHaveText(`£${fare(id, 's') * times}`);
+    }
+    await setJourney(page, { hours: '11+' });
+    await expectNoPrice(page, t.unpriced);
+    await page.locator('#bf details.extras summary').click();
+    await expect(page.locator('#bf .stops[data-leg="0"]')).toBeHidden();
+    await expect(page.locator('#bf [name=seats]')).toBeVisible();
+    await setJourney(page, { hours: '4', from: 'lhr' });
+    await expectNoPrice(page, t.unpriced);
+    await setJourney(page, { from: '' });
+    await expectNoPrice(page, t.incomplete.hour);
+  });
+
+  test('switching trip keeps what was chosen, and drops only the pickup it filled in itself', async ({ page }) => {
+    await setJourney(page, { trip: 'hour' });
+    await setJourney(page, { trip: 'oneway' });
+    await expect(page.locator('#bf [name=from]')).toHaveValue('');
+    await setJourney(page, { from: 'london', to: 'lhr', pax: '3' });
+    await setJourney(page, { trip: 'hour' });
+    await setJourney(page, { trip: 'oneway' });
+    await expect(page.locator('#bf [name=from]')).toHaveValue('london');
+    await expect(page.locator('#bf [name=to]')).toHaveValue('lhr');
+    await expect(page.locator('#bf [name=pax]')).toHaveValue('3');
+  });
+
+  test('event day: the four events from Central London; another event needs a name and has no price', async ({ page }) => {
+    await setJourney(page, { trip: 'event' });
+    await expectNoPrice(page, t.incomplete.event);
+    await expect(page.locator('#bf [name=event] option')).toHaveText([t.event_choose, 'Royal Ascot', 'Wimbledon', 'Goodwood', 'Silverstone', 'Another event']);
+    for (const event of ['royal-ascot', 'wimbledon', 'goodwood', 'silverstone']) { await setJourney(page, { event }); await expectPrice(page, fare('event')); }
+    await expect(page.locator('#bf [name=event_name]')).toBeHidden();
+    await setJourney(page, { event: 'other' });
+    await expect(page.locator('#bf [name=event_name]')).toBeVisible();
+    await expect(page.locator('#bf [name=event_name]')).toHaveAttribute('maxlength', '80');
+    await expectNoPrice(page, t.unpriced);
   });
 });
 
-for (const lang of ['pt', 'es']) {
-  test(`${lang.toUpperCase()} homepage quote uses the same prices and ${lang} route names`, async ({ page }) => {
-    await page.goto(`${lang}/`);
-    const names = await page.locator('#qr option').allTextContents();
-    expect(names).toEqual(prices.routes.map((r) => r.name[lang]));
-    for (const q of [{ route: 'lhr', vehicle: 'v' }, { route: 'fab', vehicle: 's', ret: true }, { route: 'hour', vehicle: 'v', hours: 5 }]) {
-      await setQuote(page, q);
-      await expectShown(page, q);
+const E_CLASS = /E-Class|Classe E\b|Clase E\b/;
+const HERO_SUB = {
+  en: 'Mercedes V-Class or S-Class, with a chauffeur waiting for you inside arrivals.',
+  pt: 'Mercedes Classe V ou Classe S, com o motorista à sua espera nas chegadas.',
+  es: 'Mercedes Clase V o Clase S, con su chófer esperándole en llegadas.',
+};
+const INCLUDED = {
+  pt: 'Inclui estacionamento, taxas de aeroporto, Congestion Charge e receção com placa. Preço por viatura.',
+  es: 'Incluye aparcamiento, tasas de aeropuerto, Congestion Charge y recepción con cartel. Precio por vehículo.',
+};
+
+// data/quote.json "eclass": true brings the third car back. It is offered but never has a price.
+test.describe('with the E-Class switched on', () => {
+  for (const [lang, start] of HOMES) {
+    test(`/${lang}: three cars, named in the hero, and the E-Class without a price`, async ({ page }) => {
+      const t = content[lang].quote;
+      await blockExternal(page);
+      await serveVariant(page, lang === 'en' ? '' : `${lang}/`, {}, { data: ECLASS_ON });
+      await page.goto(start);
+      await expect(page.locator('#bf .vname')).toHaveText([t.cars.s, t.cars.v, t.cars.e]);
+      await expect(page.locator('.hero .sub')).toHaveText(content[lang].hero_sub_eclass);
+      await setJourney(page, { from: 'lhr', to: 'london', vehicle: 'E-Class' });
+      await expect(vehicle(page, 'E-Class')).toBeChecked();
+      await expect(card(page, 'e')).toHaveText(t.by_email);
+      await expectNoPrice(page, t.unpriced);
+      for (const trip of ['return', 'hour', 'event']) {
+        await setJourney(page, { trip, event: trip === 'event' ? 'wimbledon' : undefined });
+        await expect(card(page, 'e')).toHaveText(t.by_email);
+        await expect(page.locator('#qp')).toBeHidden();
+      }
+      await setJourney(page, { pax: '4' });
+      for (const model of ['S-Class', 'E-Class']) await expect(vehicle(page, model)).toBeDisabled();
+      await expect(vehicle(page, 'V-Class')).toBeChecked();
+      await expect(page.locator('#bf .small-note')).toHaveText(t.small_note_eclass);
+    });
+  }
+});
+
+for (const [lang, start] of HOMES) {
+  test.describe(`quote section on ${lang}`, () => {
+    test.beforeEach(async ({ page }) => { await blockExternal(page); await page.goto(start); });
+    const t = content[lang].quote;
+
+    test('prices and names are in the page language', async ({ page }) => {
+      await expect(page.locator('#quote h2')).toHaveText(t.h);
+      await expect(page.locator('#bf .tab span')).toHaveText(Object.values(t.trips));
+      await setJourney(page, { from: 'farnborough', to: 'london', time: '09:00' });
+      await expectPrice(page, fare('fab'), lang);
+      await expect(page.locator('#bf .vname')).toHaveText([t.cars.s, t.cars.v]);
+    });
+
+    test('no price on the page until a journey is chosen: not in the copy, the FAQ or the structured data', async ({ page }) => {
+      expect(await page.locator('body').innerText()).not.toMatch(/£\s?\d|\$\s?\d/);
+      await page.locator('#faq details').evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
+      expect(await page.locator('#faq').innerText()).not.toMatch(/[£$]/);
+      const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      expect(JSON.stringify(ld)).not.toMatch(/[£$]\s?\d|makesOffer|"price"/);
+      expect(ld['@graph'].map((n) => n['@type'])).toEqual(['LocalBusiness', 'FAQPage']);
+      const faq = ld['@graph'][1].mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+      const shown = await page.locator('#faq details').evaluateAll((ds) => ds.map((d) => [d.querySelector('summary').textContent, d.querySelector('p').textContent]));
+      expect(faq).toEqual(shown);
+      // the answers that dropped their figures send the reader to the section page instead
+      const links = await page.locator('#faq p a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      expect(links).toEqual(expect.arrayContaining(['airports/heathrow/index.html', 'cruise/southampton/index.html']));
+    });
+
+    test('the hero names the two cars and its one button goes to the quote', async ({ page }) => {
+      await expect(page.locator('.hero .sub')).toHaveText(HERO_SUB[lang]);
+      await expect(page.locator('.hero .btn')).toHaveCount(1);
+      await expect(page.locator('.hero .btn')).toHaveAttribute('href', '#quote');
+      await expect(page.locator('#prices table, #quote table')).toHaveCount(0);
+    });
+
+    test('the E-Class is switched off: not in the hero, the cards, the FAQ, the structured data or the code of the page', async ({ page }) => {
+      expect(quoteData.eclass).toBe(false);
+      expect(await page.content()).not.toMatch(E_CLASS);
+      await expect(page.locator('#bf [name=vehicle]')).toHaveCount(2);
+      await setJourney(page, { from: 'lhr', to: 'london', pax: '4' });
+      await expect(page.locator('#bf .small-note')).toHaveText(t.small_note);
+    });
+
+    test('what the price includes is worded as agreed', async ({ page }) => {
+      await setJourney(page, { from: 'lhr', to: 'london' });
+      await expect(page.locator('#qinc p').first()).toHaveText(INCLUDED[lang] ?? t.included);
+    });
+
+    for (const anchor of ['quote', 'book', 'prices']) {
+      test(`an old #${anchor} link lands on the quote`, async ({ page }) => {
+        await page.goto(`${start === './' ? '' : start}index.html#${anchor}`);
+        await expect(page.locator('#quote h2')).toBeInViewport();
+        await expect(page.locator('#bf [name=from]')).toBeVisible();
+      });
     }
-    await page.click('#qb');
-    expect(await page.locator('#bf [name=notes]').inputValue()).toContain(prices.routes.find((r) => r.id === 'hour').name[lang]);
+
+    test('no sideways scroll at 320px, with everything open', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await setJourney(page, { trip: 'return', from: 'other', to: 'london' });
+      await addStop(page, { address: 'Test Street' });
+      await addStop(page, { leg: 1, address: 'Test Street' });
+      await page.click('#bf [type=submit]');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      const out = await page.locator('#quote *:visible').evaluateAll((els) => els.filter((el) => !el.closest('.vh') && el.getAttribute('name') !== 'website' && el.getBoundingClientRect().right > 320.5).map((el) => el.tagName + '.' + el.className));
+      expect(out).toEqual([]);
+    });
+
+    test('controls are at least 44px and typed fields 16px', async ({ page }) => {
+      await setJourney(page, { trip: 'return', from: 'other', to: 'london' });
+      await addStop(page, { address: 'Test Street' });
+      const bad = await page.locator('#bf').evaluate((f) => [...f.querySelectorAll('input:not([name=website]):not([type=hidden]), select, button, summary')]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => ({ what: `${el.tagName} ${el.name || el.textContent.trim()}`, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width,
+          font: el.matches('select, input:not([type=radio])') ? parseFloat(getComputedStyle(el).fontSize) : 16 }))
+        .filter((x) => x.h < 43.5 || x.w < 43.5 || x.font < 16));
+      expect(bad).toEqual([]);
+    });
   });
 }
+
+test('keyboard focus shows on the trip types and the car cards', async ({ page }) => {
+  await page.goto('./');
+  for (const [name, start] of [['trip', 'oneway'], ['vehicle', 'V-Class']]) {
+    await page.locator(`#bf [name=${name}][value="${start}"]`).focus();
+    await page.keyboard.press('ArrowRight');
+    const ring = await page.evaluate(() => {
+      const cs = getComputedStyle(document.activeElement.nextElementSibling);
+      return [document.activeElement.checked, cs.outlineStyle, parseFloat(cs.outlineWidth), cs.outlineColor];
+    });
+    expect(ring, name).toEqual([true, 'solid', 2, 'rgb(11, 11, 12)']);
+  }
+});
+
+test('nothing is fetched from anywhere else while using the quote', async ({ page, baseURL }) => {
+  const outside = [];
+  page.on('request', (r) => { if (!r.url().startsWith(new URL(baseURL).origin)) outside.push(r.url()); });
+  await page.goto('./');
+  await setJourney(page, { from: 'lhr', to: 'london', date: inDays(30), time: '09:00' });
+  await page.click('#bf [type=submit]');
+  expect(outside).toEqual([]);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const [lang, start] of HOMES) {
+    test(`/${lang} shows the email address in place of the form`, async ({ page }) => {
+      await page.goto(start);
+      await expect(page.locator('#bf')).toBeHidden();
+      await expect(page.locator('#quote h2:visible')).toHaveText(content[lang].quote.h);
+      // Playwright's text matching skips <noscript>, so read what is rendered
+      expect(await page.locator('#quote').innerText()).toContain(`${content[lang].quote.nojs} ${company.email}`);
+      await expect(page.locator(`#quote a[href="mailto:${company.email}"]`).first()).toBeVisible();
+    });
+  }
+});

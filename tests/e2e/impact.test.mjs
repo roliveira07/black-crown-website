@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { code, globToRegExp, modeFor, planImpact, planTarget, planFull, playwrightArgs, specPath } from './impact.mjs';
 
 const MAP = JSON.parse(readFileSync(new URL('./impact.json', import.meta.url), 'utf8'));
-const SPECS = ['booking', 'brand', 'cars', 'legal', 'links', 'live', 'pages', 'phone', 'quote'].map(specPath);
+const SPECS = ['booking', 'brand', 'cars', 'legal', 'links', 'live', 'pages', 'phone', 'quote', 'quote-calc'].map(specPath);
 const impact = (changed, onlyChanged = []) => planImpact({ changed, rules: MAP.rules, specFiles: SPECS, onlyChangedSpecs: onlyChanged });
 const files = (plan, repeat = 1) => (plan.runs.find((r) => r.repeat === repeat)?.files || []).slice().sort();
 
@@ -38,18 +38,18 @@ test('an unmapped path runs every spec (a gap in the map never skips tests)', ()
   assert.equal(plan.backend, true, 'and the simulator');
 });
 
-test('backend: the simulator plus pages (pages.spec reads Code.gs for response-time promises), no build', () => {
+test('backend: the simulator plus booking and pages (both read Code.gs), no build', () => {
   const plan = impact(['backend/Code.gs', 'backend/test/simulate.js']);
   assert.equal(plan.backend, true);
   assert.equal(plan.build, false);
-  assert.deepEqual(files(plan), [specPath('pages')]);
+  assert.deepEqual(files(plan), [specPath('booking'), specPath('pages')]);
 });
 
-test('prices: the build plus quote and pages', () => {
+test('prices: the build plus quote, quote-calc, booking and pages', () => {
   const plan = impact(['data/prices.json']);
   assert.equal(plan.build, true);
   assert.equal(plan.backend, false);
-  assert.deepEqual(files(plan), [specPath('pages'), specPath('quote')]);
+  assert.deepEqual(files(plan), ['booking', 'pages', 'quote-calc', 'quote'].map(specPath).sort());
 });
 
 test('seo: the build plus pages', () => {
@@ -89,7 +89,7 @@ test('a deleted spec is not run', () => {
 
 test('a spec in both lists runs only in the repeat run', () => {
   const plan = impact(['data/prices.json', 'tests/e2e/quote.spec.mjs'], [specPath('quote')]);
-  assert.deepEqual(files(plan, 1), [specPath('pages')]);
+  assert.deepEqual(files(plan, 1), ['booking', 'pages', 'quote-calc'].map(specPath));
   assert.deepEqual(files(plan, 3), [specPath('quote')]);
 });
 
@@ -150,7 +150,7 @@ const DOMAIN = JSON.parse(readFileSync(new URL('data/company.json', SITE), 'utf8
 const SITEMAP = [...readFileSync(new URL('docs/sitemap.xml', SITE), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(DOMAIN.length));
 const HELPER_FILES = {
   company: ['data/company.json'], LIVE_BASE: ['data/company.json'], prices: ['data/prices.json'], expectedQuote: ['data/prices.json'],
-  usd: ['data/prices.json'], content: ['data/content.json'], seo: ['data/seo.json'], renderSeo: ['data/seo.json', 'data/prices.json'],
+  usd: ['data/prices.json'], content: ['data/content.json'], quoteData: ['data/quote.json'], quoteRules: ['data/quote.json', 'data/prices.json'], seo: ['data/seo.json'], renderSeo: ['data/seo.json', 'data/prices.json'],
   sitemapPaths: ['docs/sitemap.xml'], buildVariant: ['data/company.json', 'data/content.json'],
 };
 const generatorOf = (p) => (/^(pt|es)\/(cruise|events|airports)\//.test(p) ? 'src/landing_i18n.py'

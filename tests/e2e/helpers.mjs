@@ -27,15 +27,18 @@ export function renderSeo(template) {
   return template.replace(/\{([^{}]+)\}/g, (_, x) => String(value(x)));
 }
 const variants = new Map();
-/** Builds the site in a temporary folder with some data/company.json values changed; returns its docs/ folder. Once per worker. */
-export function buildVariant(overrides) {
-  const key = JSON.stringify(overrides);
+/** Builds the site in a temporary folder with some data/company.json values changed (and, in `data`, values of other
+ * data files, e.g. {quote: {eclass: true}} for data/quote.json); returns its docs/ folder. Once per worker. */
+export function buildVariant(overrides, data = {}) {
+  const key = JSON.stringify([overrides, data]);
   if (!variants.has(key)) {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'bc-site-'));
     process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
     for (const f of ['src', 'data', 'brand', 'build.sh']) cpSync(path.join(SITE, f), path.join(dir, f), { recursive: true });
     mkdirSync(path.join(dir, 'docs'));
-    writeFileSync(path.join(dir, 'data/company.json'), JSON.stringify({ ...company, ...overrides }));
+    for (const [name, values] of Object.entries({ ...data, company: overrides })) {
+      writeFileSync(path.join(dir, `data/${name}.json`), JSON.stringify({ ...json(`data/${name}.json`), ...values }));
+    }
     execFileSync('./build.sh', { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
     variants.set(key, path.join(dir, 'docs'));
   }
@@ -44,6 +47,41 @@ export function buildVariant(overrides) {
 // Contact set-ups to build: email only, and with the optional phone number (an Ofcom drama number, never a real one).
 export const EMAIL_ONLY = { phone: '', booking_endpoint: '' };
 export const WITH_PHONE = { phone: '+44 7700 900123', booking_endpoint: '' };
+/** The E-Class switch in data/quote.json, turned on (it ships off). */
+export const ECLASS_ON = { quote: { eclass: true } };
+
+/** Serves one homepage (e.g. '' or 'pt/') from a variant build, optionally edited on the way. */
+export async function serveVariant(page, p, overrides, { data, edit = (h) => h } = {}) {
+  const html = edit(readFileSync(path.join(buildVariant(overrides, data), p, 'index.html'), 'utf8'));
+  await page.route((url) => url.pathname.replace(/index\.html$/, '').endsWith(`/docs/${p}`), (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+}
+
+// ---------- the homepage quote and request form
+/** A date `days` from now, YYYY-MM-DD, so date tests never age. */
+export const inDays = (days) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+
+/** Sets the journey part of the form the way a visitor would; only what is given is touched. */
+export async function setJourney(page, { trip, from, to, fromOther, toOther, event, eventName, hours, date, time, rdate, rtime, pax, cases, vehicle }) {
+  if (trip) await page.check(`#bf [name=trip][value=${trip}]`);
+  for (const [name, value] of [['from', from], ['to', to], ['event', event], ['hours', hours], ['pax', pax], ['cases', cases]]) {
+    if (value !== undefined) await page.selectOption(`#bf [name=${name}]`, value);
+  }
+  for (const [name, value] of [['from_other', fromOther], ['to_other', toOther], ['event_name', eventName], ['date', date], ['time', time], ['rdate', rdate], ['rtime', rtime]]) {
+    if (value !== undefined) await page.fill(`#bf [name=${name}]`, value);
+  }
+  if (vehicle) await page.check(`#bf [name=vehicle][value="${vehicle}"]`);
+}
+/** Opens "Add a stop or child seats" and adds one stop to a leg (0 out, 1 back): a listed place id, or an address. */
+export async function addStop(page, { leg = 0, place = 'address', address }) {
+  const details = page.locator('#bf details.extras');
+  if (!(await details.evaluate((d) => d.open))) await details.locator('summary').click();
+  const group = page.locator(`#bf .stops[data-leg="${leg}"]`);
+  await group.locator('button.add').click();
+  const row = group.locator('.stop:not([hidden])').last();
+  await row.locator('select').selectOption(place);
+  if (address !== undefined) await row.locator('input').fill(address);
+  return row;
+}
 
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 
@@ -55,7 +93,6 @@ export function quoteRules() {
   const { pairs, via, event, hourly } = quoteData;
   return { routes: Object.fromEntries(prices.routes.map((r) => [r.id, { v: r.v, s: r.s }])), stop: EXTRA_STOP, night: NIGHT, pairs, via, event, hourly };
 }
-export const NO_RETURN = ['hour', 'half', 'day', 'event']; // time-based hire: no "return" option
 
 /** Sitemap URLs as paths relative to the site base, e.g. '', 'pt/', 'cruise/dover/'. */
 export const sitemapPaths = [...readFileSync(path.join(SITE, 'docs/sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
@@ -80,14 +117,6 @@ export async function blockExternal(page) {
   await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.fulfill({ status: 204, body: '' }));
 }
 
-/** Expected quote total, in pounds, from prices.json and the surcharges above. */
-export function expectedQuote({ route, vehicle, hours = 4, stops = 0, ret = false, night = false }) {
-  const r = prices.routes.find((x) => x.id === route);
-  const base = vehicle === 'v' ? r.v : r.s;
-  const isReturn = ret && !NO_RETURN.includes(route);
-  const fare = (route === 'hour' ? base * Math.max(4, hours) : base) * (isReturn ? 2 : 1);
-  return fare + EXTRA_STOP * stops + (night ? NIGHT * (isReturn ? 2 : 1) : 0);
-}
 export const usd = (gbp) => Math.round(gbp * prices.usd_rate);
 
 /** Minimal PNG decoder (8-bit RGB/RGBA, not interlaced): returns (x, y) => 'rgb(r, g, b)'. Node built-ins only. */

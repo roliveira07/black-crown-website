@@ -90,7 +90,7 @@ for (const [start, label, expected, target] of [
     await page.goto(start || './');
     await page.locator('header nav.menu').getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(expected);
-    await expect(page.locator(`${target} h2`)).toBeInViewport();
+    await expect(page.locator(`${target} h2`).first()).toBeInViewport();
   });
 }
 
@@ -129,7 +129,7 @@ for (const start of ['', 'pt/', 'cruise/', 'cruise/dover/', 'airports/', 'pt/air
   test(`tap targets are at least 44px on /${start}`, async ({ page }) => {
     await page.goto(start || './');
     const small = await page.evaluate(() => {
-      const sel = 'header nav a, header .lang a, .btn, summary, .crumb a, .portnav a, .card p>a:only-child, td>a, footer a, #qr, #qv, #qs, .chk, #bf input:not([type=hidden]):not([name=website]), #bf select';
+      const sel = 'header nav a, header .lang a, .btn, summary, .crumb a, .portnav a, .card p>a:only-child, td>a, footer a, #bf input:not([type=hidden]):not([name=website]), #bf select, #bf button';
       return [...document.querySelectorAll(sel)].filter((el) => el.offsetParent !== null).map((el) => {
         const r = el.getBoundingClientRect();
         return { what: el.tagName + ' ' + el.textContent.trim().slice(0, 30), h: r.height, w: r.width, lang: el.closest('.lang') !== null };

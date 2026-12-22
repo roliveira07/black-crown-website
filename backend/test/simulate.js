@@ -86,10 +86,16 @@ for (const [date,time] of [['22/12/2026','09:00'],['2026-13-01','09:00'],['tomor
   if (date.startsWith('=')) assert.ok(String(at(row,'Pickup date')).startsWith("'="), 'raw date is sheet-safe'); }
 { const {mail}=post({}); assert.doesNotMatch(ownerBodies[ownerBodies.length-1], /needs checking|looks invalid/); assert.strictEqual(clientMail(mail).length, 1, 'valid request: ack sent'); }
 { const {row}=post({name:'Ann\r\nBcc: x@example.com', from:'A\nB'}); assert.strictEqual(at(row,'Name'), 'Ann Bcc: x@example.com'); assert.strictEqual(at(row,'From'), 'A B'); }
-// the form's maxlength values are the same as the backend's caps
+// the form's typed fields fit the backend's caps: name, email, phone and flight are capped alike; From and To are a place
+// (typed: up to from_other) plus an address; Notes carries the whole journey as the homepage writes it, so nothing is cut.
 { const lim=T.LIMITS; const html=fs.readFileSync(__dirname+'/../../docs/index.html','utf8');
-  for (const k of ['name','email','phone','from','to','pax','flight']) assert.ok(new RegExp('<input name='+k+'[^>]*maxlength='+lim[k]+'[ >]').test(html), 'form maxlength for '+k);
-  assert.ok(/<input name=email[^>]*pattern="\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+"/.test(html), 'email pattern on the form'); }
+  const max=k=>{ const m=new RegExp('<input id=[\\w-]+ name='+k+'[^>]*? maxlength=(\\d+)[ >]').exec(html) || new RegExp('<input id=q-'+k+' name='+k+' maxlength=(\\d+)[ >]').exec(html); assert.ok(m, 'maxlength on '+k); return Number(m[1]); };
+  for (const k of ['name','email','phone','flight']) assert.strictEqual(max(k), lim[k], 'form maxlength for '+k);
+  for (const end of ['from','to']) assert.ok(max(end+'_other') + 2 + max(end+'_address') <= lim[end], end+' fits');
+  const stops=Array.from({length:6},(_,i)=>'Return stop '+(i+1)+' / Paragem de volta '+(i+1)+': '+'s'.repeat(150)).join(' | ');
+  const notes=[stops, 'Notes / Notas: '+'n'.repeat(max('notes'))].join(' | ');
+  const {row}=post({notes}); assert.strictEqual(at(row,'Notes'), notes, 'a long request reaches the sheet whole');
+  assert.ok(/<input id=q-email name=email[^>]*pattern="\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+"/.test(html), 'email pattern on the form'); }
 { const {res,row,mail}=post({email:'', phone:'+44 7000 000000'}); assert.strictEqual(res,'ok'); assert.ok(row);
   assert.ok(!mail.some(x=>/client@|-> $/.test(x) && !/owner@/.test(x)), 'no ack without an email'); assert.strictEqual(mail.length,1, 'owner alert only'); }
 { const {mail}=post({email:'Client.Name+tag@example.co.uk'}); assert.ok(mail.some(x=>/-> Client\.Name\+tag@example\.co\.uk$/.test(x)), 'ack to a valid email'); }

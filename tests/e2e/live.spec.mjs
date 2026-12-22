@@ -40,7 +40,7 @@ test.describe('contact details', () => {
     const files = textFiles(DOCS);
     const mailButton = new RegExp(`<a class=btn href="mailto:${company.email.replaceAll('.', '\\.')}["?]`, 'g');
     const buttons = Object.values(files).reduce((n, f) => n + count(f, mailButton), 0);
-    expect(buttons, '3 home pages with one button, 48 landing pages with two').toBe(3 + 48 * 2);
+    expect(buttons, '48 landing pages with two; the home pages use the form and a plain address').toBe(48 * 2);
   });
 
   test('there is no WhatsApp switch: the field is gone and putting one back changes nothing', () => {
