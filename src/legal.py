@@ -4,11 +4,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, nav, seo
 R=build.R; co=build.co; e=html.escape
 NAME=co['name']; EMAIL=co['email']; LIC=co['licence']
 LIC_MID=LIC[:1].lower()+LIC[1:]  # mid-sentence: lower-case the first letter only (keeps "Hertsmere Borough Council")
+REG=co['registered']  # a limited company's website has to show these
+COMPANY=f"<p>This website belongs to {e(REG['name'])}, registered in {e(REG['place'])}, company number {e(REG['number'])}. Registered office: {e(REG['office'])}.</p>"
 # Visitors reach us by email only, but the notice says that Meta handles WhatsApp messages: we do message clients there.
 # Its last line says what the booking form really does.
 FORM_USE=('The booking form sends your details only to our booking system.' if co.get('booking_endpoint') else
  'The booking form opens your own email app with your details filled in; they reach us when you send that email.')
-PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 21 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
+PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 22 December 2026. This notice explains what personal information {NAME} collects when you book or enquire, why, and your rights.</p>
 <h2>Who we are</h2><p>{NAME} is run by Rui Oliveira, a {e(LIC_MID)}. We are the controller of your personal information. Contact us about anything in this notice at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>What we collect</h2><ul><li>Your name, email address and phone number</li><li>Journey details: dates, times, pickup and drop-off addresses, flight or ship numbers, number of passengers and luggage</li><li>Anything you tell us in notes, such as a child seat or accessibility need</li><li>Payment and invoice records (card payments are processed by our payment provider; we never see or store full card numbers)</li><li>Messages you send us</li></ul>
 <h2>Why we use it, and our lawful basis</h2><table><tr><th>Purpose</th><th>Lawful basis</th></tr>
@@ -22,8 +24,9 @@ PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 21 December 2026. T
 <h2>How long we keep it</h2><p>Booking and invoice records are kept for 6 years after the end of the financial year, as tax law requires. Enquiries that do not become bookings are deleted within 12 months.</p>
 <h2>Your rights</h2><p>You can ask us for a copy of your information, to correct it, to delete it, to restrict or object to how we use it, or to receive it in a portable format. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; we reply within one month.</p>
 <p>If you are unhappy with how we handle your information, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
-<h2>This website</h2><p>This website does not use cookies, analytics or advertising trackers. Fonts are served from our own site. {FORM_USE}</p>"""
-TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 21 December 2026. These terms apply to every journey booked with {NAME}. By confirming a booking you agree to them.</p>
+<h2>This website</h2><p>This website does not use cookies, analytics or advertising trackers. Fonts are served from our own site. {FORM_USE}</p>
+<h2>Company details</h2>{COMPANY}"""
+TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 22 December 2026. These terms apply to every journey booked with {NAME}. By confirming a booking you agree to them.</p>
 <h2>1. Bookings</h2><p>A booking is confirmed only when we send you a written confirmation, by email or by message, with the date, time, route, vehicle and price. Please check it and tell us straight away if anything is wrong.</p>
 <h2>2. Prices</h2><p>Prices are fixed for the journey confirmed and include parking, airport drop-off charges, the Congestion Charge, meet and greet, and the free waiting time below. They are per vehicle, not per person. Extra stops, extra waiting, night journeys (23:00–05:00) and changes to the route are charged as set out in our price list.</p>
 <h2>3. Waiting time</h2><p>We track flights and ships, so delays do not count against you. Free waiting is 60 minutes from the actual landing or docking time at airports and ports, and 15 minutes from the booked time elsewhere. After that, waiting is charged at £15 per 15 minutes. If we cannot reach you after 90 minutes of waiting at an airport, or 45 minutes elsewhere, the booking is treated as a no-show.</p>
@@ -35,7 +38,8 @@ TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 21 December 2026. Thes
 <h2>8. Lost property</h2><p>We check every vehicle after each journey. Items found are kept for 30 days; we can return them by courier at your cost.</p>
 <h2>9. Partner chauffeurs</h2><p>On rare occasions, to keep your booking, we may assign a vetted partner chauffeur with an equivalent licensed vehicle. Your price and booking terms stay the same.</p>
 <h2>10. Licensing</h2><p>We operate as a {e(LIC_MID)}. All vehicles and chauffeurs are licensed and insured for private hire.</p>
-<h2>11. Complaints and law</h2><p>Please tell us about any problem at <a href="mailto:{EMAIL}">{EMAIL}</a> and we will reply within 5 working days. These terms are governed by the law of England and Wales.</p>"""
+<h2>11. Complaints and law</h2><p>Please tell us about any problem at <a href="mailto:{EMAIL}">{EMAIL}</a> and we will reply within 5 working days. These terms are governed by the law of England and Wales.</p>
+<h2>12. Company details</h2>{COMPANY}"""
 def page(title, body, slug):
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/legal/'+slug+'/')}<meta name="robots" content="index,follow"><link rel="canonical" href="{co['domain'].rstrip('/')}/legal/{slug}/">

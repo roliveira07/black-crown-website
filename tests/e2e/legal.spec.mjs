@@ -1,4 +1,5 @@
 // Licence 375 and the cancellation terms are visible, and reachable from every language.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 test('booking terms show the licence and the cancellation table', async ({ page }) => {
@@ -51,3 +52,13 @@ for (const start of ['pt/', 'es/', 'pt/cruise/dover/', 'es/airports/heathrow/', 
     expect(html.match(ENGLISH)?.[0] ?? null).toBeNull();
   });
 }
+
+test('both legal pages give the company name, number, place of registration and registered office', async ({ page }) => {
+  const r = JSON.parse(readFileSync(new URL('../../data/company.json', import.meta.url), 'utf8')).registered;
+  for (const p of ['legal/terms/', 'legal/privacy/']) {
+    await page.goto(p);
+    const line = page.locator('main p', { hasText: 'This website belongs to' });
+    for (const v of Object.values(r)) await expect(line).toContainText(v);
+    await expect(line).not.toContainText(/licen[cs]e/i);
+  }
+});

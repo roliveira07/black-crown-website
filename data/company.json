@@ -1,6 +1,12 @@
 {
  "name": "Black Crown Executive Chauffeurs",
  "short": "Black Crown",
+ "registered": {
+  "name": "Black Crown - Executive Chauffeurs Ltd",
+  "number": "17617793",
+  "place": "England and Wales",
+  "office": "286b Chase Road, London N14 6HF"
+ },
  "domain": "https://blackcrownchauffeurs.co.uk",
  "phone": "",
  "email": "bookings@blackcrownchauffeurs.co.uk",
