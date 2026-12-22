@@ -96,8 +96,6 @@ function render() {
   if (!r.small && vehicle() !== 'V-Class') F.querySelector('[name=vehicle][value=V-Class]').checked = true;
   F.querySelector('.small-note').hidden = r.small;
   var priced = r.state === 'priced';
-  F.querySelector('[data-car=v]').textContent = priced ? '£' + r.v : '';
-  F.querySelector('[data-car=s]').textContent = priced && r.small ? '£' + r.s : '';
   var total = priced && MODELS[vehicle()] ? r[MODELS[vehicle()]] : null, shown = total !== null;
   var message = shown ? ''
     : r.state === 'incomplete' ? T.incomplete[j.trip === 'event' && r.missing === 'from' ? 'hour' : j.trip]
@@ -108,7 +106,7 @@ function render() {
   say($('qmsg'), message);
   $('qnight').hidden = !(shown && r.night);
   say($('qtime'), !(shown && r.needTime) ? '' : j.trip === 'return' && j.time && !j.returnTime ? T.add_return : T.add_time);
-  $('qcentral').hidden = !r.central; // the cards show these prices whichever car is chosen
+  $('qcentral').hidden = !(shown && r.central);
   $('qinc').hidden = !shown;
   // the status line: written only when it changes, and not for just opening the page
   var line = shown ? T.price + ': £' + total : message;
