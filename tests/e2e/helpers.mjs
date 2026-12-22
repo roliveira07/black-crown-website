@@ -14,6 +14,7 @@ export const company = json('data/company.json');
 export const prices = json('data/prices.json');
 export const content = json('data/content.json');
 export const seo = json('data/seo.json');
+export const quoteData = json('data/quote.json');
 
 /** Renders a seo.json template: {id.v}, {id.s}, {usd(id.v)}, {min(a.v,b.v)} from prices.json (independent of src/seo.py). */
 export function renderSeo(template) {
@@ -49,6 +50,11 @@ export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 // Surcharges used by the instant quote. They are not in prices.json yet; values from knowledge/pricing.md (OS repo).
 export const EXTRA_STOP = 15;
 export const NIGHT = 20;
+/** What src/quote-calc.js is given on the page: the mapping in data/quote.json, fares from prices.json, the supplements. */
+export function quoteRules() {
+  const { pairs, via, event, hourly } = quoteData;
+  return { routes: Object.fromEntries(prices.routes.map((r) => [r.id, { v: r.v, s: r.s }])), stop: EXTRA_STOP, night: NIGHT, pairs, via, event, hourly };
+}
 export const NO_RETURN = ['hour', 'half', 'day', 'event']; // time-based hire: no "return" option
 
 /** Sitemap URLs as paths relative to the site base, e.g. '', 'pt/', 'cruise/dover/'. */

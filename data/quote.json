@@ -1,0 +1,31 @@
+{
+ "_note": "The homepage quote: places, and which data/prices.json route covers which journey. No amounts here: fares come from prices.json, the stop and night supplements from src/build.py. A journey not listed here has no price (the page says 'by email').",
+ "groups": [
+  {"name": {"en": "Airports", "pt": "Aeroportos", "es": "Aeropuertos"}, "travel": true, "places": [
+   {"id": "lhr", "name": "Heathrow"}, {"id": "lgw", "name": "Gatwick"}, {"id": "stn", "name": "Stansted"},
+   {"id": "ltn", "name": "Luton"}, {"id": "lcy", "name": "London City"}]},
+  {"name": {"en": "London", "pt": "Londres", "es": "Londres"}, "places": [
+   {"id": "london", "name": {"en": "Central London", "pt": "Centro de Londres", "es": "Centro de Londres"}, "short": {"en": "London", "pt": "Londres", "es": "Londres"}, "address_required": true}]},
+  {"name": {"en": "Cruise ports", "pt": "Portos de cruzeiro", "es": "Puertos de cruceros"}, "travel": true, "places": [
+   {"id": "southampton", "name": "Southampton"}, {"id": "dover", "name": "Dover"}, {"id": "tilbury", "name": "Tilbury"}]},
+  {"name": {"en": "Rail", "pt": "Comboio", "es": "Tren"}, "travel": true, "places": [
+   {"id": "stpancras", "name": "St Pancras (Eurostar)"}]},
+  {"name": {"en": "Private jets", "pt": "Jatos privados", "es": "Jets privados"}, "travel": true, "places": [
+   {"id": "farnborough", "name": "Farnborough"}, {"id": "bigginhill", "name": "Biggin Hill"}]},
+  {"name": {"en": "Days out", "pt": "Passeios", "es": "Excursiones"}, "places": [
+   {"id": "windsor", "name": "Windsor"}, {"id": "ascot", "name": "Ascot"}, {"id": "oxford", "name": "Oxford"},
+   {"id": "bicester", "name": "Bicester Village"}, {"id": "cambridge", "name": "Cambridge"}, {"id": "stonehenge", "name": "Stonehenge"},
+   {"id": "bath", "name": "Bath"}, {"id": "salisbury", "name": "Salisbury"}, {"id": "brighton", "name": "Brighton"}, {"id": "wembley", "name": "Wembley"}]}
+ ],
+ "pairs": [
+  ["london", "lhr", "lhr"], ["london", "lgw", "lgw"], ["london", "stn", "stn"], ["london", "ltn", "ltn"], ["london", "lcy", "lcy"],
+  ["london", "southampton", "sou"], ["london", "dover", "dov"], ["london", "tilbury", "til"], ["london", "stpancras", "stp"],
+  ["london", "farnborough", "fab"], ["london", "bigginhill", "bqh"], ["southampton", "lhr", "sou-lhr"]
+ ],
+ "via": {"route": "sou-tour", "ends": ["southampton", "london"], "stops": ["stonehenge", "windsor"]},
+ "event": {"route": "event", "pickups": ["london"], "names": {"royal-ascot": "Royal Ascot", "wimbledon": "Wimbledon", "goodwood": "Goodwood", "silverstone": "Silverstone"}},
+ "hourly": {"pickups": ["london"], "options": {
+  "4": {"route": "hour", "times": 4}, "5": {"route": "half"}, "6": {"route": "hour", "times": 6},
+  "7": {"route": "hour", "times": 7}, "8": {"route": "hour", "times": 8}, "10": {"route": "day"}, "11+": {}}},
+ "popular": [["lhr", "london"], ["southampton", "london"], ["lgw", "london"], ["southampton", "lhr"], ["stn", "london"]]
+}
