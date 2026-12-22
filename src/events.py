@@ -39,7 +39,7 @@ def page(ev):
     faq=[(q1,a1),(q2,a2)]
     ld={"@context":"https://schema.org","@graph":[
       {"@type":"Service","name":f"Chauffeur for {ev['name']}","provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":"London",
-       "offers":[{"@type":"Offer","name":l,"price":v,"priceCurrency":"GBP"} for l,v,s in raw]},
+       "offers":[{"@type":"Offer","name":f"{l} (Mercedes {car})","price":x,"priceCurrency":"GBP"} for l,v,s in raw for x,car in ((v,'V-Class'),(s,'S-Class'))]},
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
     msg=f"Event booking request ({ev['name']}):\nDate:\nPickup:\nPassengers:"
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in EVENTS if o is not ev)

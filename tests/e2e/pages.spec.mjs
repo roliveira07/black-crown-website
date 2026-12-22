@@ -261,7 +261,7 @@ test('the cruise and Heathrow pages link to the guides, in English only', () => 
   const links = [['cruise/', 'Southampton to Heathrow', H], ['cruise/', 'Guide for American cruise passengers', A],
     ['cruise/southampton/', 'Southampton to Heathrow: price and flight timing', H],
     ['cruise/', 'Southampton to London: train, coach, shuttle or car', 'southampton-to-london'],
-    ['cruise/southampton/', 'Southampton to London: every way compared', 'southampton-to-london'],
+    ['cruise/southampton/', 'Southampton to London: train, coach, shuttle or car', 'southampton-to-london'],
     ...['southampton', 'dover', 'tilbury'].map((port) => [`cruise/${port}/`, 'Guide for American cruise passengers', A]),
     ['airports/heathrow/', 'Sailing from Southampton?', H]];
   for (const [p, text, guide] of links) {
@@ -319,8 +319,16 @@ test('PT and ES pages offer the same prices in their structured data as the EN p
   const offers = (p) => [...new Set(graphOf(p).filter((n) => n['@type'] === 'Service').flatMap((n) => n.offers.map((o) => o.price)))].sort();
   for (const p of LANDING.filter((q) => /^(pt|es)\//.test(q) && q.split('/').length > 3)) {
     expect(offers(p).length, p).toBeGreaterThan(0);
-    for (const price of offers(keyOf(p))) expect(offers(p), p).toContain(price);
+    expect(offers(p), p).toEqual(offers(keyOf(p)));
   }
+});
+test('journey times on the overview pages are the ones on each airport and port page', () => {
+  const { times } = JSON.parse(file('data/hubs.json'));
+  const numbers = (s) => s.match(/\d+(–\d+)?/)[0];
+  const page = { lhr: 'heathrow', lgw: 'gatwick', stn: 'stansted', ltn: 'luton', lcy: 'london-city', stp: 'st-pancras', fab: 'farnborough', bqh: 'biggin-hill' };
+  for (const [id, slug] of Object.entries(page)) expect(docs(`airports/${slug}/`), slug).toContain(`${numbers(times.en[id])} minutes`);
+  for (const [id, port] of [['sou', 'southampton'], ['dov', 'dover'], ['til', 'tilbury']]) expect(docs(`cruise/${port}/`), port).toMatch(new RegExp(`About ${numbers(times.en[id])} hours?`));
+  for (const lang of ['pt', 'es']) for (const id of Object.keys(times.en)) expect(numbers(times[lang][id]), `${lang} ${id}`).toBe(numbers(times.en[id]));
 });
 test('the homepages describe the business with a logo and a place, and claim no reviews', () => {
   for (const p of ['', 'pt/', 'es/']) {
@@ -331,7 +339,7 @@ test('the homepages describe the business with a logo and a place, and claim no 
   }
 });
 test('the sitemap gives every page its own last-changed date, never in the future', () => {
-  const dates = JSON.parse(file('data/lastmod.json'));
+  const dates = JSON.parse(file('docs/lastmod.json'));
   const listed = [...file('docs/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)];
   expect(listed.length).toBe(sitemapPaths.length);
   for (const [, url, date] of listed) {

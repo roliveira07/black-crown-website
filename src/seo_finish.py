@@ -39,13 +39,13 @@ def finish(path, h):
     return h.replace('</head>', f'<script type="application/ld+json">{out}</script></head>', 1)
 
 # A page's date moves only when its words change (title, description, main text), not when the design does. The dates are
-# kept in data/lastmod.json, so a rebuild of the same content gives the same sitemap.
+# kept in docs/lastmod.json (docs/, so CI's 'docs/ must match the build' covers it): the same content gives the same sitemap.
 def fingerprint(h):
     main = re.sub(r'<(style|script)\b.*?</\1>', '', h[h.index('<h1'):h.index('</main>')], flags=re.S)
     words = re.search(r'<title>(.*?)</title>', h).group(1) + re.search(r'name="description" content="(.*?)"', h).group(1) + text(main)
     return hashlib.sha256(re.sub(r'\s+', ' ', words).encode()).hexdigest()[:16]
 
-store = R/'data/lastmod.json'; old = json.loads(store.read_text()) if store.exists() else {}
+store = D/'lastmod.json'; old = json.loads(store.read_text()) if store.exists() else {}
 today = os.environ.get('SITE_DATE') or datetime.datetime.now(datetime.timezone.utc).date().isoformat(); new = {}
 sm = (D/'sitemap.xml').read_text()
 for loc in re.findall(r'<loc>([^<]+)</loc>', sm):

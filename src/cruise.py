@@ -10,7 +10,7 @@ PORTS=[
   terminals=['City Cruise Terminal (Berth 101, Western Docks)','Horizon Cruise Terminal (Berth 102, Western Docks)','Mayflower Cruise Terminal (Berth 106, Western Docks)','Ocean Cruise Terminal (Berth 46, Eastern Docks)','QEII Cruise Terminal (Berth 38/39, Eastern Docks)'],
   routes=[('sou','Southampton ↔ central London'),('sou-lhr','Southampton ↔ Heathrow'),('sou-tour','Southampton ↔ London via Stonehenge or Windsor (up to 2 h stop)')],
   time='About 2 hours to central London and 1 h 30 to Heathrow, depending on traffic.',
-  faq=[('How much is a private transfer from Southampton cruise terminal to London?','A Mercedes V-Class from any Southampton cruise terminal to central London is £{sou} fixed (about ${sou_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{sou_s}.',('Southampton to London: every way compared','../southampton-to-london/index.html')),
+  faq=[('How much is a private transfer from Southampton cruise terminal to London?','A Mercedes V-Class from any Southampton cruise terminal to central London is £{sou} fixed (about ${sou_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{sou_s}.',('Southampton to London: train, coach, shuttle or car','../southampton-to-london/index.html')),
        ('Can we go straight from the ship to Heathrow?','Yes. Southampton to Heathrow is £{soulhr} in a V-Class. We plan the pickup around your disembarkation time and your flight.',('Southampton to Heathrow: price and flight timing','../southampton-to-heathrow/index.html')),
        ('Can we stop at Stonehenge or Windsor Castle on the way?','Yes, on the way to central London: £{tour} in a V-Class, with up to 2 hours there. Windsor Castle is closed Tuesdays and Wednesdays (checked December 2026; confirm before you book); 2 hours is tight for it. Book castle or Stonehenge tickets ahead; they are not included. Other routes are quoted by email.'),
        ('Which terminal will you meet us at?','Any of the five: City, Horizon, Mayflower, Ocean or QEII. Send us your ship name and date and we check the terminal and track the ship.'),
@@ -50,7 +50,7 @@ def page(p):
     faq=''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p>"+''.join(f'<p class=alt><a href="{to}">{e(t)}</a></p>' for t,to in more)+"</details>" for q,a,*more in p['faq'])
     ld={"@context":"https://schema.org","@graph":[
       {"@type":"Service","name":p['h1'],"provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":[p['name'],"London"],
-       "offers":[{"@type":"Offer","name":lbl,"price":P[i]['v'],"priceCurrency":"GBP"} for i,lbl in p['routes']]},
+       "offers":[{"@type":"Offer","name":f"{lbl} (Mercedes {car})","price":P[i][k],"priceCurrency":"GBP"} for i,lbl in p['routes'] for k,car in (('v','V-Class'),('s','S-Class'))]},
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":f(q),"acceptedAnswer":{"@type":"Answer","text":f(a)}} for q,a,*_ in p['faq']]},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base+"/"},{"@type":"ListItem","position":2,"name":"Cruise transfers","item":base+"/cruise/"},{"@type":"ListItem","position":3,"name":p['name'],"item":url}]}]}
     others=''.join(f'<a href="../{q["slug"]}/index.html">{q["name"]}</a>' for q in PORTS if q is not p)

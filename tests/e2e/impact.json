@@ -26,6 +26,6 @@
     { "paths": ["brand/**", "docs/styles.css", "docs/fonts/**", "docs/brand/**"], "build": true, "specs": ["brand", "phone", "pages"] },
     { "paths": ["docs/*.png", "docs/*.svg", "docs/*.ico", "docs/site.webmanifest"], "build": true, "specs": ["brand", "links"] },
     { "paths": ["docs/index.html", "docs/pt/index.html", "docs/es/index.html"], "build": true, "specs": "all" },
-    { "paths": ["docs/**/*.html", "docs/sitemap.xml", "data/lastmod.json", "docs/robots.txt", "docs/llms.txt"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "live", "pages", "phone"] }
+    { "paths": ["docs/**/*.html", "docs/sitemap.xml", "docs/lastmod.json", "docs/robots.txt", "docs/llms.txt"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "live", "pages", "phone"] }
   ]
 }

@@ -19,7 +19,7 @@
    "No regresso, os carros só podem parar 10 minutos na zona de largada. Tenha os passaportes e as malas à mão."
   ],
   "es": [
-   "En Heathrow no se puede recoger a pasajeros delante de las terminales. El chófer aparca en el parking de la terminal, le espera en llegadas y le acompaña hasta el coche.",
+   "En Heathrow no se puede recoger a pasajeros delante de las terminales. El chófer deja el coche en el aparcamiento de la terminal, le espera en llegadas y le acompaña hasta el coche.",
    "Heathrow tiene cuatro terminales de pasajeros: 2, 3, 4 y 5. Envíenos el número de vuelo y vamos a la terminal correcta.",
    "A la vuelta, los coches solo pueden parar 10 minutos en la zona de bajada. Tenga a mano los pasaportes y las maletas."
   ]
@@ -79,6 +79,10 @@
    [
     "London Luton Airport",
     "https://www.london-luton.co.uk/parking/terminal-car-park-1"
+   ],
+   [
+    "OPSGROUP",
+    "https://ops.group/blog/london-airports/"
    ]
   ],
   "en": [
@@ -171,6 +175,10 @@
    [
     "London Biggin Hill Airport",
     "https://bigginhillairport.com/"
+   ],
+   [
+    "Business Airport International",
+    "https://www.businessairportinternational.com/features/how-london-biggin-hill-airport-has-reinvented-itself-as-a-modern-business-aviation-gateway.html"
    ]
   ],
   "en": [

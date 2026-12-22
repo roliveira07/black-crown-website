@@ -193,7 +193,7 @@ MSG_LONDON = ('Cruise transfer request (Southampton to London):\nShip:\nDate:\nP
 OPTIONS = dict(
     slug='southampton-to-london', crumb='Southampton to London',
     h1='How to get from Southampton cruise port to London',
-    intro='There are four ways: train, coach, shared shuttle or private car. The coach is usually the cheapest. The train itself is the '
+    intro='Four common ways are train, coach, shared shuttle or private car. The coach is usually the cheapest. The train itself is the '
           'quickest, but it leaves from the city, not the ship. A private car goes from your terminal to your hotel door.',
     sections=[
         section('The four ways compared',
@@ -227,8 +227,8 @@ OPTIONS = dict(
           'About 80 miles. By car it takes about 2 hours to central London, depending on traffic.'),
          ('Can we see Stonehenge or Windsor on the way?',
           'By private car, yes. Southampton to central London with up to 2 hours at Stonehenge or Windsor is £{sou-tour.v} in a V-Class '
-          '(≈ ${usd(sou-tour.v)}). Entry tickets are not included.'),
-         ('We are flying home. Should we go through London?',
+          '(≈ ${usd(sou-tour.v)}). Entry tickets are not included. Windsor Castle is closed Tuesdays and Wednesdays (checked December 2026).'),
+         ('We are flying home from Heathrow. Should we go through London?',
           'No need. We drive from Southampton straight to Heathrow for £{sou-lhr.v} in a V-Class (≈ ${usd(sou-lhr.v)}).'),
          ('Do these ways work in the other direction, London to the ship?',
           'Yes. Our fixed price is the same from central London to your cruise terminal. Check the outbound times for the train, coach '
