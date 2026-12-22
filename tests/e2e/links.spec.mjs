@@ -4,6 +4,12 @@ import { test, expect } from '@playwright/test';
 import { sitemapPaths, langOf, LIVE_BASE, blockExternal } from './helpers.mjs';
 
 const EXTERNAL_OK = [/^mailto:/, /^https:\/\/ico\.org\.uk\//];
+// The sources the cruise guides cite (src/cruise_guides.py), each exactly as written there.
+const SOURCES = ['https://www.gov.uk/eta', 'https://www.princess.com/faq/pre-cruise/flight-guideline-ports',
+  'https://www.which.co.uk/reviews/child-car-seats/article/child-car-seat-laws-uk-and-abroad',
+  'https://www.gov.uk/child-car-seats-the-rules/when-a-child-can-travel-without-a-car-seat',
+  'https://www.windsor.gov.uk/things-to-do/windsor-castle-p43983s',
+  'https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/'];
 
 test.describe('links and assets', () => {
   test.skip(({ viewport }) => viewport.width < 1000, 'link resolution does not depend on the screen size');
@@ -26,7 +32,7 @@ test.describe('links and assets', () => {
           continue;
         }
         if (!abs.startsWith(origin)) {
-          expect(EXTERNAL_OK.some((re) => re.test(abs)), `unexpected external link ${abs}`).toBeTruthy();
+          expect(EXTERNAL_OK.some((re) => re.test(abs)) || SOURCES.includes(abs), `unexpected external link ${abs}`).toBeTruthy();
           continue;
         }
         expect(raw.startsWith('/'), `root-absolute path breaks under /black-crown-website/docs/: ${raw}`).toBeFalsy();

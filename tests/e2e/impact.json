@@ -21,7 +21,7 @@
     { "paths": ["data/seo.json", "src/seo.py"], "build": true, "specs": ["pages"] },
     { "paths": ["data/content.json"], "build": true, "specs": ["booking", "brand", "legal", "links", "live", "pages", "phone", "quote", "quote-calc"] },
     { "paths": ["src/legal.py", "docs/legal/**"], "build": true, "specs": ["brand", "cars", "legal", "links", "live", "pages", "phone"] },
-    { "paths": ["src/cruise.py", "src/events.py", "src/airports.py", "src/landing_i18n.py"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "live", "pages", "phone"] },
+    { "paths": ["src/cruise.py", "src/cruise_guides.py", "src/events.py", "src/airports.py", "src/landing_i18n.py"], "build": true, "specs": ["booking", "brand", "cars", "legal", "links", "live", "pages", "phone"] },
     { "paths": ["brand/cars/**"], "build": true, "specs": ["cars"] },
     { "paths": ["brand/**", "docs/styles.css", "docs/fonts/**", "docs/brand/**"], "build": true, "specs": ["brand", "phone", "pages"] },
     { "paths": ["docs/*.png", "docs/*.svg", "docs/*.ico", "docs/site.webmanifest"], "build": true, "specs": ["brand", "links"] },

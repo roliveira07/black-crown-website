@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 // Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
 import { test, expect } from '@playwright/test';
-import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo, content, usd } from './helpers.mjs';
+import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo, content, company, prices, usd } from './helpers.mjs';
 const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar al contenido' };
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
 
-test('the sitemap lists all 62 pages', () => {
-  expect(sitemapPaths.length).toBe(62);
+test('the sitemap lists all 64 pages', () => {
+  expect(sitemapPaths.length).toBe(64);
   expect(new Set(sitemapPaths).size).toBe(sitemapPaths.length);
 });
 
@@ -178,7 +178,95 @@ for (const p of ['pt/', 'es/']) {
   });
 }
 
+// ---------- the two English guides for American cruise passengers (src/cruise_guides.py)
+const HEATHROW = 'cruise/southampton-to-heathrow/';
+const AMERICANS = 'cruise/american-visitors/';
+const fare = (id, car = 'v') => prices.routes.find((r) => r.id === id)[car];
+const money = (gbp) => `£${gbp} (≈ $${usd(gbp)})`;
 const docs = (p) => readFileSync(new URL(`../../docs/${p}index.html`, import.meta.url), 'utf8');
+
+for (const p of [HEATHROW, AMERICANS]) {
+  test.describe(`cruise guide /${p}`, () => {
+    test.beforeEach(async ({ page }) => { await blockExternal(page); await page.goto(p); });
+
+    test('is listed, English only, with its crumb, the Cruise menu item marked and an email to start', async ({ page }) => {
+      expect(sitemapPaths).toContain(p);
+      expect(readFileSync(new URL('../../docs/llms.txt', import.meta.url), 'utf8')).toContain(LIVE_BASE + p);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(0);
+      await expect(page.locator('header .lang')).toHaveCount(0);
+      await expect(page.locator('header nav.menu a[aria-current]')).toHaveText(['Cruise']);
+      await expect(page.locator('.crumb a')).toHaveText(['Home', 'Cruise transfers']);
+      await expect(page.locator(`a.btn[href^="mailto:${company.email}?subject="]`).first()).toBeVisible();
+      await expect(page.locator('a[href$="legal/terms/index.html"]').first()).toBeVisible();
+    });
+
+    test('has FAQ structured data that says exactly what the page shows, and a breadcrumb', async ({ page }) => {
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+      const faq = graph.find((n) => n['@type'] === 'FAQPage').mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+      const shown = await page.locator('#faq details').evaluateAll((ds) => ds.map((d) => [d.querySelector('summary').textContent, d.querySelector('p').textContent]));
+      expect(shown.length).toBeGreaterThan(4);
+      expect(faq).toEqual(shown);
+      expect(graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.at(-1).item).toBe(LIVE_BASE + p);
+    });
+
+    test('promises no free waiting from docking, and sends readers to the booking terms', () => {
+      const html = docs(p);
+      expect(html).not.toMatch(/60[\s-]?min|free waiting/i);
+      // said in the list and in the answer on late ships, on the page whose copy had a waiting line
+      const said = html.split('We agree your pickup time from the disembarkation time your cruise line gives you, and track the ship.').length - 1;
+      expect(said).toBe(p === HEATHROW ? 3 : 0); // list, answer, and the answer again in the structured data
+      expect(html).toContain('Princess may have updated its flight times since we read them, so check its page before you book.');
+    });
+
+    test('every pound figure comes from data/prices.json', () => {
+      const allowed = new Set([...prices.routes.flatMap((r) => [r.v, r.s]), 20 /* UK ETA fee */]);
+      const figures = [...docs(p).matchAll(/£(\d+)/g)].map((m) => Number(m[1]));
+      expect(figures.length, 'the pattern still finds the figures').toBeGreaterThan(3);
+      expect(figures.filter((n) => !allowed.has(n))).toEqual([]);
+    });
+
+    test('fits a 320px screen with every answer open', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.locator('details').evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+  });
+}
+
+test('the Heathrow guide prices the journey and the tour', async ({ page }) => {
+  await page.goto(HEATHROW);
+  const main = page.locator('main');
+  await expect(main).toContainText(`It is £${fare('sou-lhr')} per car (≈ $${usd(fare('sou-lhr'))}) in a Mercedes V-Class`);
+  await expect(main).toContainText(`is ${money(fare('sou-lhr', 's'))}`);
+  await expect(main).toContainText(`£${fare('sou-tour')} in a V-Class (≈ $${usd(fare('sou-tour'))}) or £${fare('sou-tour', 's')} in an S-Class`);
+  await expect(main).toContainText('You pay one price for the car, so the cost for each person falls as your group grows.');
+});
+
+test('the guide for Americans prices each port in both cars', async ({ page }) => {
+  await page.goto(AMERICANS);
+  const rows = page.locator('#ports tr:has(td)');
+  await expect(rows).toHaveText(['sou', 'dov', 'til'].map((id, i) => new RegExp(
+    `^${['Southampton', 'Dover', 'Tilbury'][i]}£${fare(id)}approx\\. \\$${usd(fare(id))}£${fare(id, 's')}approx\\. \\$${usd(fare(id, 's'))}$`)));
+  await expect(page.locator('main')).toContainText(`Southampton to Heathrow is ${money(fare('sou-lhr'))} in a V-Class`);
+  await expect(page.locator('#ports small').first()).toHaveCSS('display', 'block'); // the dollars sit under the pounds
+  await expect(page.getByRole('link', { name: 'GOV.UK', exact: true })).toHaveAttribute('href', 'https://www.gov.uk/eta');
+});
+
+// Links to the guides from the pages a passenger is already on: [page, link text, guide]. PT and ES don't link to them.
+test('the cruise and Heathrow pages link to the guides, in English only', () => {
+  const H = 'southampton-to-heathrow', A = 'american-visitors';
+  const links = [['cruise/', 'Southampton to Heathrow', H], ['cruise/', 'Guide for American cruise passengers', A],
+    ['cruise/southampton/', 'Southampton to Heathrow: price and flight timing', H],
+    ...['southampton', 'dover', 'tilbury'].map((port) => [`cruise/${port}/`, 'Guide for American cruise passengers', A]),
+    ['airports/heathrow/', 'Sailing from Southampton?', H]];
+  for (const [p, text, guide] of links) {
+    const up = p === 'cruise/' ? '' : p.startsWith('airports/') ? '../../cruise/' : '../';
+    expect(docs(p), `${p} -> ${guide}`).toContain(`<a href="${up}${guide}/index.html">${text}</a>`);
+  }
+  for (const p of sitemapPaths.filter((q) => /^(pt|es)\//.test(q))) expect(docs(p), p).not.toMatch(/southampton-to-heathrow|american-visitors/);
+});
 
 // Corrections of 22 December, in all three languages.
 for (const [lang, wd4, berth] of [['', 'port-of-call berth, no indoor terminal', 'Berth 38/39'], ['pt/', 'cais de escala, sem terminal coberto', 'cais 38/39'],

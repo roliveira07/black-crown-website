@@ -11,8 +11,8 @@ PORTS=[
   routes=[('sou','Southampton ↔ central London'),('sou-lhr','Southampton ↔ Heathrow'),('sou-tour','Southampton ↔ London via Stonehenge or Windsor (up to 2 h stop)')],
   time='About 2 hours to central London and 1 h 30 to Heathrow, depending on traffic.',
   faq=[('How much is a private transfer from Southampton cruise terminal to London?','A Mercedes V-Class from any Southampton cruise terminal to central London is £{sou} fixed (about ${sou_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{sou_s}.'),
-       ('Can we go straight from the ship to Heathrow?','Yes. Southampton to Heathrow is £{soulhr} in a V-Class. We plan the pickup around your disembarkation time and your flight.'),
-       ('Can we stop at Stonehenge or Windsor Castle on the way?','Yes, on the way to central London: £{tour} in a V-Class, with up to 2 hours there. Windsor Castle is closed Tuesdays and Wednesdays; 2 hours is tight for it. Book castle or Stonehenge tickets ahead; they are not included. Other routes are quoted by email.'),
+       ('Can we go straight from the ship to Heathrow?','Yes. Southampton to Heathrow is £{soulhr} in a V-Class. We plan the pickup around your disembarkation time and your flight.',('Southampton to Heathrow: price and flight timing','../southampton-to-heathrow/index.html')),
+       ('Can we stop at Stonehenge or Windsor Castle on the way?','Yes, on the way to central London: £{tour} in a V-Class, with up to 2 hours there. Windsor Castle is closed Tuesdays and Wednesdays (checked December 2026; confirm before you book); 2 hours is tight for it. Book castle or Stonehenge tickets ahead; they are not included. Other routes are quoted by email.'),
        ('Which terminal will you meet us at?','Any of the five: City, Horizon, Mayflower, Ocean or QEII. Send us your ship name and date and we check the terminal and track the ship.'),
        ('What if disembarkation is delayed?','We track the ship and adjust. Waiting at the port is included for normal disembarkation delays.')]),
  dict(slug='dover',name='Dover',h1='Dover cruise port transfers to London',
@@ -42,14 +42,16 @@ F={'sou':P['sou']['v'],'sou_s':P['sou']['s'],'sou_usd':usd(P['sou']['v']),'soulh
    'dov':P['dov']['v'],'dov_s':P['dov']['s'],'dov_usd':usd(P['dov']['v']),'til':P['til']['v'],'til_s':P['til']['s'],'til_usd':usd(P['til']['v'])}
 f=lambda s: s.format(**F)
 EXTRA_CSS='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}'
+GUIDE='<p class=alt><a href="../american-visitors/index.html">Guide for American cruise passengers</a></p>'
 def page(p):
     url=f"{base}/cruise/{p['slug']}/"
     rows=''.join(f"<tr><td>{e(lbl)}</td><td class=n>£{P[i]['v']}<small>approx. ${usd(P[i]['v'])}</small></td><td class=n>£{P[i]['s']}<small>approx. ${usd(P[i]['s'])}</small></td></tr>" for i,lbl in p['routes'])
-    faq=''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p></details>" for q,a in p['faq'])
+    # an answer may be followed by a link: (question, answer[, (text, address)])
+    faq=''.join(f"<details><summary>{e(f(q))}</summary><p>{e(f(a))}</p>"+''.join(f'<p class=alt><a href="{to}">{e(t)}</a></p>' for t,to in more)+"</details>" for q,a,*more in p['faq'])
     ld={"@context":"https://schema.org","@graph":[
       {"@type":"Service","name":p['h1'],"provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":[p['name'],"London"],
        "offers":[{"@type":"Offer","name":lbl,"price":P[i]['v'],"priceCurrency":"GBP"} for i,lbl in p['routes']]},
-      {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":f(q),"acceptedAnswer":{"@type":"Answer","text":f(a)}} for q,a in p['faq']]},
+      {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":f(q),"acceptedAnswer":{"@type":"Answer","text":f(a)}} for q,a,*_ in p['faq']]},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base+"/"},{"@type":"ListItem","position":2,"name":"Cruise transfers","item":base+"/cruise/"},{"@type":"ListItem","position":3,"name":p['name'],"item":url}]}]}
     others=''.join(f'<a href="../{q["slug"]}/index.html">{q["name"]}</a>' for q in PORTS if q is not p)
     mark=co['brand'].get('mark','')
@@ -68,7 +70,7 @@ def page(p):
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>
 <p><a class=btn href="{contact.href(msg)}">Book by email</a></p>{contact.address()}
-<div class=portnav>Other ports: {others}</div></section>
+<div class=portnav>Other ports: {others}</div>{GUIDE}</section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
     cards=''.join(f'<div class=card><h3>{q["name"]}</h3><p>{e(f(q["desc"]))}</p><p><a href="{q["slug"]}/index.html">See {q["name"]} prices →</a></p></div>' for q in PORTS)
@@ -77,7 +79,7 @@ def hub():
 <link rel="canonical" href="{base}/cruise/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/cruise/')}</header>
 <div class=hero><div class=kicker>Cruise transfers</div><h1>Ship to door, in London</h1><p class=sub>Private Mercedes V-Class transfers from the cruise ports serving London, with your ship tracked and your luggage handled.</p></div>
-<section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
+<section><div class=cards>{cards}</div><p class=alt><a href="southampton-to-heathrow/index.html">Southampton to Heathrow</a></p><p class=alt><a href="american-visitors/index.html">Guide for American cruise passengers</a></p></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'cruise'
 for p in PORTS:
     d=out/p['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(p))
