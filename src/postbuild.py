@@ -1,6 +1,8 @@
 """Cross-cutting finish: brand (tokens, self-hosted fonts, logo lock-up, icons, manifest), legal links in every footer,
 form consent line. Run last. Brand files come from brand/ (vendored kit); see brand/README.md."""
-import pathlib, re, shutil, json, os
+import pathlib, re, shutil, json, os, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from quote_section import ROLL_DIR  # where the homepage quote looks for its car pictures
 R=pathlib.Path(__file__).resolve().parent.parent; D=R/'docs'; K=R/'brand'
 co=json.load(open(R/'data/company.json')); b=co['brand']; base=co['domain'].rstrip('/')
 ct=json.load(open(R/'data/content.json'))  # ui_* strings: skip link, consent line, footer links
@@ -19,6 +21,9 @@ assert logo.startswith('<svg ') and 'c2pa' not in logo, 'header logo layout chan
 logo=logo.replace('<svg ', f'<svg role="img" aria-label="{b["logo_alt"]}" width="184" height="40" ', 1)
 (D/'brand').mkdir(exist_ok=True)
 shutil.rmtree(D/'brand/logo', ignore_errors=True)
+# The cars in the quote's cards (roll.js). The folder is named after the pictures; old ones are removed.
+shutil.rmtree(D/'brand/roll', ignore_errors=True); (D/ROLL_DIR).mkdir(parents=True)
+for f in (K/'roll').glob('*.webp'): shutil.copy(f, D/ROLL_DIR/f.name)
 # Hero cars: off until real photos exist (brand/cars/README.md). Off = nothing under docs/brand/cars ships.
 CARS=b['cars']['enabled']; shutil.rmtree(D/'brand/cars', ignore_errors=True)
 if CARS:

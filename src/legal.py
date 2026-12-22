@@ -25,6 +25,7 @@ PRIVACY=f"""<h1>Privacy notice</h1><p class=sub>Last updated 22 December 2026. T
 <h2>Your rights</h2><p>You can ask us for a copy of your information, to correct it, to delete it, to restrict or object to how we use it, or to receive it in a portable format. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; we reply within one month.</p>
 <p>If you are unhappy with how we handle your information, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
 <h2>This website</h2><p>This website does not use cookies, analytics or advertising trackers. Fonts are served from our own site. {FORM_USE}</p>
+<p>Car pictures: the S-Class 3D model by SipanBareyan and the V-Class 3D model by Car2022, both on Sketchfab, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified.</p>
 <h2>Company details</h2>{COMPANY}"""
 TERMS=f"""<h1>Booking terms</h1><p class=sub>Last updated 22 December 2026. These terms apply to every journey booked with {NAME}. By confirming a booking you agree to them.</p>
 <h2>1. Bookings</h2><p>A booking is confirmed only when we send you a written confirmation, by email or by message, with the date, time, route, vehicle and price. Please check it and tell us straight away if anything is wrong.</p>

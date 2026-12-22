@@ -257,12 +257,12 @@ test.describe('quote', () => {
     await expect(page.locator('#qtime')).toHaveText(t.add_time);
   });
 
-  test('the car names line up across the cards, at 16px on the narrowest phones', async ({ page }) => {
+  test('the car names line up across the cards: a row on wide screens, stacked on phones, 16px on the narrowest', async ({ page }) => {
     await setJourney(page, { from: 'lhr', to: 'london' });
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 800 });
-      const names = await page.locator('#bf .vname').evaluateAll((ns) => ns.map((n) => [Math.round(n.getBoundingClientRect().top), getComputedStyle(n).fontSize]));
-      expect(new Set(names.map((n) => n[0])).size, `tops at ${width}px`).toBe(1);
+      const names = await page.locator('#bf .vname').evaluateAll((ns) => ns.map((n) => [Math.round(n.getBoundingClientRect().top), getComputedStyle(n).fontSize, Math.round(n.getBoundingClientRect().left)]));
+      expect(new Set(names.map((n) => n[width > 860 ? 0 : 2])).size, `${width > 860 ? 'tops' : 'left edges'} at ${width}px`).toBe(1);
       if (width === 320) expect(names.map((n) => n[1])).toEqual(['16px', '16px']);
     }
   });

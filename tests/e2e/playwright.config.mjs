@@ -7,8 +7,8 @@ const CI = process.env.CI === 'true';
 // iPhone screens (most of the site's visitors): the iPhone user agent, touch, mobile viewport rules and DPR 3. Chromium
 // everywhere; WebKit (Safari's engine) too in CI, where its system libraries are installed.
 const IPHONE = { isMobile: true, hasTouch: true, deviceScaleFactor: 3, userAgent: devices['iPhone 15'].userAgent };
-// On WebKit, only what Safari users touch: phone layout, booking form, quote, brand and header.
-const WEBKIT_SPECS = /(phone|booking|quote|brand)\.spec\.mjs$/;
+// On WebKit, only what Safari users touch: phone layout, booking form, quote and its cars, brand and header.
+const WEBKIT_SPECS = /(phone|booking|quote|brand|cars)\.spec\.mjs$/;
 const PHONES = [['iphone-se', 375, 667], ['iphone-15', 393, 852]];
 const iphones = PHONES.flatMap(([name, width, height]) => [
   { name, use: { ...IPHONE, viewport: { width, height } } },
