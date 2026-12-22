@@ -1,5 +1,6 @@
 // Internal links, anchors and assets resolve; every page has the same menu with its section marked; the menu and the
 // language switch go where they say.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { sitemapPaths, langOf, LIVE_BASE, blockExternal } from './helpers.mjs';
 
@@ -9,7 +10,10 @@ const SOURCES = ['https://www.gov.uk/eta', 'https://www.princess.com/faq/pre-cru
   'https://www.which.co.uk/reviews/child-car-seats/article/child-car-seat-laws-uk-and-abroad',
   'https://www.gov.uk/child-car-seats-the-rules/when-a-child-can-travel-without-a-car-seat',
   'https://www.windsor.gov.uk/things-to-do/windsor-castle-p43983s',
-  'https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/'];
+  'https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/',
+  'https://www.londontoolkit.com/v1/travel/southampton_cruise_shuttles.htm', 'https://www.southernrailway.com/journey/london-terminals-to-southampton',
+  // the airport facts (data/airports.json)
+  ...Object.values(JSON.parse(readFileSync(new URL('../../data/airports.json', import.meta.url), 'utf8'))).flatMap((a) => (a.sources ?? []).map(([, url]) => url))];
 
 test.describe('links and assets', () => {
   test.skip(({ viewport }) => viewport.width < 1000, 'link resolution does not depend on the screen size');

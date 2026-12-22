@@ -21,6 +21,7 @@
   "title": "Cruise port transfers to London | Black Crown",
   "desc": "Fixed Mercedes V-Class cruise transfers to central London: Southampton £{sou.v}, Dover £{dov.v}, Tilbury £{til.v}. Ship tracking, room for 7 large cases."
  },
+ "/cruise/southampton-to-london/": {"title": "Southampton cruise port to London: 4 ways | Black Crown", "desc": "Train, coach, shared shuttle or private car from Southampton cruise port to London: times, luggage and who each suits. Private V-Class £{sou.v} per car."},
  "/cruise/southampton-to-heathrow/": {
   "title": "Southampton to Heathrow cruise transfers | Black Crown",
   "desc": "Southampton cruise terminal to Heathrow: £{sou-lhr.v} per Mercedes V-Class (≈ ${usd(sou-lhr.v)}), about 1 h 30. Fixed price, ship tracking, luggage help."

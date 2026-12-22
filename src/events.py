@@ -1,6 +1,6 @@
 """Event package pages -> docs/events/<slug>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, extras, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 EV,ES=P['event']['v'],P['event']['s']; HV,HS=P['half']['v'],P['half']['s']; DV,DS=P['day']['v'],P['day']['s']
@@ -65,7 +65,7 @@ def hub():
 <link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/events/')}</header>
 <div class=hero><div class=kicker>Events 2027</div><h1>The British summer, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event day from £{EV} in a V-Class.</p></div>
-<section><div class=cards>{cards}</div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
+<section><div class=cards>{cards}</div></section>{extras.questions('events','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'events'
 for ev in EVENTS:
     d=out/ev['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(ev))

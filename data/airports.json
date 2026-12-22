@@ -1,0 +1,209 @@
+{
+ "_note": "What a passenger needs to know at each airport, in EN, PT and ES. Every changeable fact has its source; checked on the date below. No amounts of money here: prices live in prices.json.",
+ "checked": "2026-12-22",
+ "heathrow": {
+  "sources": [
+   [
+    "Heathrow",
+    "https://www.heathrow.com/dropoff"
+   ]
+  ],
+  "en": [
+   "Cars can't collect passengers on Heathrow's forecourts. Your chauffeur parks in Terminal Parking, meets you inside arrivals and walks you to the car.",
+   "Heathrow has four passenger terminals: 2, 3, 4 and 5. Send your flight number and we go to the right one.",
+   "Flying home? Cars can stop for 10 minutes at the drop-off area, so have passports and cases ready to unload."
+  ],
+  "pt": [
+   "Em Heathrow não é permitido recolher passageiros em frente aos terminais. O motorista estaciona no parque do terminal, espera por si nas chegadas e acompanha-o até ao carro.",
+   "Heathrow tem quatro terminais de passageiros: 2, 3, 4 e 5. Envie-nos o número do voo e vamos ao terminal certo.",
+   "No regresso, os carros só podem parar 10 minutos na zona de largada. Tenha os passaportes e as malas à mão."
+  ],
+  "es": [
+   "En Heathrow no se puede recoger a pasajeros delante de las terminales. El chófer aparca en el parking de la terminal, le espera en llegadas y le acompaña hasta el coche.",
+   "Heathrow tiene cuatro terminales de pasajeros: 2, 3, 4 y 5. Envíenos el número de vuelo y vamos a la terminal correcta.",
+   "A la vuelta, los coches solo pueden parar 10 minutos en la zona de bajada. Tenga a mano los pasaportes y las maletas."
+  ]
+ },
+ "gatwick": {
+  "sources": [
+   [
+    "Gatwick: pick-up",
+    "https://www.gatwickairport.com/transport-options/pick-up.html"
+   ],
+   [
+    "Gatwick: drop-off",
+    "https://www.gatwickairport.com/transport-options/drop-off.html"
+   ]
+  ],
+  "en": [
+   "Gatwick has two terminals, North and South, each with its own arrivals hall. Send your flight number and we go to the right one.",
+   "Pick-ups are made from the Short Stay car parks, a few minutes' walk from each terminal. Your chauffeur meets you inside and helps with the cases.",
+   "Joining a ship at Southampton or Dover? You don't have to go through London. Email us for a price from Gatwick to the port."
+  ],
+  "pt": [
+   "Gatwick tem dois terminais, Norte e Sul, cada um com as suas chegadas. Envie-nos o número do voo e vamos ao terminal certo.",
+   "As recolhas fazem-se nos parques Short Stay, a poucos minutos a pé de cada terminal. O motorista espera por si nas chegadas e ajuda com as malas.",
+   "Vai embarcar em Southampton ou Dover? Não precisa de passar por Londres. Peça-nos por email o preço de Gatwick até ao porto."
+  ],
+  "es": [
+   "Gatwick tiene dos terminales, Norte y Sur, cada una con su zona de llegadas. Envíenos el número de vuelo y vamos a la terminal correcta.",
+   "Las recogidas se hacen en los aparcamientos Short Stay, a pocos minutos a pie de cada terminal. El chófer le espera en llegadas y le ayuda con las maletas.",
+   "¿Embarca en Southampton o Dover? No hace falta pasar por Londres. Pídanos por email el precio de Gatwick al puerto."
+  ]
+ },
+ "stansted": {
+  "sources": [
+   [
+    "Stansted",
+    "https://www.stanstedairport.com/getting-to-and-from/pick-up-and-drop-off/"
+   ]
+  ],
+  "en": [
+   "Stansted has one terminal. Your chauffeur parks in a Short Stay car park and comes inside to meet you.",
+   "The airport is north-east of London, in Essex. For Cambridge or another address outside central London, email us for a price.",
+   "Travelling as a family or group? A V-Class keeps up to six people and seven large cases in one car."
+  ],
+  "pt": [
+   "Stansted tem um só terminal. O motorista estaciona num parque Short Stay e entra para o receber.",
+   "O aeroporto fica a nordeste de Londres, em Essex. Para Cambridge ou outra morada fora do centro, peça-nos o preço por email.",
+   "Viaja em família ou em grupo? Uma Classe V leva até seis pessoas e sete malas grandes no mesmo carro."
+  ],
+  "es": [
+   "Stansted tiene una sola terminal. El chófer aparca en un aparcamiento Short Stay y entra a recibirle.",
+   "El aeropuerto está al noreste de Londres, en Essex. Para Cambridge u otra dirección fuera del centro, pídanos el precio por email.",
+   "¿Viaja en familia o en grupo? Una Clase V lleva hasta seis personas y siete maletas grandes en el mismo coche."
+  ]
+ },
+ "luton": {
+  "sources": [
+   [
+    "London Luton Airport",
+    "https://www.london-luton.co.uk/parking/terminal-car-park-1"
+   ]
+  ],
+  "en": [
+   "Terminal Car Park 1 is about a 4-minute walk from the terminal, so it is a short way to the car with your cases.",
+   "Flying privately? Luton's private-jet terminals are separate from the main one. Tell us which handler you are using.",
+   "The airport is north of London, in Bedfordshire. For an address outside central London, email us for a price."
+  ],
+  "pt": [
+   "O Terminal Car Park 1 fica a cerca de 4 minutos a pé do terminal, por isso o caminho até ao carro com as malas é curto.",
+   "Voa em jato privado? Os terminais privados de Luton são separados do principal. Diga-nos que empresa o recebe.",
+   "O aeroporto fica a norte de Londres, em Bedfordshire. Para uma morada fora do centro, peça-nos o preço por email."
+  ],
+  "es": [
+   "El Terminal Car Park 1 está a unos 4 minutos a pie de la terminal, así que el camino al coche con las maletas es corto.",
+   "¿Vuela en jet privado? Las terminales privadas de Luton están separadas de la principal. Díganos qué empresa le atiende.",
+   "El aeropuerto está al norte de Londres, en Bedfordshire. Para una dirección fuera del centro, pídanos el precio por email."
+  ]
+ },
+ "london-city": {
+  "sources": [
+   [
+    "The Business Travel Magazine, August 2026",
+    "https://thebusinesstravelmag.com/government-rejects-london-citys-plans-for-saturday-afternoon-flights/"
+   ]
+  ],
+  "en": [
+   "London City closes at 12:30 on Saturdays and reopens on Sunday. If you need a Saturday evening flight, look at Heathrow or Gatwick.",
+   "It has one small terminal in east London, so the way from the aircraft to the car is short.",
+   "Alone or in a pair with light luggage? An S-Class takes up to three passengers."
+  ],
+  "pt": [
+   "London City fecha às 12:30 de sábado e reabre no domingo. Se precisa de voar ao sábado à noite, veja Heathrow ou Gatwick.",
+   "Tem um só terminal, pequeno, no leste de Londres, por isso o caminho do avião até ao carro é curto.",
+   "Viaja sozinho ou a dois, com pouca bagagem? Uma Classe S leva até três passageiros."
+  ],
+  "es": [
+   "London City cierra a las 12:30 del sábado y reabre el domingo. Si necesita volar el sábado por la noche, mire Heathrow o Gatwick.",
+   "Tiene una sola terminal, pequeña, en el este de Londres, así que el camino del avión al coche es corto.",
+   "¿Viaja solo o en pareja, con poco equipaje? Una Clase S lleva hasta tres pasajeros."
+  ]
+ },
+ "st-pancras": {
+  "sources": [
+   [
+    "Network Rail",
+    "https://www.networkrail.co.uk/wp-content/uploads/2022/11/London-St-Pancras-accessible-station-guide.pdf"
+   ]
+  ],
+  "en": [
+   "Eurostar trains arrive on the upper level. The arrivals doors are one level down, and that is where your chauffeur waits.",
+   "The station's pick-up and drop-off point is on Pancras Road.",
+   "Changing for a flight or a cruise? We can take you from St Pancras to any London airport or cruise port. Email us for a price."
+  ],
+  "pt": [
+   "Os comboios Eurostar chegam ao piso superior. A saída das chegadas fica um piso abaixo, e é aí que o motorista espera.",
+   "O ponto de recolha e largada da estação fica em Pancras Road.",
+   "Segue para um voo ou um cruzeiro? Levamo-lo de St Pancras a qualquer aeroporto de Londres ou porto de cruzeiros. Peça-nos o preço por email."
+  ],
+  "es": [
+   "Los trenes Eurostar llegan a la planta superior. La salida de llegadas está una planta más abajo, y ahí le espera el chófer.",
+   "El punto de recogida y bajada de la estación está en Pancras Road.",
+   "¿Sigue viaje en avión o en crucero? Le llevamos de St Pancras a cualquier aeropuerto de Londres o puerto de cruceros. Pídanos el precio por email."
+  ]
+ },
+ "farnborough": {
+  "sources": [
+   [
+    "Rushmoor Borough Council",
+    "https://www.rushmoor.gov.uk/planning-and-building-control/farnborough-airport/farnborough-airport-operating-hours-and-complaints/"
+   ]
+  ],
+  "en": [
+   "Flights operate from 7am to 10pm on weekdays, and from 8am to 8pm at weekends and on bank holidays. There is no flying on Christmas Day or Boxing Day.",
+   "If your slot moves, send us the new time. We plan the car around the aircraft, not the first schedule.",
+   "Farnborough is in Hampshire, south-west of London. For Ascot, Windsor or an address outside London, email us for a price."
+  ],
+  "pt": [
+   "Há voos das 7:00 às 22:00 nos dias úteis e das 8:00 às 20:00 aos fins de semana e feriados. Não há voos a 25 e 26 de dezembro.",
+   "Se o slot mudar, envie-nos a nova hora. Planeamos o carro em função do avião, não do primeiro horário.",
+   "Farnborough fica em Hampshire, a sudoeste de Londres. Para Ascot, Windsor ou uma morada fora de Londres, peça-nos o preço por email."
+  ],
+  "es": [
+   "Hay vuelos de 7:00 a 22:00 los días laborables y de 8:00 a 20:00 los fines de semana y festivos. No hay vuelos el 25 ni el 26 de diciembre.",
+   "Si cambia el slot, envíenos la nueva hora. Planificamos el coche según el avión, no según el primer horario.",
+   "Farnborough está en Hampshire, al suroeste de Londres. Para Ascot, Windsor o una dirección fuera de Londres, pídanos el precio por email."
+  ]
+ },
+ "biggin-hill": {
+  "sources": [
+   [
+    "London Biggin Hill Airport",
+    "https://bigginhillairport.com/"
+   ]
+  ],
+  "en": [
+   "The airport opens from 06:30 to 23:00 on weekdays, and from 08:00 to 22:00 at weekends and on public holidays.",
+   "A helicopter shuttle links Biggin Hill with the London Heliport in Battersea. If you take it, ask us for a car from Battersea instead.",
+   "Biggin Hill is in the south-east of London, so Canary Wharf and the City are on your side of town."
+  ],
+  "pt": [
+   "O aeroporto abre das 6:30 às 23:00 nos dias úteis e das 8:00 às 22:00 aos fins de semana e feriados.",
+   "Há um serviço de helicóptero entre Biggin Hill e o London Heliport, em Battersea. Se o usar, peça-nos o carro a partir de Battersea.",
+   "Biggin Hill fica no sudeste de Londres, do mesmo lado da cidade que Canary Wharf e a City."
+  ],
+  "es": [
+   "El aeropuerto abre de 6:30 a 23:00 los días laborables y de 8:00 a 22:00 los fines de semana y festivos.",
+   "Hay un servicio de helicóptero entre Biggin Hill y el London Heliport, en Battersea. Si lo utiliza, pídanos el coche desde Battersea.",
+   "Biggin Hill está en el sureste de Londres, en el mismo lado de la ciudad que Canary Wharf y la City."
+  ]
+ },
+ "ui": {
+  "en": {
+   "h": "Arriving at {n}",
+   "checked": "Checked 22 December 2026. Rules and opening times can change. Source:",
+   "night": "Night journeys (23:00 to 05:00) carry a supplement."
+  },
+  "pt": {
+   "h": "À chegada a {n}",
+   "checked": "Verificado a 22 de dezembro de 2026. As regras e os horários podem mudar. Fonte:",
+   "night": "Os percursos noturnos (23:00 às 05:00) têm um suplemento."
+  },
+  "es": {
+   "h": "Al llegar a {n}",
+   "checked": "Comprobado el 22 de diciembre de 2026. Las normas y los horarios pueden cambiar. Fuente:",
+   "night": "Los trayectos nocturnos (23:00 a 05:00) llevan un suplemento."
+  }
+ }
+}

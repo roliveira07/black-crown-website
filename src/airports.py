@@ -1,6 +1,6 @@
 """Airport, rail and private-aviation landing pages -> docs/airports/<slug>/index.html"""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, extras, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 A=[
@@ -47,7 +47,7 @@ def page(a):
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {seo.head('/airports/'+a['slug']+'/')}
-<link rel="canonical" href="{url}"><link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}}</style>
+<link rel="canonical" href="{url}"><link rel="stylesheet" href="../../styles.css"><style>.crumb{{font-size:13px;opacity:.7;margin-top:8px}}.crumb a{{color:inherit}}.portnav{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}.portnav a{{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}}{extras.SRC_CSS}</style>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/airports/'+a['slug']+'/')}</header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Airports</a> › {e(a['name'])}</div>
@@ -55,17 +55,18 @@ def page(a):
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
 <div class=trust>{''.join(f'<div>✓ {e(t)}</div>' for t in trust)}</div>
 <section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr></table></div>
-<p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote.</p></section>
+<p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote. {extras.night('en')}</p></section>
+{extras.arriving(a['slug'],a['name'],'en')}
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>
 <section id=book><h2>Book</h2><p>Send your date, time, flight or train number, passengers and luggage, and destination.</p><p><a class=btn href="{contact.href(msg)}">Book by email</a></p>{contact.address()}{CRUISE if a['slug']=='heathrow' else ''}<p class=alt><a href="../../index.html#book">or use the booking form</a></p><div class=portnav>Other airports: {others}</div></section>
 <footer>© {co['name']} · {e(co['licence'])} · {e(build.ct['en']['footer'])}</footer></div></body></html>"""
 def hub():
-    rows=''.join(f'<tr><td><a href="{a["slug"]}/index.html">{e(a["name"])}</a></td><td class=n>£{P[a["rid"]]["v"]}</td><td class=n>£{P[a["rid"]]["s"]}</td></tr>' for a in A)
+    rows=''.join(f'<tr><td><a href="{a["slug"]}/index.html">{e(a["name"])}</a>{extras.time(a["rid"],"en")}</td><td class=n>£{P[a["rid"]]["v"]}</td><td class=n>£{P[a["rid"]]["s"]}</td></tr>' for a in A)
     mark=co['brand'].get('mark','')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/airports/')}<link rel="canonical" href="{base}/airports/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/airports/')}</header>
 <div class=hero><div class=kicker>Airports, rail and private jets</div><h1>London airport chauffeur prices</h1><p class=sub>Fixed, all-inclusive prices to central London. Flight tracking and meet and greet as standard.</p></div>
-<section><div class=tw><table><tr><th>From</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
+<section><div class=tw><table><tr><th>From</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>{extras.questions('airports','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'airports'
 for a in A: d=out/a['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(a))
 (out/'index.html').write_text(hub())

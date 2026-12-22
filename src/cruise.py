@@ -1,6 +1,6 @@
 """Cruise port landing pages -> docs/cruise/<port>/index.html. Run after build.py."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, extras, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 PORTS=[
@@ -10,7 +10,7 @@ PORTS=[
   terminals=['City Cruise Terminal (Berth 101, Western Docks)','Horizon Cruise Terminal (Berth 102, Western Docks)','Mayflower Cruise Terminal (Berth 106, Western Docks)','Ocean Cruise Terminal (Berth 46, Eastern Docks)','QEII Cruise Terminal (Berth 38/39, Eastern Docks)'],
   routes=[('sou','Southampton ↔ central London'),('sou-lhr','Southampton ↔ Heathrow'),('sou-tour','Southampton ↔ London via Stonehenge or Windsor (up to 2 h stop)')],
   time='About 2 hours to central London and 1 h 30 to Heathrow, depending on traffic.',
-  faq=[('How much is a private transfer from Southampton cruise terminal to London?','A Mercedes V-Class from any Southampton cruise terminal to central London is £{sou} fixed (about ${sou_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{sou_s}.'),
+  faq=[('How much is a private transfer from Southampton cruise terminal to London?','A Mercedes V-Class from any Southampton cruise terminal to central London is £{sou} fixed (about ${sou_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{sou_s}.',('Southampton to London: every way compared','../southampton-to-london/index.html')),
        ('Can we go straight from the ship to Heathrow?','Yes. Southampton to Heathrow is £{soulhr} in a V-Class. We plan the pickup around your disembarkation time and your flight.',('Southampton to Heathrow: price and flight timing','../southampton-to-heathrow/index.html')),
        ('Can we stop at Stonehenge or Windsor Castle on the way?','Yes, on the way to central London: £{tour} in a V-Class, with up to 2 hours there. Windsor Castle is closed Tuesdays and Wednesdays (checked December 2026; confirm before you book); 2 hours is tight for it. Book castle or Stonehenge tickets ahead; they are not included. Other routes are quoted by email.'),
        ('Which terminal will you meet us at?','Any of the five: City, Horizon, Mayflower, Ocean or QEII. Send us your ship name and date and we check the terminal and track the ship.'),
@@ -79,7 +79,8 @@ def hub():
 <link rel="canonical" href="{base}/cruise/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/cruise/')}</header>
 <div class=hero><div class=kicker>Cruise transfers</div><h1>Ship to door, in London</h1><p class=sub>Private Mercedes V-Class transfers from the cruise ports serving London, with your ship tracked and your luggage handled.</p></div>
-<section><div class=cards>{cards}</div><p class=alt><a href="southampton-to-heathrow/index.html">Southampton to Heathrow</a></p><p class=alt><a href="american-visitors/index.html">Guide for American cruise passengers</a></p></section><footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
+{extras.ports('en',[(q['slug']+'/index.html',q['name'],q['routes'][0][0]) for q in PORTS])}
+<section><div class=cards>{cards}</div><p class=alt><a href="southampton-to-london/index.html">Southampton to London: train, coach, shuttle or car</a></p><p class=alt><a href="southampton-to-heathrow/index.html">Southampton to Heathrow</a></p><p class=alt><a href="american-visitors/index.html">Guide for American cruise passengers</a></p></section>{extras.questions('cruise','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'cruise'
 for p in PORTS:
     d=out/p['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(p))

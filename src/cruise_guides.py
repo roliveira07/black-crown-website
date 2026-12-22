@@ -1,4 +1,4 @@
-"""Two English guides for American cruise passengers -> docs/cruise/<slug>/index.html. Run after cruise.py.
+"""Three English guides for cruise passengers -> docs/cruise/<slug>/index.html. Run after cruise.py.
 English only, so no language alternates. Facts were checked on 22 December 2026; each page cites its sources.
 Amounts in the copy are placeholders filled from data/prices.json: {sou.v} a price, {usd(sou.v)} in dollars.
 Links are written [label](address), our own pages as '/cruise/dover/'."""
@@ -186,7 +186,60 @@ AMERICANS = dict(
          'Prices in GBP; USD approximate.',
     service=None,
 )
-PAGES = [HEATHROW, AMERICANS]
+# ---------- Southampton to London, every way
+TOOLKIT = 'https://www.londontoolkit.com/v1/travel/southampton_cruise_shuttles.htm'
+SOUTHERN = 'https://www.southernrailway.com/journey/london-terminals-to-southampton'
+MSG_LONDON = ('Cruise transfer request (Southampton to London):\nShip:\nDate:\nPassengers & suitcases:\nHotel or address:')
+OPTIONS = dict(
+    slug='southampton-to-london', crumb='Southampton to London',
+    h1='How to get from Southampton cruise port to London',
+    intro='There are four ways: train, coach, shared shuttle or private car. The coach is usually the cheapest. The train itself is the '
+          'quickest, but it leaves from the city, not the ship. A private car goes from your terminal to your hotel door.',
+    sections=[
+        section('The four ways compared',
+                table('ways', ['Way', 'Time', 'From and to'],
+                      [('Train', 'from about 1 h 20, plus a taxi', 'Southampton Central to London Waterloo'),
+                       ('National Express coach', 'about 2 hours at the fastest, plus a taxi', 'Southampton coach station to Victoria Coach Station'),
+                       ('Shared cruise shuttle', 'leaves the port at 8:30am, London from about 10:30am', 'The port to one of three central hotels'),
+                       ('Private car', 'about 2 hours, depending on traffic', 'Your terminal to your door')])
+                + p(f'Train, coach and shuttle details come from [London Toolkit]({TOOLKIT}). Timetables change, so check before you book.')),
+        section('When the train makes sense',
+                p('You travel light and your hotel is near Waterloo. The station is not at the port: '
+                  f'[a short taxi ride]({SOUTHERN}) links Southampton Central with the cruise terminals. The trains have no luggage car, so '
+                  'you lift your own cases on and off. The quickest trains go to Waterloo. Those to Victoria take about an hour longer.')),
+        section('When the coach makes sense',
+                p('Price matters most and you have one or two medium cases each. You need a taxi from the ship to the coach station, and '
+                  'another from Victoria Coach Station if your hotel is not close by. Extra luggage costs more.')),
+        section('When a shared shuttle makes sense',
+                p('Your ship docks early and you have one large case each. It leaves from the port at a set time and stops at set hotels, '
+                  'not at your door.')),
+        section('When a private car makes sense',
+                p('You are a family or a group, you have a lot of luggage, or you want to go straight to your door. One Mercedes V-Class takes '
+                  'up to 6 passengers and 7 large cases for £{sou.v} (≈ ${usd(sou.v)}). That is per car, so the cost for each person falls as '
+                  'your group grows. For one or two people, the train or coach will cost less.',
+                  'An S-Class, for up to 3 passengers, is £{sou.s} (≈ ${usd(sou.s)}). Night journeys (23:00 to 05:00) carry a supplement.')
+                + button('Email us your ship and hotel', MSG_LONDON)),
+    ],
+    faq_h='Questions cruise passengers ask',
+    faq=[('Can a private car collect us at the cruise terminal?',
+          'Yes. Send us your ship and date, and we meet you at the terminal it uses: City, Horizon, Mayflower, Ocean or QEII.'),
+         ('How far is Southampton from London?',
+          'About 80 miles. By car it takes about 2 hours to central London, depending on traffic.'),
+         ('Can we see Stonehenge or Windsor on the way?',
+          'By private car, yes. Southampton to central London with up to 2 hours at Stonehenge or Windsor is £{sou-tour.v} in a V-Class '
+          '(≈ ${usd(sou-tour.v)}). Entry tickets are not included.'),
+         ('We are flying home. Should we go through London?',
+          'No need. We drive from Southampton straight to Heathrow for £{sou-lhr.v} in a V-Class (≈ ${usd(sou-lhr.v)}).'),
+         ('Do these ways work in the other direction, London to the ship?',
+          'Yes. Our fixed price is the same from central London to your cruise terminal. Check the outbound times for the train, coach '
+          'and shuttle, because they differ.')],
+    after='',
+    links=['[Southampton cruise transfers and prices](/cruise/southampton/)', '[Southampton to Heathrow](/cruise/southampton-to-heathrow/)',
+           '[Guide for American cruise passengers](/cruise/american-visitors/)', '[Booking terms](/legal/terms/)'],
+    note=f'Facts checked 22 December 2026. Sources: [London Toolkit]({TOOLKIT}) and [Southern]({SOUTHERN}). Prices in GBP; USD approximate.',
+    service=('sou', 'Southampton ↔ central London', ['Southampton', 'London']),
+)
+PAGES = [HEATHROW, AMERICANS, OPTIONS]
 
 CSS = ('.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}'
        'ul.more{list-style:none;padding:0;margin:0}.more a{display:inline-block;padding:10px 0;min-height:44px}'

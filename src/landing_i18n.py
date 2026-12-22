@@ -1,6 +1,6 @@
 """PT and ES versions of the cruise, event and airport pages -> docs/{pt,es}/{cruise,events,airports}/..."""
 import json, html, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, extras, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
 usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 EV,ES_=P['event']['v'],P['event']['s']
@@ -51,7 +51,7 @@ APT={'pt':dict(h1_air='Motorista de {n} para o centro de Londres',h1_rail='Motor
   in_air='Su chófer sigue el vuelo, le espera en llegadas con un cartel con su nombre y le lleva directamente al hotel en una Mercedes con espacio para todo el equipaje.',in_rail='¿Llega en el Eurostar con equipaje? Su chófer le espera a la salida de llegadas del Eurostar y le lleva directamente al hotel.',in_priv='Transporte discreto y puntual para pasajeros de jets privados. El chófer conoce la matrícula y el slot de llegada, y el coche le espera al salir de la terminal.',
   q1='¿Cuánto cuesta un chófer de {n} al centro de Londres?',a1='Una Mercedes Clase V de {n} al centro de Londres cuesta £{v}, precio fijo, para hasta 6 pasajeros y 7 maletas grandes. Una Clase S para hasta 3 cuesta £{s}. Aparcamiento, tasas, recepción y tiempo de espera incluidos.',
   q2='¿Y si mi vuelo se retrasa?',a2='Seguimos el vuelo y ajustamos la recogida sin coste. Tiene 60 minutos de espera gratis desde el aterrizaje.',q3='¿Firman acuerdos de confidencialidad (NDA)?',a3='Sí. La discreción es la norma, y firmamos un NDA bajo petición.')}
-CSS_X='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}'
+CSS_X='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}'+extras.SRC_CSS
 def shell(L,up,canon,body,ld=None,alt=None):
     u=UI[L]; mark=co['brand'].get('mark','')
     alts=''.join(f'<link rel="alternate" hreflang="{l}" href="{base}{p}">' for l,p in (alt or {}).items())
@@ -64,6 +64,10 @@ def rows(L,ids,custom=None):
 def table(L,ids): u=UI[L]; return f"<div class=tw><table><tr><th>{u['journey']}</th><th>{u['v']}</th><th>{u['s']}</th></tr>{rows(L,ids)}</table></div>"
 def faqhtml(qs): return ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in qs)
 def faqld(qs): return {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qs]}
+def service(L,name,areas,ids,label=None):
+    """The same Service data as the EN pages, in the page's language."""
+    return {"@type":"Service","name":name,"provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":areas,
+            "offers":[{"@type":"Offer","name":f"{label or P[i]['name'][L]} (Mercedes {UI[L][k].split(' (')[0]})","price":P[i][k],"priceCurrency":"GBP"} for i in ids for k in ('v','s')]}
 def crumb(L,up,sec,secname,name): u=UI[L]; return f'<div class=crumb><a href="{up}{L}/index.html">{u["home"]}</a> › <a href="{up}{L}/{sec}/index.html">{secname}</a> › {e(name)}</div>'
 def write(path,html_):
     p=R/'docs'/path; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(html_)
@@ -81,9 +85,9 @@ for L in ['pt','es']:
 <section><h2>{u['terms_h']} {n}</h2><ul class=list>{''.join(f'<li>{e(x)}</li>' for x in t['terminals'])}</ul></section><section><h2>{u['q']}</h2>{faqhtml(qs)}</section>
 <section id=book><h2>{u['book_h']}</h2><p>{u['book_p']}</p><p><a class=btn href="{contact.href(msg)}">{u['book_btn']}</a></p>{contact.address()}<div class=portnav>{u['others']}: {others}</div></section>"""
         alt={'en':f'/cruise/{slug}/','pt':f'/pt/cruise/{slug}/','es':f'/es/cruise/{slug}/'}
-        write(f'{L}/cruise/{slug}/index.html',shell(L,up,f'/{L}/cruise/{slug}/',body,{"@context":"https://schema.org","@graph":[faqld(qs)]},alt)); out.append(f'{L}/cruise/{slug}/')
+        write(f'{L}/cruise/{slug}/index.html',shell(L,up,f'/{L}/cruise/{slug}/',body,{"@context":"https://schema.org","@graph":[service(L,t['h1'],[n,'London'],CR_ROUTES[slug]),faqld(qs)]},alt)); out.append(f'{L}/cruise/{slug}/')
         cards+=f'<div class=card><h3>{n}</h3><p>{e(t["h1"])}</p><p><a href="{slug}/index.html">{u["see"]}</a></p></div>'
-    write(f'{L}/cruise/index.html',shell(L,'../../',f'/{L}/cruise/',f'<div class=hero><div class=kicker>{u["cruise_kick"]}</div><h1>{u["hub_c"]}</h1><p class=sub>{u["hub_c_p"]}</p></div><section><div class=cards>{cards}</div></section>',alt={'en':'/cruise/','pt':'/pt/cruise/','es':'/es/cruise/'})); out.append(f'{L}/cruise/')
+    write(f'{L}/cruise/index.html',shell(L,'../../',f'/{L}/cruise/',f'<div class=hero><div class=kicker>{u["cruise_kick"]}</div><h1>{u["hub_c"]}</h1><p class=sub>{u["hub_c_p"]}</p></div>{extras.ports(L,[(s+"/index.html",CR_NAME[s],CR_ROUTES[s][0]) for s in CR])}<section><div class=cards>{cards}</div></section>{extras.questions("cruise",L)}',alt={'en':'/cruise/','pt':'/pt/cruise/','es':'/es/cruise/'})); out.append(f'{L}/cruise/')
     # events
     cards=''
     for slug,(name,d) in EVT.items():
@@ -96,9 +100,9 @@ for L in ['pt','es']:
         body=f"""{crumb(L,up,'events',u['events'],n)}<div class=hero><div class=kicker>{e(t['dates'])}</div><h1>{e(h1)}</h1><p class=sub>{e(t['intro'])}</p><div class=btns><a class=btn href="{contact.href(msg)}">{u['reserve']}</a></div></div>
 <section><h2>{u['fixed']}</h2>{price}<p>{e(t['tip'].format(**FE))}</p></section><section><h2>{u['incl']}</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in t['incl'])}</ul><p>{u['venue']}: {e(t['venue'])}. {u['tickets']}</p></section>
 <section><h2>{u['q']}</h2>{faqhtml(qs)}</section><section id=book><h2>{u['reserve']}</h2><p>{u['reserve_p']}</p><p><a class=btn href="{contact.href(msg)}">{u['book_btn']}</a></p>{contact.address()}<div class=portnav>{u['others']}: {others}</div></section>"""
-        write(f'{L}/events/{slug}/index.html',shell(L,up,f'/{L}/events/{slug}/',body,{"@context":"https://schema.org","@graph":[faqld(qs)]},{'en':f'/events/{slug}/','pt':f'/pt/events/{slug}/','es':f'/es/events/{slug}/'})); out.append(f'{L}/events/{slug}/')
+        write(f'{L}/events/{slug}/index.html',shell(L,up,f'/{L}/events/{slug}/',body,{"@context":"https://schema.org","@graph":[service(L,h1,'London',['half','day'] if slug=='weddings' else ['event'],None if slug=='weddings' else n),faqld(qs)]},{'en':f'/events/{slug}/','pt':f'/pt/events/{slug}/','es':f'/es/events/{slug}/'})); out.append(f'{L}/events/{slug}/')
         cards+=f'<div class=card><h3>{e(n)}</h3><p>{e(t["dates"])}</p><p><a href="{slug}/index.html">{u["details"]}</a></p></div>'
-    write(f'{L}/events/index.html',shell(L,'../../',f'/{L}/events/',f'<div class=hero><div class=kicker>{u["events"]} 2027</div><h1>{u["hub_e"]}</h1><p class=sub>{u["hub_e_p"]}</p></div><section><div class=cards>{cards}</div></section>',alt={'en':'/events/','pt':'/pt/events/','es':'/es/events/'})); out.append(f'{L}/events/')
+    write(f'{L}/events/index.html',shell(L,'../../',f'/{L}/events/',f'<div class=hero><div class=kicker>{u["events"]} 2027</div><h1>{u["hub_e"]}</h1><p class=sub>{u["hub_e_p"]}</p></div><section><div class=cards>{cards}</div></section>{extras.questions("events",L)}',alt={'en':'/events/','pt':'/pt/events/','es':'/es/events/'})); out.append(f'{L}/events/')
     # airports
     T=APT[L]; trs=''
     for slug,rid,n,kind in AP:
@@ -109,11 +113,11 @@ for L in ['pt','es']:
         others=''.join(f'<a href="../{a[0]}/index.html">{a[2]}</a>' for a in AP if a[0]!=slug)
         msg=u["msg_airport"].format(n=n)
         body=f"""{crumb(L,up,'airports',u['airports'],n)}<div class=hero><div class=kicker>{n} · {u['fixed']}</div><h1>{e(h1)}</h1><p class=sub>{e(intro)}</p><div class=btns><a class=btn href="{contact.href(msg)}">{u['quote']}</a><a class="btn ghost" href="{up}{L}/index.html#book">{u['book']}</a></div></div>
-<div class=trust>{''.join(f'<div>✓ {e(x)}</div>' for x in TRUST[kind][L])}</div><section><h2>{u['fixed']}</h2>{table(L,[rid])}<p>{u['ap_per']}</p></section><section><h2>{u['q']}</h2>{faqhtml(qs)}</section>
+<div class=trust>{''.join(f'<div>✓ {e(x)}</div>' for x in TRUST[kind][L])}</div><section><h2>{u['fixed']}</h2>{table(L,[rid])}<p>{u['ap_per']} {extras.night(L)}</p></section>{extras.arriving(slug,n,L)}<section><h2>{u['q']}</h2>{faqhtml(qs)}</section>
 <section id=book><h2>{u['book']}</h2><p>{u['ap_book']}</p><p><a class=btn href="{contact.href(msg)}">{u['book_btn']}</a></p>{contact.address()}<div class=portnav>{u['others']}: {others}</div></section>"""
-        write(f'{L}/airports/{slug}/index.html',shell(L,up,f'/{L}/airports/{slug}/',body,{"@context":"https://schema.org","@graph":[faqld(qs)]},{'en':f'/airports/{slug}/','pt':f'/pt/airports/{slug}/','es':f'/es/airports/{slug}/'})); out.append(f'{L}/airports/{slug}/')
-        trs+=f'<tr><td><a href="{slug}/index.html">{n}</a></td><td class=n>£{v}</td><td class=n>£{s}</td></tr>'
-    write(f'{L}/airports/index.html',shell(L,'../../',f'/{L}/airports/',f'<div class=hero><div class=kicker>{u["airports"]}</div><h1>{u["hub_a"]}</h1><p class=sub>{u["hub_a_p"]}</p></div><section><div class=tw><table><tr><th>{u["from_"]}</th><th>{u["v"]}</th><th>{u["s"]}</th></tr>{trs}</table></div></section>',alt={'en':'/airports/','pt':'/pt/airports/','es':'/es/airports/'})); out.append(f'{L}/airports/')
+        write(f'{L}/airports/{slug}/index.html',shell(L,up,f'/{L}/airports/{slug}/',body,{"@context":"https://schema.org","@graph":[service(L,h1,[n,'London'],[rid]),faqld(qs)]},{'en':f'/airports/{slug}/','pt':f'/pt/airports/{slug}/','es':f'/es/airports/{slug}/'})); out.append(f'{L}/airports/{slug}/')
+        trs+=f'<tr><td><a href="{slug}/index.html">{n}</a>{extras.time(rid,L)}</td><td class=n>£{v}</td><td class=n>£{s}</td></tr>'
+    write(f'{L}/airports/index.html',shell(L,'../../',f'/{L}/airports/',f'<div class=hero><div class=kicker>{u["airports"]}</div><h1>{u["hub_a"]}</h1><p class=sub>{u["hub_a_p"]}</p></div><section><div class=tw><table><tr><th>{u["from_"]}</th><th>{u["v"]}</th><th>{u["s"]}</th></tr>{trs}</table></div></section>{extras.questions("airports",L)}',alt={'en':'/airports/','pt':'/pt/airports/','es':'/es/airports/'})); out.append(f'{L}/airports/')
     # link from the PT/ES homepage to the port pages
     hp=R/'docs'/L/'index.html'; h=hp.read_text()
     if 'class="btn ghost" href="cruise/index.html"' not in h:  # same link to the port prices as the EN homepage

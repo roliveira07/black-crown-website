@@ -1,0 +1,201 @@
+{
+ "_note": "Questions on the airports, cruise and events overview pages, EN/PT/ES. {lhr.v} is a price from prices.json (rendered by src/seo.py).",
+ "times": {
+  "en": {
+   "lhr": "about 45–75 min",
+   "lgw": "about 75–100 min",
+   "stn": "about 75–90 min",
+   "ltn": "about 60–80 min",
+   "lcy": "about 25–40 min",
+   "stp": "about 15–30 min",
+   "fab": "about 60–80 min",
+   "bqh": "about 50–70 min",
+   "sou": "about 2 hours",
+   "dov": "about 2 hours",
+   "til": "about 1 hour"
+  },
+  "pt": {
+   "lhr": "cerca de 45–75 min",
+   "lgw": "cerca de 75–100 min",
+   "stn": "cerca de 75–90 min",
+   "ltn": "cerca de 60–80 min",
+   "lcy": "cerca de 25–40 min",
+   "stp": "cerca de 15–30 min",
+   "fab": "cerca de 60–80 min",
+   "bqh": "cerca de 50–70 min",
+   "sou": "cerca de 2 horas",
+   "dov": "cerca de 2 horas",
+   "til": "cerca de 1 hora"
+  },
+  "es": {
+   "lhr": "unos 45–75 min",
+   "lgw": "unos 75–100 min",
+   "stn": "unos 75–90 min",
+   "ltn": "unos 60–80 min",
+   "lcy": "unos 25–40 min",
+   "stp": "unos 15–30 min",
+   "fab": "unos 60–80 min",
+   "bqh": "unos 50–70 min",
+   "sou": "unas 2 horas",
+   "dov": "unas 2 horas",
+   "til": "alrededor de 1 hora"
+  }
+ },
+ "h": {
+  "en": "Questions",
+  "pt": "Perguntas frequentes",
+  "es": "Preguntas frecuentes"
+ },
+ "port": {
+  "en": [
+   "Port",
+   "V-Class (up to 6)",
+   "S-Class (up to 3)",
+   "Fixed prices to central London"
+  ],
+  "pt": [
+   "Porto",
+   "Classe V (até 6)",
+   "Classe S (até 3)",
+   "Preços fixos até ao centro de Londres"
+  ],
+  "es": [
+   "Puerto",
+   "Clase V (hasta 6)",
+   "Clase S (hasta 3)",
+   "Precios fijos al centro de Londres"
+  ]
+ },
+ "airports": {
+  "en": [
+   [
+    "Which London airport is closest to central London?",
+    "London City, about 25–40 minutes by car from the West End. Heathrow usually takes 45–75 minutes, Luton 60–80, Stansted 75–90 and Gatwick 75–100, depending on traffic."
+   ],
+   [
+    "What does the price include?",
+    "Parking, airport charges, the Congestion Charge, meet and greet, and 60 minutes of free waiting after you land. It is per car, not per person. Night journeys (23:00 to 05:00) carry a supplement."
+   ],
+   [
+    "Do I need a V-Class or an S-Class?",
+    "Count people and cases. The S-Class takes up to 3 passengers and 3 large cases. The V-Class takes up to 6 passengers and 7 large cases."
+   ]
+  ],
+  "pt": [
+   [
+    "Qual é o aeroporto mais perto do centro de Londres?",
+    "London City, a cerca de 25–40 minutos de carro do West End. Heathrow fica normalmente a 45–75 minutos, Luton a 60–80, Stansted a 75–90 e Gatwick a 75–100, conforme o trânsito."
+   ],
+   [
+    "O que está incluído no preço?",
+    "Estacionamento, taxas do aeroporto, Congestion Charge, receção nas chegadas e 60 minutos de espera grátis após a aterragem. O preço é por viatura, não por pessoa. Os percursos noturnos (23:00 às 05:00) têm um suplemento."
+   ],
+   [
+    "Preciso de uma Classe V ou de uma Classe S?",
+    "Conte pessoas e malas. A Classe S leva até 3 passageiros e 3 malas grandes. A Classe V leva até 6 passageiros e 7 malas grandes."
+   ]
+  ],
+  "es": [
+   [
+    "¿Qué aeropuerto está más cerca del centro de Londres?",
+    "London City, a unos 25–40 minutos en coche del West End. Heathrow suele estar a 45–75 minutos, Luton a 60–80, Stansted a 75–90 y Gatwick a 75–100, según el tráfico."
+   ],
+   [
+    "¿Qué incluye el precio?",
+    "Aparcamiento, tasas del aeropuerto, Congestion Charge, recepción en llegadas y 60 minutos de espera gratis tras el aterrizaje. El precio es por vehículo, no por persona. Los trayectos nocturnos (23:00 a 05:00) llevan un suplemento."
+   ],
+   [
+    "¿Necesito una Clase V o una Clase S?",
+    "Cuente personas y maletas. La Clase S lleva hasta 3 pasajeros y 3 maletas grandes. La Clase V lleva hasta 6 pasajeros y 7 maletas grandes."
+   ]
+  ]
+ },
+ "cruise": {
+  "en": [
+   [
+    "Which cruise port is closest to London?",
+    "Tilbury, about an hour from central London by car. Southampton and Dover are each about 2 hours away, depending on traffic. A \"London\" cruise can leave from any of them, so check the port on your documents."
+   ],
+   [
+    "How much is a private car from a cruise port to London?",
+    "In a V-Class for up to 6 passengers: £{sou.v} from Southampton, £{dov.v} from Dover and £{til.v} from Tilbury. That is per car, not per person. Night journeys (23:00 to 05:00) carry a supplement."
+   ],
+   [
+    "Will all our luggage fit?",
+    "A V-Class takes up to 7 large cases with up to 6 passengers. An S-Class takes 3. Tell us about every case when you book."
+   ]
+  ],
+  "pt": [
+   [
+    "Qual é o porto de cruzeiros mais perto de Londres?",
+    "Tilbury, a cerca de uma hora de carro do centro de Londres. Southampton e Dover ficam a cerca de 2 horas cada, conforme o trânsito. Um cruzeiro \"de Londres\" pode sair de qualquer um deles: confirme o porto nos seus documentos."
+   ],
+   [
+    "Quanto custa um carro privado do porto para Londres?",
+    "Em Classe V, para até 6 passageiros: £{sou.v} de Southampton, £{dov.v} de Dover e £{til.v} de Tilbury. O preço é por viatura, não por pessoa. Os percursos noturnos (23:00 às 05:00) têm um suplemento."
+   ],
+   [
+    "Cabe toda a bagagem?",
+    "Uma Classe V leva até 7 malas grandes com até 6 passageiros. Uma Classe S leva 3. Indique-nos todas as malas ao reservar."
+   ]
+  ],
+  "es": [
+   [
+    "¿Qué puerto de cruceros está más cerca de Londres?",
+    "Tilbury, a una hora aproximadamente en coche del centro de Londres. Southampton y Dover están a unas 2 horas cada uno, según el tráfico. Un crucero \"desde Londres\" puede salir de cualquiera de ellos: compruebe el puerto en sus documentos."
+   ],
+   [
+    "¿Cuánto cuesta un coche privado del puerto a Londres?",
+    "En Clase V, para hasta 6 pasajeros: £{sou.v} desde Southampton, £{dov.v} desde Dover y £{til.v} desde Tilbury. El precio es por vehículo, no por persona. Los trayectos nocturnos (23:00 a 05:00) llevan un suplemento."
+   ],
+   [
+    "¿Cabe todo el equipaje?",
+    "Una Clase V lleva hasta 7 maletas grandes con hasta 6 pasajeros. Una Clase S lleva 3. Indíquenos todas las maletas al reservar."
+   ]
+  ]
+ },
+ "events": {
+  "en": [
+   [
+    "How much is a chauffeur for an event day?",
+    "£{event.v} in a V-Class for up to 6 passengers, or £{event.s} in an S-Class for up to 3, from London. The chauffeur waits all day. Event tickets are not included."
+   ],
+   [
+    "Can I book a chauffeur for a few hours only?",
+    "Yes. Hourly hire is £{hour.v} per hour in a V-Class, with a minimum of 4 hours. For a single Wimbledon session, that can cost less than the full day."
+   ],
+   [
+    "When should I book for summer 2027?",
+    "As soon as you have tickets. Royal Ascot, Wimbledon, the British Grand Prix and the Festival of Speed all fall between 15 June and 18 July 2027."
+   ]
+  ],
+  "pt": [
+   [
+    "Quanto custa um motorista para um dia de evento?",
+    "£{event.v} em Classe V, para até 6 passageiros, ou £{event.s} em Classe S, para até 3, a partir de Londres. O motorista espera todo o dia. Os bilhetes do evento não estão incluídos."
+   ],
+   [
+    "Posso reservar só algumas horas?",
+    "Sim. A reserva à hora custa £{hour.v} por hora em Classe V, com um mínimo de 4 horas. Para uma só sessão em Wimbledon, pode sair mais barato do que o dia inteiro."
+   ],
+   [
+    "Quando devo reservar para o verão de 2027?",
+    "Assim que tiver os bilhetes. Royal Ascot, Wimbledon, o Grande Prémio britânico e o Festival of Speed realizam-se todos entre 15 de junho e 18 de julho de 2027."
+   ]
+  ],
+  "es": [
+   [
+    "¿Cuánto cuesta un chófer para un día de evento?",
+    "£{event.v} en Clase V, para hasta 6 pasajeros, o £{event.s} en Clase S, para hasta 3, desde Londres. El chófer espera todo el día. Las entradas al evento no están incluidas."
+   ],
+   [
+    "¿Puedo reservar solo unas horas?",
+    "Sí. La reserva por horas cuesta £{hour.v} por hora en Clase V, con un mínimo de 4 horas. Para una sola sesión en Wimbledon, puede salir más barato que el día completo."
+   ],
+   [
+    "¿Cuándo conviene reservar para el verano de 2027?",
+    "En cuanto tenga las entradas. Royal Ascot, Wimbledon, el Gran Premio británico y el Festival of Speed se celebran entre el 15 de junio y el 18 de julio de 2027."
+   ]
+  ]
+ }
+}

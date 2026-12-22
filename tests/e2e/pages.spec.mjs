@@ -6,8 +6,8 @@ const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
 
-test('the sitemap lists all 64 pages', () => {
-  expect(sitemapPaths.length).toBe(64);
+test('the sitemap lists all 65 pages', () => {
+  expect(sitemapPaths.length).toBe(65);
   expect(new Set(sitemapPaths).size).toBe(sitemapPaths.length);
 });
 
@@ -178,14 +178,15 @@ for (const p of ['pt/', 'es/']) {
   });
 }
 
-// ---------- the two English guides for American cruise passengers (src/cruise_guides.py)
+// ---------- the three English guides for cruise passengers (src/cruise_guides.py)
 const HEATHROW = 'cruise/southampton-to-heathrow/';
 const AMERICANS = 'cruise/american-visitors/';
+const OPTIONS = 'cruise/southampton-to-london/';
 const fare = (id, car = 'v') => prices.routes.find((r) => r.id === id)[car];
 const money = (gbp) => `£${gbp} (≈ $${usd(gbp)})`;
 const docs = (p) => readFileSync(new URL(`../../docs/${p}index.html`, import.meta.url), 'utf8');
 
-for (const p of [HEATHROW, AMERICANS]) {
+for (const p of [HEATHROW, AMERICANS, OPTIONS]) {
   test.describe(`cruise guide /${p}`, () => {
     test.beforeEach(async ({ page }) => { await blockExternal(page); await page.goto(p); });
 
@@ -217,7 +218,7 @@ for (const p of [HEATHROW, AMERICANS]) {
       // said in the list and in the answer on late ships, on the page whose copy had a waiting line
       const said = html.split('We agree your pickup time from the disembarkation time your cruise line gives you, and track the ship.').length - 1;
       expect(said).toBe(p === HEATHROW ? 3 : 0); // list, answer, and the answer again in the structured data
-      expect(html).toContain('Princess may have updated its flight times since we read them, so check its page before you book.');
+      if (p !== OPTIONS) expect(html).toContain('Princess may have updated its flight times since we read them, so check its page before you book.');
     });
 
     test('every pound figure comes from data/prices.json', () => {
@@ -259,13 +260,15 @@ test('the cruise and Heathrow pages link to the guides, in English only', () => 
   const H = 'southampton-to-heathrow', A = 'american-visitors';
   const links = [['cruise/', 'Southampton to Heathrow', H], ['cruise/', 'Guide for American cruise passengers', A],
     ['cruise/southampton/', 'Southampton to Heathrow: price and flight timing', H],
+    ['cruise/', 'Southampton to London: train, coach, shuttle or car', 'southampton-to-london'],
+    ['cruise/southampton/', 'Southampton to London: every way compared', 'southampton-to-london'],
     ...['southampton', 'dover', 'tilbury'].map((port) => [`cruise/${port}/`, 'Guide for American cruise passengers', A]),
     ['airports/heathrow/', 'Sailing from Southampton?', H]];
   for (const [p, text, guide] of links) {
     const up = p === 'cruise/' ? '' : p.startsWith('airports/') ? '../../cruise/' : '../';
     expect(docs(p), `${p} -> ${guide}`).toContain(`<a href="${up}${guide}/index.html">${text}</a>`);
   }
-  for (const p of sitemapPaths.filter((q) => /^(pt|es)\//.test(q))) expect(docs(p), p).not.toMatch(/southampton-to-heathrow|american-visitors/);
+  for (const p of sitemapPaths.filter((q) => /^(pt|es)\//.test(q))) expect(docs(p), p).not.toMatch(/southampton-to-(heathrow|london)|american-visitors/);
 });
 
 // Corrections of 22 December, in all three languages.
@@ -289,5 +292,86 @@ for (const p of sitemapPaths.filter((q) => /^(?:(?:pt|es)\/)?cruise\//.test(q)))
     const hidden = await page.locator('table').evaluateAll((ts) => ts.map((t) => [t.closest('section')?.querySelector('h2')?.textContent ?? '',
       t.parentElement.scrollWidth - t.parentElement.clientWidth]).filter(([, px]) => px > 0));
     expect(hidden).toEqual([]);
+  });
+}
+
+// ---------- search data (src/seo_finish.py), the airport facts (data/airports.json) and the overview questions (data/hubs.json)
+const file = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+const graphOf = (p) => JSON.parse(docs(p).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? '{"@graph":[]}')['@graph'];
+const LANDING = sitemapPaths.filter((p) => /^(?:(?:pt|es)\/)?(airports|cruise|events)\//.test(p));
+
+test('every landing page has one breadcrumb trail, from its own homepage to itself', () => {
+  expect(LANDING.length).toBeGreaterThan(55);
+  for (const p of LANDING) {
+    const trails = graphOf(p).filter((n) => n['@type'] === 'BreadcrumbList');
+    expect(trails.length, p).toBe(1);
+    const items = trails[0].itemListElement;
+    const home = langOf(p) === 'en' ? '' : `${langOf(p)}/`;
+    expect(items[0].item, p).toBe(LIVE_BASE + home);
+    expect(items.at(-1).item, p).toBe(LIVE_BASE + p);
+    for (const i of items) {
+      expect(i.name.length, p).toBeGreaterThan(2);
+      expect(sitemapPaths, `${p}: ${i.item}`).toContain(i.item.slice(LIVE_BASE.length));
+    }
+  }
+});
+test('PT and ES pages offer the same prices in their structured data as the EN page', () => {
+  const offers = (p) => [...new Set(graphOf(p).filter((n) => n['@type'] === 'Service').flatMap((n) => n.offers.map((o) => o.price)))].sort();
+  for (const p of LANDING.filter((q) => /^(pt|es)\//.test(q) && q.split('/').length > 3)) {
+    expect(offers(p).length, p).toBeGreaterThan(0);
+    for (const price of offers(keyOf(p))) expect(offers(p), p).toContain(price);
+  }
+});
+test('the homepages describe the business with a logo and a place, and claim no reviews', () => {
+  for (const p of ['', 'pt/', 'es/']) {
+    const b = graphOf(p)[0];
+    expect(b.logo).toBe(`${LIVE_BASE}icon-512.png`);
+    expect(b.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' });
+    expect(b).not.toHaveProperty('aggregateRating');
+  }
+});
+test('the sitemap gives every page its own last-changed date, never in the future', () => {
+  const dates = JSON.parse(file('data/lastmod.json'));
+  const listed = [...file('docs/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)];
+  expect(listed.length).toBe(sitemapPaths.length);
+  for (const [, url, date] of listed) {
+    expect(date).toBe(dates['/' + url.slice(LIVE_BASE.length)][1]);
+    expect(date <= new Date().toISOString().slice(0, 10), url).toBeTruthy();
+  }
+});
+test('each airport page says something of its own, with a source, in every language', () => {
+  const facts = JSON.parse(file('data/airports.json'));
+  const slugs = Object.keys(facts).filter((k) => facts[k].sources);
+  expect(slugs.length).toBe(8);
+  for (const lang of ['en', 'pt', 'es']) {
+    const seen = slugs.flatMap((s) => facts[s][lang]);
+    expect(new Set(seen).size, `${lang}: no line is used twice`).toBe(seen.length);
+    expect(seen.join(' '), 'no amounts: prices live in prices.json').not.toMatch(/[£$]\s?\d/);
+    for (const s of slugs) {
+      expect(facts[s][lang].length).toBe(facts[s].en.length);
+      const html = docs(`${lang === 'en' ? '' : `${lang}/`}airports/${s}/`);
+      expect(html).toContain('<section id=arriving>');
+      for (const [, url] of facts[s].sources) expect(html).toContain(`href="${url}"`);
+    }
+  }
+});
+test('the overview pages answer the same questions in every language, with every price filled in', () => {
+  const hubs = JSON.parse(file('data/hubs.json'));
+  for (const s of ['airports', 'cruise', 'events']) for (const lang of ['en', 'pt', 'es']) {
+    expect(hubs[s][lang].length).toBe(hubs[s].en.length);
+    const html = docs(`${lang === 'en' ? '' : `${lang}/`}${s}/`);
+    expect(html.match(/<section id=questions>.*?<\/section>/s)[0].match(/<details>/g).length).toBe(hubs[s][lang].length);
+    expect(html).not.toMatch(/\{[a-z]+\.[vs]\}/);
+  }
+});
+for (const p of ['airports/', 'pt/airports/', 'es/airports/', 'airports/gatwick/', 'pt/events/', 'cruise/southampton-to-london/']) {
+  test(`/${p} fits a 320px screen with every answer open and no table cut off`, async ({ page }) => {
+    await blockExternal(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(p);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('details').evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.locator('table').evaluateAll((ts) => ts.filter((t) => t.parentElement.scrollWidth > t.parentElement.clientWidth).length)).toBe(0);
   });
 }
