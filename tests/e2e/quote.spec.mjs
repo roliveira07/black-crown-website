@@ -506,6 +506,13 @@ test('keyboard focus shows on the trip types and the car cards', async ({ page }
     });
     expect(ring, name).toEqual([true, 'solid', 2, 'rgb(11, 11, 12)']);
   }
+  // a tap or a click shows none
+  for (const [name, value] of [['trip', 'hour'], ['vehicle', 'S-Class']]) {
+    const radio = page.locator(`#bf [name=${name}][value="${value}"]`);
+    await radio.click();
+    await expect(radio).toBeChecked();
+    expect(await radio.evaluate((r) => getComputedStyle(r.nextElementSibling).outlineStyle), name).toBe('none');
+  }
 });
 
 test('nothing is fetched from anywhere else while using the quote', async ({ page, baseURL }) => {
@@ -524,8 +531,11 @@ test.describe('without JavaScript', () => {
       await page.goto(start);
       await expect(page.locator('#bf')).toBeHidden();
       await expect(page.locator('#quote h2:visible')).toHaveText(content[lang].quote.h);
-      // Playwright's text matching skips <noscript>, so read what is rendered
-      expect(await page.locator('#quote').innerText()).toContain(`${content[lang].quote.nojs} ${company.email}`);
+      // Playwright's text matching skips <noscript>, so read the element and what is rendered. WebKit's innerText leaves out
+      // the space where the long address wraps, which nobody sees: the space is checked in the text of the page.
+      const line = `${content[lang].quote.nojs} ${company.email}`;
+      expect(await page.locator('#quote p.alt').first().textContent()).toBe(line);
+      expect((await page.locator('#quote').innerText()).replace(/\s/g, '')).toContain(line.replace(/\s/g, ''));
       await expect(page.locator(`#quote a[href="mailto:${company.email}"]`).first()).toBeVisible();
     });
   }

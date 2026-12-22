@@ -66,6 +66,20 @@ test.describe('errors', () => {
     await notSent(page);
   });
 
+  test('the first wrong field is brought into view where focus() does not scroll (iPhones), without motion if asked', async ({ page }) => {
+    await page.evaluate(() => {
+      const focus = HTMLElement.prototype.focus; const scroll = Element.prototype.scrollIntoView;
+      HTMLElement.prototype.focus = function () { focus.call(this, { preventScroll: true }); };
+      Element.prototype.scrollIntoView = function (how) { if (how?.behavior) window.behaviour = how.behavior; scroll.call(this, how); };
+    });
+    for (const [motion, behaviour] of [['no-preference', 'smooth'], ['reduce', 'auto']]) {
+      await page.emulateMedia({ reducedMotion: motion });
+      await submit(page); // the button is far below the first field
+      await expect(page.locator('#bf [name=from]')).toBeInViewport();
+      expect(await page.evaluate(() => window.behaviour), motion).toBe(behaviour);
+    }
+  });
+
   test('Central London needs the address; airports and ports do not', async ({ page }) => {
     await setJourney(page, oneWay);
     await person(page);

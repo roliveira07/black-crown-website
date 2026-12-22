@@ -385,7 +385,9 @@ F.addEventListener('submit', function (event) {
     wrong.forEach(function (p) { showError(p[0], p[1]); });
     var closed = wrong[0][0].closest('details');
     if (closed) closed.open = true;
-    wrong[0][0].focus();
+    // iPhones don't scroll to a field focused by a script, so it is brought into view here
+    wrong[0][0].focus({ preventScroll: true });
+    wrong[0][0].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return;
   }
   send(total);
@@ -410,6 +412,10 @@ function placePopular() {
 }
 narrow.addEventListener('change', placePopular);
 placePopular();
+// Safari doesn't count a radio reached by keyboard as :focus-visible, so the form notes what was used last and the CSS
+// shows the ring on trip types and car cards from that too. A tap or click takes it off.
+document.addEventListener('keydown', function () { F.classList.add('keys'); }, true);
+document.addEventListener('pointerdown', function () { F.classList.remove('keys'); }, true);
 el('date').min = el('rdate').min = today();
 F.hidden = false; // without JavaScript the form stays away and the email address shows instead
 addEventListener('pageshow', update); // the browser may bring back what was typed
