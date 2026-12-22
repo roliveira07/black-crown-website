@@ -2,7 +2,7 @@
 import json, html, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
+usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 EV,ES=P['event']['v'],P['event']['s']; HV,HS=P['half']['v'],P['half']['s']; DV,DS=P['day']['v'],P['day']['s']
 EVENTS=[
  dict(slug='royal-ascot',name='Royal Ascot',dates='Tuesday 15 – Saturday 19 June 2027',venue='Ascot Racecourse, Berkshire',

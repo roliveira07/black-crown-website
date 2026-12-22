@@ -2,7 +2,7 @@
 import json, html, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
+usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 A=[
  dict(slug='heathrow',rid='lhr',name='Heathrow',kind='airport',h1='Heathrow chauffeur to central London',terminals='Terminals 2, 3, 4 and 5',time='about 45–75 minutes to central London',
   intro='The most-booked journey in London, done properly: your chauffeur tracks your flight, waits inside the arrivals hall with your name, and takes you straight to your hotel in a Mercedes with room for the whole family\'s luggage.'),

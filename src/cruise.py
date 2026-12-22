@@ -2,7 +2,7 @@
 import json, html, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import build, contact, nav, seo
 R=build.R; co=build.co; pr=build.pr; P={r['id']:r for r in pr['routes']}; e=html.escape
-usd=lambda g: round(g*pr['usd_rate']); base=co['domain'].rstrip('/')
+usd=lambda g: int(g*pr['usd_rate']+0.5); base=co['domain'].rstrip('/')
 PORTS=[
  dict(slug='southampton',name='Southampton',h1='Southampton cruise transfers to London & Heathrow',
   desc='Private Mercedes V-Class from any Southampton cruise terminal to central London or Heathrow. Fixed price from £{sou}, ship tracking, meet at the terminal, room for all your luggage.',

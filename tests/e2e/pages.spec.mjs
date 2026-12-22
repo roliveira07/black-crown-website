@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 // Every sitemap URL loads, is in the right language, links its translations, and fits the screen.
 import { test, expect } from '@playwright/test';
-import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo, content } from './helpers.mjs';
+import { sitemapPaths, langOf, LIVE_BASE, watchErrors, blockExternal, seo, renderSeo, content, usd } from './helpers.mjs';
 const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar al contenido' };
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
@@ -53,6 +53,20 @@ test('data/seo.json holds no literal price (prices come only from prices.json)',
   const raw = readFileSync(new URL('../../data/seo.json', import.meta.url), 'utf8');
   expect(raw.match(/[£$](?!\{)/g), 'a £ or $ not followed by a {placeholder}').toBeNull();
   expect(raw.match(/\d+\s?(GBP|USD)\b/g), 'an amount in GBP/USD').toBeNull();
+});
+// The homepage quote rounds dollars half up (Math.round); the pages built in Python have to say the same figure.
+test('every dollar figure beside a pound price is that price, rounded half up', () => {
+  let seen = 0;
+  const wrong = [];
+  for (const p of sitemapPaths) {
+    const html = readFileSync(new URL(`../../docs/${p}index.html`, import.meta.url), 'utf8');
+    for (const [, gbp, dollars] of html.matchAll(/£(\d+)[^£$]{0,80}\$(\d+)/g)) {
+      seen += 1;
+      if (Number(dollars) !== usd(Number(gbp))) wrong.push(`/${p}: £${gbp} with $${dollars}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+  expect(seen, 'the pattern still finds the figures').toBeGreaterThan(50);
 });
 test('data/seo.json covers exactly the sitemap', () => {
   expect(Object.keys(seo).filter((k) => !k.startsWith('_')).sort()).toEqual(sitemapPaths.map((p) => '/' + p).sort());

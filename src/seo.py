@@ -8,7 +8,7 @@ SEO = {k: v for k, v in json.load(open(R/'data/seo.json')).items() if not k.star
 
 def value(expr):
     m = re.fullmatch(r'usd\((.+)\)', expr)
-    if m: return round(value(m.group(1)) * PR['usd_rate'])
+    if m: return int(value(m.group(1)) * PR['usd_rate'] + 0.5)  # half up, like the homepage quote
     m = re.fullmatch(r'min\((.+),(.+)\)', expr)
     if m: return min(value(m.group(1)), value(m.group(2)))
     rid, cls = expr.rsplit('.', 1)
