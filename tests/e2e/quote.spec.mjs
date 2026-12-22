@@ -378,6 +378,16 @@ const INCLUDED = {
   es: 'Incluye aparcamiento, tasas de aeropuerto, Congestion Charge y recepción con cartel. Precio por vehículo.',
 };
 
+test('the page takes the stop and night supplements from data/quote.json', async ({ page }) => {
+  // built with other supplements in the file: the page has to follow it
+  await blockExternal(page);
+  await serveVariant(page, '', {}, { data: { quote: { supplements: { extra_stop: 17, night: 23 } } } });
+  await page.goto('./');
+  await setJourney(page, { from: 'lhr', to: 'london', time: '23:30' });
+  await addStop(page, { address: 'Test Street' });
+  await expectPrice(page, fare('lhr') + 17 + 23);
+});
+
 // data/quote.json "eclass": true brings the third car back. It is offered but never has a price.
 test.describe('with the E-Class switched on', () => {
   for (const [lang, start] of HOMES) {

@@ -6,7 +6,6 @@ import quote_section  # the homepage quote and request form
 R = pathlib.Path(__file__).resolve().parent.parent
 co = json.load(open(R/'data/company.json')); pr = json.load(open(R/'data/prices.json')); ct = json.load(open(R/'data/content.json'))
 e = html.escape
-EXTRA_STOP=15; NIGHT=20  # surcharges, not in prices.json yet (knowledge/pricing.md)
 # .logo svg margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
@@ -80,7 +79,7 @@ def page(L):
 <div class=wrap><header><a class=logo href="{pre}index.html"></a>{nav.menu(L, '/' if L == 'en' else f'/{L}/')}</header>
 <div class="hero home"><div class=kicker>{e(c['hero_kicker'])}</div><h1>{e(c['hero'])}</h1><p class=sub>{e(c['hero_sub_eclass' if quote_section.ECLASS else 'hero_sub'])}</p>
 <div class=btns><a class=btn href="#quote">{e(c['cta'])}</a></div></div>
-{quote_section.section(L, co, pr, EXTRA_STOP, NIGHT)}
+{quote_section.section(L, co, pr)}
 <div class=trust>{trust}</div>
 <section id=cruise><h2>{e(c['cruise_h'])}</h2><p class=sub>{e(c['cruise_p'])}</p></section>
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>

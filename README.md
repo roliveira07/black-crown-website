@@ -7,7 +7,7 @@ Static site, built in-house, served free by GitHub Pages from `docs/`.
 - Photos: only from a proper shoot of our own cars, with the son's confirmation recorded (date and who confirmed) in `brand/cars/README.md` before anything is committed here; this repository is public. No car photos are in it today (`brand.cars.enabled` is false).
 - `data/prices.json` — fixed prices (mirror of the Black Crown price sheet)
 - `data/content.json` — all copy in English, Portuguese and Spanish
-- `data/quote.json` — the homepage quote: places, and which `prices.json` route covers which journey (no amounts)
+- `data/quote.json` — the homepage quote: places, and which `prices.json` route covers which journey (no fares; the stop and night supplements)
 - `src/build.py` — builds `docs/` (pages, structured data for Google/AI answers, sitemap, robots.txt, llms.txt)
 - `src/quote_section.py`, `src/quote-calc.js`, `src/quote-ui.js` — the homepage quote and request form (see below)
 
@@ -22,7 +22,7 @@ Homepage quote: one section holds the journey, the car, the price and the client
 
 Header logo: written into every page as inline SVG by `src/postbuild.py`, so it is there on the first paint.
 
-TODO (accounting): the quote surcharges (extra stop £15, night £20) are hard-coded in `src/build.py` and `tests/e2e/helpers.mjs`; move them into `data/prices.json` so the price file stays the only source.
+The extra-stop and night supplements are `supplements` in `data/quote.json`; fares are only in `data/prices.json`.
 
 Contact details: `domain`, `email` and `phone` in `data/company.json`. Email is the only call to action: every contact button, and the homepage request form while there is no `booking_endpoint`, opens a prefilled email, so every job arrives where it can be registered. The site has no WhatsApp button by decision (the son, 21 Dec 2026); the privacy notice still names Meta because clients are messaged there. While `phone` is empty no number is published. Never put a made-up number there.
 

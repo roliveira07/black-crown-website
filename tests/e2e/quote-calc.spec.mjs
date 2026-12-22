@@ -28,6 +28,10 @@ test.describe('quote calculation', () => {
     ['london', 'southampton', 'sou'], ['london', 'dover', 'dov'], ['london', 'tilbury', 'til'], ['london', 'stpancras', 'stp'],
     ['london', 'farnborough', 'fab'], ['london', 'bigginhill', 'bqh'], ['southampton', 'lhr', 'sou-lhr']];
 
+  test('the supplements are in data/quote.json', () => {
+    expect(quoteData.supplements).toEqual({ extra_stop: 15, night: 20 });
+  });
+
   test('every priced pair, in both directions, one way and return', () => {
     for (const [a, b, id] of PAIRS) {
       for (const [from, to] of [[a, b], [b, a]]) {

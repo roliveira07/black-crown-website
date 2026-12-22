@@ -1,6 +1,7 @@
 {
- "_note": "The homepage quote: places, and which data/prices.json route covers which journey. No amounts here: fares come from prices.json, the stop and night supplements from src/build.py. A journey not listed here has no price (the page says 'by email'). eclass: true offers the E-Class as a third car, which never has a price.",
+ "_note": "The homepage quote: places, and which data/prices.json route covers which journey. No fares here: they come from prices.json. supplements: pounds added for each extra stop and for each night pickup. A journey not listed here has no price (the page says 'by email'). eclass: true offers the E-Class as a third car, which never has a price.",
  "eclass": false,
+ "supplements": {"extra_stop": 15, "night": 20},
  "groups": [
   {"name": {"en": "Airports", "pt": "Aeroportos", "es": "Aeropuertos"}, "travel": true, "places": [
    {"id": "lhr", "name": "Heathrow"}, {"id": "lgw", "name": "Gatwick"}, {"id": "stn", "name": "Stansted"},

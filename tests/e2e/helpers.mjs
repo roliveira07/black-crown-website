@@ -85,9 +85,8 @@ export async function addStop(page, { leg = 0, place = 'address', address }) {
 
 export const LIVE_BASE = company.domain.replace(/\/$/, '') + '/';
 
-// Surcharges used by the instant quote. They are not in prices.json yet; values from knowledge/pricing.md (OS repo).
-export const EXTRA_STOP = 15;
-export const NIGHT = 20;
+// The quote's supplements for an extra stop and a night pickup.
+export const { extra_stop: EXTRA_STOP, night: NIGHT } = quoteData.supplements ?? {};
 /** What src/quote-calc.js is given on the page: the mapping in data/quote.json, fares from prices.json, the supplements. */
 export function quoteRules() {
   const { pairs, via, event, hourly } = quoteData;

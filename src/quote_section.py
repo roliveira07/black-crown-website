@@ -1,6 +1,6 @@
 """The one quote-and-request section on the three homepages: journey, car, price, the client's details, then the email.
 Copy: data/content.json "quote". Places, which route covers which journey and which cars are offered: data/quote.json.
-Fares: data/prices.json.
+Fares: data/prices.json. The stop and night supplements: data/quote.json.
 The calculation is quote-calc.js and the page behaviour quote-ui.js; both are written into the page, so nothing is fetched."""
 import html, json, pathlib
 SRC = pathlib.Path(__file__).resolve().parent; R = SRC.parent
@@ -127,12 +127,12 @@ def _details(t, L):
             + '<input name=website tabindex=-1 autocomplete=off style="position:absolute;left:-9999px" aria-hidden=true>'
             + f'<input type=hidden name=lang value="{L}">')
 
-def script_config(L, co, pr, stop, night):
+def script_config(L, co, pr):
     """What the page's script is given."""
-    c = ct[L]; t = c['quote']
+    c = ct[L]; t = c['quote']; extra = Q['supplements']
     return {
         'lang': L, 'email': co['email'], 'endpoint': co.get('booking_endpoint', ''), 'usdRate': pr['usd_rate'],
-        'cfg': {'routes': {r['id']: {'v': r['v'], 's': r['s']} for r in pr['routes']}, 'stop': stop, 'night': night,
+        'cfg': {'routes': {r['id']: {'v': r['v'], 's': r['s']} for r in pr['routes']}, 'stop': extra['extra_stop'], 'night': extra['night'],
                 'pairs': Q['pairs'], 'via': Q['via'], 'event': Q['event'], 'hourly': Q['hourly']},
         'places': _places(L),
         't': {k: t[k] for k in ('trips', 'price', 'approx', 'incomplete', 'unpriced', 'group', 'add_time', 'add_return', 'errors', 'pax',
@@ -142,7 +142,7 @@ def script_config(L, co, pr, stop, night):
         'ok': c['f_ok'], 'err': c['f_err'].replace('{email}', co['email']), 'fallback': c['mail_fallback'].replace('{email}', co['email']),
     }
 
-def section(L, co, pr, stop, night):
+def section(L, co, pr):
     c = ct[L]; t = c['quote']; places = _places(L); mail = co['email']
     by_email = not co.get('booking_endpoint')  # what the form does: open an email, or post to the endpoint
     note = f'<p id=bfmail class=qnote>{e(c["mail_note"])}</p>' if by_email else ''
@@ -152,7 +152,7 @@ def section(L, co, pr, stop, night):
     # an email app can cut a long request short: the whole of it is shown to be copied
     copy = (f'<div id=bfcopy class=qcopy hidden><p>{e(t["copy_h"]).replace("{email}", link)}</p><pre id=bfrequest></pre>'
             f'<button type=button class="btn ghost" id=bfcopybtn>{e(t["copy"])}</button><p id=bfcopied role=status></p></div>') if by_email else ''
-    data = json.dumps(script_config(L, co, pr, stop, night), ensure_ascii=False).replace('</', '<\\/')
+    data = json.dumps(script_config(L, co, pr), ensure_ascii=False).replace('</', '<\\/')
     js = (SRC/'quote-calc.js').read_text() + (SRC/'quote-ui.js').read_text()
     return (f'<section id=quote aria-labelledby=qh2><span id=book class=anchor></span><span id=prices class=anchor></span>'
             f'<noscript><h2>{e(t["h"])}</h2><p class=alt>{e(t["nojs"])} <a href="mailto:{mail}">{mail}</a></p></noscript>'

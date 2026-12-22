@@ -1,5 +1,5 @@
 // The homepage price. Pure: no page, no clock. src/quote_section.py puts this file into each homepage and passes it the mapping
-// (data/quote.json) with the fares (data/prices.json) and supplements (src/build.py). Tests: tests/e2e/quote-calc.spec.mjs.
+// and supplements (data/quote.json) with the fares (data/prices.json). Tests: tests/e2e/quote-calc.spec.mjs.
 // A number comes out only for what the price file covers; anything else is 'unpriced'. Only the V-Class and S-Class have fares.
 
 /** Night supplement: pickup from 23:00 up to, not including, 05:00. time is 'HH:MM' or ''. */
