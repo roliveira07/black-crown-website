@@ -183,6 +183,20 @@ const logStates = (page) => page.addInitScript(() => {
     .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
 });
 const stateLog = (page) => page.evaluate(() => window.__states);
+/** Stops the page's clock: the 2.5 s wait, the roll and the load timeout only move when the test runs them. */
+const pauseClock = async (page) => { await page.clock.install({ time: 0 }); await page.clock.pauseAt(1000); };
+/** Scrolls to the cards and waits until the browser has reported them as on screen, which is when the 2.5 s wait starts
+ * (a later observer hears after the page's own). */
+const onScreen = async (page) => {
+  await toCards(page);
+  await page.evaluate(() => new Promise((done) => { new IntersectionObserver((_, o) => { o.disconnect(); done(); }).observe(document.querySelector('#bf .vgrid')); }));
+};
+/** Holds the pictures whose address matches until the returned function is called. */
+async function hold(page, address) {
+  let release; const held = new Promise((r) => { release = r; });
+  await page.route(address, async (route) => { await held; await route.continue().catch(() => {}); });
+  return release;
+}
 /** The names of the car pictures asked for so far. */
 function pictureRequests(page) {
   const names = [];
@@ -225,40 +239,52 @@ test.describe('cars in the quote cards', () => {
     expect(asked).toEqual([]);
     await toCards(page);
     await expect.poll(() => asked.length).toBe(62);
+    expect(asked.slice(0, 8).sort(), 'the parked cars come first').toEqual(PARKED_ONLY);
   });
 
-  test('both cars start together, when the slower one has its pictures', async ({ page }) => {
-    let release; const held = new Promise((r) => { release = r; });
-    await page.route(/\/s05\.webp$/, async (route) => { await held; await route.continue(); });
+  test('both cars start together, when the slower one has its pictures, and are not shown parked first', async ({ page }) => {
+    const release = await hold(page, /\/s05\.webp$/);
     let vDone = 0;
     page.on('requestfinished', (r) => { if (PICTURE.test(r.url()) && /\/v[^/]*$/.test(r.url())) vDone++; });
     await logStates(page);
+    await pauseClock(page);
     await page.goto('./');
     await toCards(page);
     await expect.poll(() => vDone).toBe(31);
-    await page.waitForTimeout(300);
     expect(await states(page), 'the V-Class waits').toEqual(['', '']);
     release();
+    await expectStates(page, 'rolling', 'rolling');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
-    const rolling = (await stateLog(page)).filter(([, state]) => state === 'rolling');
-    expect(rolling.map(([car]) => car).sort()).toEqual(['s', 'v']);
-    expect(rolling[0][2], 'in the same frame').toBe(rolling[1][2]);
+    const log = await stateLog(page);
+    expect(log.map(([car, state]) => `${car} ${state}`)).toEqual(['s rolling', 'v rolling', 's parked', 'v parked']);
+    expect(log[0][2], 'in the same frame').toBe(log[1][2]);
   });
 
-  // a phone, and a phone on its side where a card is taller than the screen
-  for (const [width, height] of [[390, 230], [844, 200]]) {
-    test(`a card alone on a ${width}x${height} screen starts alone; the other when it arrives`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await logStates(page);
-      await page.goto('./', { waitUntil: 'load' });
-      const stage = (n) => page.locator('#bf .stage').nth(n).evaluate((e) => e.scrollIntoView({ block: 'center' }));
-      await stage(0);
-      await expectStates(page, 'parked', '');
-      await stage(1);
-      await expectStates(page, 'parked', 'parked');
-      expect((await stateLog(page)).map(([car, state]) => `${car} ${state}`)).toEqual(['s rolling', 's parked', 'v rolling', 'v parked']);
-    });
-  }
+  const rolled = async (page) => (await stateLog(page)).map(([car, state]) => `${car} ${state}`).sort();
+  const EACH_ROLLED = ['s parked', 's rolling', 'v parked', 'v rolling'];
+
+  test('a card alone on the screen starts alone; the other when it arrives', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 }); // upright, so stacked, and too short for both cars
+    await logStates(page);
+    await page.goto('./', { waitUntil: 'load' });
+    const stage = (n, block) => page.locator('#bf .stage').nth(n).evaluate((e, b) => e.scrollIntoView({ block: b }), block);
+    await stage(0, 'end');
+    await expectStates(page, 'parked', '');
+    await stage(1, 'start');
+    await expectStates(page, 'parked', 'parked');
+    expect(await rolled(page)).toEqual(EACH_ROLLED);
+  });
+
+  test('on a sideways phone, where the cards are taller than the screen, both still roll', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 200 });
+    await logStates(page);
+    await page.goto('./', { waitUntil: 'load' });
+    expect(await states(page)).toEqual(['', '']);
+    await toCards(page);
+    await expectStates(page, 'parked', 'parked');
+    expect(await rolled(page)).toEqual(EACH_ROLLED);
+  });
 
   test('turned on its side while rolling, both cars still park whole', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -303,15 +329,62 @@ test.describe('cars in the quote cards', () => {
     expect(crashes).toEqual([]);
   });
 
-  test('with one light position missing, that car is shown parked and the other still rolls', async ({ page }) => {
+  test('with one light position lost, both cars are shown parked at once, without rolling', async ({ page }) => {
     await page.route(/\/s05\.webp$/, (route) => route.abort());
     await logStates(page);
+    await pauseClock(page); // no time passes, so this is not the 2.5 s wait
     await page.goto('./');
     await toCards(page);
     await expectStates(page, 'parked', 'parked');
-    expect((await stateLog(page)).filter(([, state]) => state === 'rolling').map(([car]) => car)).toEqual(['v']);
+    expect((await stateLog(page)).map(([, state]) => state)).toEqual(['parked', 'parked']);
     for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
   });
+
+  test('with one light position stalled, both cars are shown parked after 2.5 s and never roll', async ({ page }) => {
+    const release = await hold(page, /\/s05\.webp$/);
+    let done = 0;
+    page.on('requestfinished', (r) => { if (PICTURE.test(r.url())) done++; });
+    await logStates(page);
+    await pauseClock(page);
+    await page.goto('./');
+    await onScreen(page);
+    await expect.poll(() => done).toBe(61);
+    await page.clock.runFor(2400);
+    expect(await states(page), 'still waiting for the roll').toEqual(['', '']);
+    await page.clock.runFor(200);
+    await expectStates(page, 'parked', 'parked');
+    release();
+    await expect.poll(() => done).toBe(62);
+    await page.clock.runFor(3000);
+    expect((await stateLog(page)).map(([, state]) => state)).toEqual(['parked', 'parked']);
+    for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
+  });
+
+  for (const late of [true, false]) {
+    test(`with the parked S-Class stalled ${late ? 'past the wait' : 'for good'}, the V-Class is shown and the quote works`, async ({ page }) => {
+      const release = await hold(page, /\/s00\.webp$/);
+      let done = 0; // counted here: the stopped clock also stops the page's own resource list
+      page.on('requestfinished', (r) => { if (PICTURE.test(r.url())) done++; });
+      await logStates(page);
+      await pauseClock(page);
+      await page.goto('./');
+      await onScreen(page);
+      await expect.poll(() => done).toBe(7);
+      await page.clock.runFor(2600);
+      await expectStates(page, '', 'parked');
+      expect((await painted(page))[1]).toBeGreaterThan(0.15);
+      await setJourney(page, { from: 'lhr', to: 'london' });
+      await expect(page.locator('#qp')).toHaveText(/^£\d+$/);
+      if (late) {
+        release();
+        await expectStates(page, 'parked', 'parked');
+      } else {
+        await page.clock.runFor(20000);
+        await expectStates(page, 'failed', 'parked');
+      }
+      expect((await stateLog(page)).map(([, state]) => state)).not.toContain('rolling');
+    });
+  }
 
   test('the card keeps its height and nothing shifts when the cars arrive', async ({ page }) => {
     let release; const held = new Promise((r) => { release = r; });
@@ -333,7 +406,7 @@ test.describe('cars in the quote cards', () => {
   });
 
   // 844x390 is a phone turned on its side
-  const SIZES = [320, 360, 390, 430, [844, 390], 600, 768, 820, 860, 861, 1024, 1280, 1920].map((s) => (Array.isArray(s) ? s : [s, 800]));
+  const SIZES = [320, 360, 390, 430, [568, 320], [667, 375], [844, 390], [932, 430], 600, 768, 820, 860, 861, 1024, 1280, 1920].map((s) => (Array.isArray(s) ? s : [s, 800]));
 
   test('at every width the parked cars touch no edge, keep their relative size, and nothing scrolls sideways', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -367,6 +440,9 @@ test.describe('cars in the quote cards', () => {
       expect(Math.abs(s / v - 1), `one scale for both cars at ${width}px`).toBeLessThan(0.015);
       // the V-Class gets its widest, or 90% of its card: the cards are tall enough never to be what holds it back
       expect(cars[1].drawn, `not needlessly small at ${width}px`).toBeGreaterThan(Math.min(metres.v.max, cars[1].card * 0.9) * 0.98);
+      const tops = await page.locator('#bf .vcard').evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().top)));
+      const sideBySide = width > 860 || (width > height && height <= 500); // wide screens, and phones on their side
+      expect(tops[0] === tops[1], `cards ${sideBySide ? 'side by side' : 'stacked'} at ${width}x${height}`).toBe(sideBySide);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
     }
   });
