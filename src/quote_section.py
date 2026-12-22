@@ -1,8 +1,9 @@
 """The one quote-and-request section on the three homepages: journey, car, price, the client's details, then the email.
 Copy: data/content.json "quote". Places, which route covers which journey and which cars are offered: data/quote.json.
 Fares: data/prices.json. The stop and night supplements: data/quote.json.
-The calculation is quote-calc.js and the page behaviour quote-ui.js; both are written into the page, so nothing is fetched."""
-import html, json, pathlib
+The calculation is quote-calc.js and the page behaviour quote-ui.js; both are written into the page, so the quote fetches nothing.
+The cars in the cards are drawn by roll.js from the pictures in brand/roll/, fetched after the page has loaded."""
+import hashlib, html, json, pathlib
 SRC = pathlib.Path(__file__).resolve().parent; R = SRC.parent
 ct = json.load(open(R/'data/content.json')); Q = json.load(open(R/'data/quote.json'))
 e = html.escape
@@ -11,6 +12,9 @@ FORM_MAX = {'name': 80, 'email': 120, 'phone': 30, 'from_other': 150, 'to_other'
             'stop': 150, 'event_name': 80, 'flight': 40, 'notes': 300}
 STOPS_PER_LEG = 3
 ECLASS = Q['eclass']  # the third car, offered without a price
+ROLL = json.load(open(R/'brand/roll/cars.json'))
+# The pictures are published in a folder named after their contents (postbuild.py), so a browser never mixes old and new.
+ROLL_DIR = 'brand/roll/' + hashlib.sha256(b''.join(f.name.encode() + f.read_bytes() for f in sorted((R/'brand/roll').glob('*.webp')))).hexdigest()[:8] + '/'
 
 def _in(name, L):
     return name if isinstance(name, str) else name[L]
@@ -65,8 +69,9 @@ def _popular(t, places):
 
 def _vehicles(t):
     def card(key, model, seats):
+        car = f'<canvas data-roll={key} aria-hidden=true></canvas>' if key in ROLL else ''  # decorative: the card names the car
         return (f'<label class=veh><input type=radio name=vehicle value="{model}"{" checked" if key == "v" else ""}>'
-                f'<span class=vcard><span class=vname>{e(t["cars"][key])}</span><span class=vseats>{e(t["upto"].format(n=seats))}</span>'
+                f'<span class=vcard><span class=stage>{car}</span><span class=vname>{e(t["cars"][key])}</span><span class=vseats>{e(t["upto"].format(n=seats))}</span>'
                 f'</span></label>')
     cards = card('s', 'S-Class', 3) + card('v', 'V-Class', 6) + (card('e', 'E-Class', 3) if ECLASS else '')
     small = t['small_note_eclass' if ECLASS else 'small_note']
@@ -158,12 +163,15 @@ def section(L, co, pr):
             f'<button type=button class="btn ghost" id=bfcopybtn>{e(t["copy"])}</button><p id=bfcopied role=status></p></div>') if by_email else ''
     data = json.dumps(script_config(L, co, pr), ensure_ascii=False).replace('</', '<\\/')
     js = (SRC/'quote-calc.js').read_text() + (SRC/'quote-ui.js').read_text()
+    cars = json.dumps({'base': ('' if L == 'en' else '../') + ROLL_DIR, 'cars': ROLL}, separators=(',', ':'))
+    roll = (SRC/'roll.js').read_text()
     return (f'<section id=quote aria-labelledby=qh2><span id=book class=anchor></span><span id=prices class=anchor></span>'
             f'<noscript><h2>{e(t["h"])}</h2><p class=alt>{e(t["nojs"])} <a href="mailto:{mail}">{mail}</a></p></noscript>'
             f'<form id=bf class=qf novalidate hidden><div class=qhead><h2 id=qh2>{e(t["h"])}</h2>{_trip_tabs(t)}</div>'
             f'{_journey(t, L, places)}{_vehicles(t)}{_extras(t, L)}{_panel(t)}{_details(t, L)}{note}{button}</form>'
             f'<div class=qafter><p id=bfmsg role=status hidden></p>{copy}<p class=alt><a href="mailto:{mail}">{e(c["f_email"])}: {mail}</a></p></div></section>\n'
-            f'<script>(function(){{\nvar Q={data};\n{js}}})();</script>')
+            f'<script>(function(){{\nvar Q={data};\n{js}}})();</script>'
+            f'<script>(function(){{\nvar R={cars};\n{roll}}})();</script>')
 
 # Native controls, 16px inputs, targets of at least 44px, focus shown on ivory and on black. Brand tokens only.
 CSS = """.anchor{display:block;height:0}#quote{padding:32px 0 48px}
@@ -185,7 +193,9 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 .swap{margin-top:28px;min-height:52px}
 .pop{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pop .qlab{margin-right:8px}.chip{font-size:13px}
 .vehicles{margin-top:20px!important}.vgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
-.vcard{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;height:100%;min-height:120px;padding:16px;border:1px solid var(--bc-line);border-radius:2px;line-height:1.35}
+.vcard{display:flex;flex-direction:column;gap:2px;height:100%;padding:16px;border:1px solid var(--bc-line);border-radius:2px;line-height:1.35}
+/* the car's place, as tall before the pictures arrive as after, edge to edge in the card */
+.stage{display:block;flex:none;height:196px;margin:-14px -16px 4px;overflow:hidden}.stage canvas{display:block;width:100%;height:100%}
 .veh input:checked+.vcard{border:2px solid var(--bc-black);padding:15px}.veh input:disabled{cursor:default}.veh input:disabled+.vcard{opacity:.5}
 .vname{font:400 clamp(18px,2.6vw,26px)/1.2 var(--bc-font-display);font-family:var(--bc-font-display)}.vseats{font-size:13px;color:var(--bc-ink-muted)}
 .small-note{font-size:13px;margin:8px 0 0}
@@ -199,11 +209,11 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 #bf:not(.ready)+.qafter{visibility:hidden}
 .qcopy pre{margin:8px 0 12px;padding:12px;border:1px solid var(--bc-line);border-radius:2px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-user-select:text;user-select:text}
 @media(min-width:641px){.journey>.f-date{max-width:200px}.journey>.f-time{max-width:170px}.journey>.f-num{max-width:140px}}
-@media(max-width:860px){.chip.wide{display:none}}
+@media(max-width:860px){.chip.wide{display:none}.vgrid{grid-auto-flow:row;gap:10px}}
+@media(max-width:860px){.stage{height:clamp(150px,calc(32vw + 10px),196px)}}
 @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .journey>.place,.journey>.f-hours{flex-basis:100%}.journey>.f-date,.journey>.f-time,.journey>.f-num{flex:1 1 calc(50% - 4px)}
 .swap{position:relative;z-index:1;margin:-4px 0 -26px auto;min-height:44px}.pop .qlab{display:none}.pop .chip{flex:1 1 calc(50% - 4px)}
-.vgrid{gap:6px}.vcard{min-height:112px;padding:10px 8px}.veh input:checked+.vcard{padding:9px 7px}.vseats{font-size:12px}
 .stop{grid-template-columns:1fr}.stop .remove{margin-top:0;justify-self:start}.qgrid{grid-template-columns:1fr}.qgrid .f-notes{grid-column:auto}.qf .btn[type=submit]{width:100%}}
 @media(max-width:359px){.journey>.f-date,.journey>.f-time{flex-basis:100%}.vname{font-size:16px}}
 """

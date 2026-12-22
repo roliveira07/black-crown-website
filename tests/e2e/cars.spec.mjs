@@ -1,7 +1,9 @@
-// Homepage hero: photos of our V-Class and S-Class drive in from the right once, land inside the screen with the
+// Two kinds of cars on the homepage. Below: the rendered cars that roll into the quote's cards (src/roll.js, brand/roll/).
+// First, the hero slot: photos of our V-Class and S-Class drive in from the right once, land inside the screen with the
 // S-Class in front, never cause horizontal scroll or layout shift, and stand still when the reader prefers reduced motion.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { company } from './helpers.mjs';
+import { company, blockExternal, setJourney, watchErrors } from './helpers.mjs';
 
 const HOMES = ['', 'pt/', 'es/'];
 const ENABLED = company.brand.cars.enabled; // can be switched off in data/company.json (brand/cars/README.md)
@@ -157,5 +159,227 @@ test('only the homepages have the cars', async ({ page }) => {
   for (const p of ['cruise/dover/', 'pt/airports/heathrow/', 'legal/terms/']) {
     await page.goto(p);
     await expect(page.locator('.cars')).toHaveCount(0);
+  }
+});
+
+// ---------- the cars in the quote's cards
+const PICTURE = /\/brand\/roll\/[0-9a-f]{8}\/[sv](?:\d\d|b0|b1|w)\.webp$/;
+const PARKED_ONLY = ['00', 'b0', 'b1', 'w'].flatMap((part) => [`s${part}.webp`, `v${part}.webp`]).sort();
+const canvases = (page) => page.locator('#bf canvas[data-roll]');
+const toCards = (page) => page.locator('#bf .vgrid').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+const states = (page) => canvases(page).evaluateAll((cs) => cs.map((c) => c.dataset.state ?? ''));
+const expectStates = (page, s, v) => expect.poll(() => states(page)).toEqual([s, v]);
+/** Per canvas (S then V): the share of solid pixels (0 = empty space). */
+const painted = (page) => canvases(page).evaluateAll((cs) => cs.map((c) => {
+  const { width: w, height: h } = c; const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 250) n++;
+  return n / (w * h);
+}));
+/** Every data-state change, with the batch it arrived in: changes made in one go share a batch. */
+const logStates = (page) => page.addInitScript(() => {
+  window.__states = []; let batch = 0;
+  new MutationObserver((ms) => { batch++; for (const m of ms) window.__states.push([m.target.dataset.roll, m.target.dataset.state, batch]); })
+    .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+});
+const stateLog = (page) => page.evaluate(() => window.__states);
+/** The names of the car pictures asked for so far. */
+function pictureRequests(page) {
+  const names = [];
+  page.on('request', (r) => { if (PICTURE.test(r.url())) names.push(r.url().split('/').pop()); });
+  return names;
+}
+
+for (const p of HOMES) {
+  test(`/${p} quote cards: both cars are drawn and parked, from files fetched after the page has loaded`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await blockExternal(page);
+    const asked = pictureRequests(page);
+    await page.goto(p || './');
+    await toCards(page);
+    await expectStates(page, 'parked', 'parked');
+    for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
+    expect(asked).toHaveLength(62);
+    const early = await page.evaluate(() => {
+      const loaded = performance.getEntriesByType('navigation')[0].loadEventStart;
+      return performance.getEntriesByType('resource').filter((r) => r.name.includes('/brand/roll/') && r.startTime < loaded).length;
+    });
+    expect(early, 'pictures asked for before the load event').toBe(0);
+    expect(await page.content()).not.toContain('data:image/webp');
+    for (const c of await canvases(page).all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
+    // nothing is written under the cars: a card holds its name and seats
+    expect(await page.locator('#bf .vcard').evaluateAll((cs) => cs.map((c) => [...c.children].map((e) => e.className))))
+      .toEqual([['stage', 'vname', 'vseats'], ['stage', 'vname', 'vseats']]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test.describe('cars in the quote cards', () => {
+  test.beforeEach(async ({ page }) => { await blockExternal(page); });
+
+  test('nothing is fetched until the cards are near the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 260 });
+    const asked = pictureRequests(page);
+    await page.goto('./', { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    expect(asked).toEqual([]);
+    await toCards(page);
+    await expect.poll(() => asked.length).toBe(62);
+  });
+
+  test('both cars start together, when the slower one has its pictures', async ({ page }) => {
+    let release; const held = new Promise((r) => { release = r; });
+    await page.route(/\/s05\.webp$/, async (route) => { await held; await route.continue(); });
+    let vDone = 0;
+    page.on('requestfinished', (r) => { if (PICTURE.test(r.url()) && /\/v[^/]*$/.test(r.url())) vDone++; });
+    await logStates(page);
+    await page.goto('./');
+    await toCards(page);
+    await expect.poll(() => vDone).toBe(31);
+    await page.waitForTimeout(300);
+    expect(await states(page), 'the V-Class waits').toEqual(['', '']);
+    release();
+    await expectStates(page, 'parked', 'parked');
+    const rolling = (await stateLog(page)).filter(([, state]) => state === 'rolling');
+    expect(rolling.map(([car]) => car).sort()).toEqual(['s', 'v']);
+    expect(rolling[0][2], 'in the same frame').toBe(rolling[1][2]);
+  });
+
+  // a phone, and a phone on its side where a card is taller than the screen
+  for (const [width, height] of [[390, 230], [844, 200]]) {
+    test(`a card alone on a ${width}x${height} screen starts alone; the other when it arrives`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await logStates(page);
+      await page.goto('./', { waitUntil: 'load' });
+      const stage = (n) => page.locator('#bf .stage').nth(n).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await stage(0);
+      await expectStates(page, 'parked', '');
+      await stage(1);
+      await expectStates(page, 'parked', 'parked');
+      expect((await stateLog(page)).map(([car, state]) => `${car} ${state}`)).toEqual(['s rolling', 's parked', 'v rolling', 'v parked']);
+    });
+  }
+
+  test('turned on its side while rolling, both cars still park whole', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('./');
+    await toCards(page);
+    await expectStates(page, 'rolling', 'rolling');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expectStates(page, 'parked', 'parked');
+    for (const share of await painted(page)) expect(share).toBeGreaterThan(0.08);
+    expect(await canvases(page).evaluateAll((cs) => cs.map((c) => {
+      const g = c.getContext('2d'); const { width: w, height: h } = c;
+      return [[0, 0, w, 1], [0, 0, 1, h], [w - 1, 0, 1, h]].every((r) => g.getImageData(...r).data.every((v, i) => i % 4 !== 3 || v === 0));
+    })), 'nothing touches the top or a side').toEqual([true, true]);
+  });
+
+  for (const [name, setUp] of [
+    ['reduced motion', (page) => page.emulateMedia({ reducedMotion: 'reduce' })],
+    ['data saver', (page) => page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))],
+  ]) {
+    test(`${name}: the parked cars only, no movement, four pictures a car`, async ({ page }) => {
+      await setUp(page);
+      const asked = pictureRequests(page);
+      await logStates(page);
+      await page.goto('./');
+      await toCards(page);
+      await expectStates(page, 'parked', 'parked');
+      expect((await stateLog(page)).map(([, state]) => state)).toEqual(['parked', 'parked']);
+      expect(asked.sort()).toEqual(PARKED_ONLY);
+      for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
+    });
+  }
+
+  test('with every picture failing, the cards stay empty and the quote works', async ({ page }) => {
+    const crashes = []; page.on('pageerror', (e) => crashes.push(e.message));
+    await page.route(PICTURE, (route) => route.abort());
+    await page.goto('./');
+    await toCards(page);
+    await expectStates(page, 'failed', 'failed');
+    for (const share of await painted(page)) expect(share).toBe(0);
+    await setJourney(page, { from: 'lhr', to: 'london', vehicle: 'S-Class' });
+    await expect(page.locator('#qp')).toHaveText(/^£\d+$/);
+    expect(crashes).toEqual([]);
+  });
+
+  test('with one light position missing, that car is shown parked and the other still rolls', async ({ page }) => {
+    await page.route(/\/s05\.webp$/, (route) => route.abort());
+    await logStates(page);
+    await page.goto('./');
+    await toCards(page);
+    await expectStates(page, 'parked', 'parked');
+    expect((await stateLog(page)).filter(([, state]) => state === 'rolling').map(([car]) => car)).toEqual(['v']);
+    for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
+  });
+
+  test('the card keeps its height and nothing shifts when the cars arrive', async ({ page }) => {
+    let release; const held = new Promise((r) => { release = r; });
+    await page.route(PICTURE, async (route) => { await held; await route.continue(); });
+    await page.addInitScript(() => {
+      window.__cls = 0;
+      if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      }
+    });
+    await page.goto('./');
+    await toCards(page);
+    const boxes = () => page.locator('#bf .vcard, #bf .qpanel').evaluateAll((es) => es.map((e) => [e.offsetTop, e.offsetHeight]));
+    const before = await boxes();
+    release();
+    await expectStates(page, 'parked', 'parked');
+    expect(await boxes()).toEqual(before);
+    expect(await page.evaluate(() => window.__cls), 'layout shift').toBeLessThan(0.01); // always 0 in WebKit
+  });
+
+  // 844x390 is a phone turned on its side
+  const SIZES = [320, 360, 390, 430, [844, 390], 600, 768, 820, 860, 861, 1024, 1280, 1920].map((s) => (Array.isArray(s) ? s : [s, 800]));
+
+  test('at every width the parked cars touch no edge, keep their relative size, and nothing scrolls sideways', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await setJourney(page, { from: 'lhr', to: 'london' });
+    await toCards(page);
+    await expectStates(page, 'parked', 'parked');
+    const metres = JSON.parse(readFileSync(new URL('../../brand/roll/cars.json', import.meta.url), 'utf8'));
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height }); // resized from the last size: the parked cars have to be redrawn
+      await expect.poll(() => canvases(page).evaluateAll((cs) => cs.every((c) => Math.abs(c.width - c.clientWidth * Math.min(3, devicePixelRatio)) <= 2
+        && Math.abs(c.height - c.clientHeight * Math.min(3, devicePixelRatio)) <= 2)), `redrawn at ${width}px`).toBe(true);
+      const cars = await canvases(page).evaluateAll(async (cs) => Promise.all(cs.map(async (c) => {
+        // the columns that hold solid pixels, on the canvas and on the car's own picture (each as a share of its width)
+        const span = (ctx, w, h) => { const d = ctx.getImageData(0, 0, w, h).data; let l = w; let r = -1;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 250) { if (x < l) l = x; if (x > r) r = x; }
+          return r - l + 1; };
+        const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.endsWith(`/${c.dataset.roll}00.webp`));
+        const picture = new Image(); picture.src = url; await picture.decode();
+        const own = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }).getContext('2d');
+        own.drawImage(picture, 0, 0);
+        const g = c.getContext('2d'); const { width: w, height: h } = c;
+        const clear = (x, y, dx, dy) => g.getImageData(x, y, dx, dy).data.every((v, i) => i % 4 !== 3 || v === 0);
+        return { key: c.dataset.roll, card: c.clientWidth, edgesClear: clear(0, 0, w, 1) && clear(0, 0, 1, h) && clear(w - 1, 0, 1, h),
+          // CSS px the whole picture is drawn across
+          drawn: span(g, w, h) / (span(own, picture.width, picture.height) / picture.width) / Math.min(3, devicePixelRatio) };
+      })));
+      for (const car of cars) expect(car.edgesClear, `${car.key} touches the top or a side at ${width}px`).toBe(true);
+      const [s, v] = cars.map((car) => car.drawn / metres[car.key].m); // CSS px per metre
+      // each car fitted to its card on its own would differ by 2.8% (5.27 m and 5.12 m pictures at one width)
+      expect(Math.abs(s / v - 1), `one scale for both cars at ${width}px`).toBeLessThan(0.015);
+      // the V-Class gets its widest, or 90% of its card: the cards are tall enough never to be what holds it back
+      expect(cars[1].drawn, `not needlessly small at ${width}px`).toBeGreaterThan(Math.min(metres.v.max, cars[1].card * 0.9) * 0.98);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+// CC BY 4.0: the credit has to be published, and the son wants it off the homepage.
+test('the 3D models are credited on the privacy page and not on the homepages', async ({ page }) => {
+  await page.goto('legal/privacy/');
+  const line = page.locator('main p', { hasText: 'Car pictures' });
+  await expect(line).toHaveText('Car pictures: the S-Class 3D model by SipanBareyan and the V-Class 3D model by Car2022, both on Sketchfab, licensed CC BY 4.0, modified.');
+  await expect(line.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  for (const p of HOMES) {
+    await page.goto(p || './');
+    expect(await page.content()).not.toMatch(/SipanBareyan|Car2022|Sketchfab|creativecommons/);
   }
 });

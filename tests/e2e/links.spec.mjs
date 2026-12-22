@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { sitemapPaths, langOf, LIVE_BASE, blockExternal } from './helpers.mjs';
 
-const EXTERNAL_OK = [/^mailto:/, /^https:\/\/ico\.org\.uk\//];
+const EXTERNAL_OK = [/^mailto:/, /^https:\/\/ico\.org\.uk\//, /^https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/$/];
 // The sources the cruise guides cite (src/cruise_guides.py), each exactly as written there.
 const SOURCES = ['https://www.gov.uk/eta', 'https://www.princess.com/faq/pre-cruise/flight-guideline-ports',
   'https://www.which.co.uk/reviews/child-car-seats/article/child-car-seat-laws-uk-and-abroad',

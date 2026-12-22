@@ -10,6 +10,7 @@ Static site, built in-house, served free by GitHub Pages from `docs/`.
 - `data/quote.json` — the homepage quote: places, and which `prices.json` route covers which journey (no fares; the stop and night supplements)
 - `src/build.py` — builds `docs/` (pages, structured data for Google/AI answers, sitemap, robots.txt, llms.txt)
 - `src/quote_section.py`, `src/quote-calc.js`, `src/quote-ui.js` — the homepage quote and request form (see below)
+- `src/roll.js`, `brand/roll/` — the two cars that roll into the quote's cards (see `brand/roll/README.md`, including the licence credit). The cards carry no price: it shows under them
 - `src/cruise_guides.py` — two English-only guides for American cruise passengers, with their sources; amounts are placeholders filled from `prices.json`
 
 Build: `./build.sh` (all pages, then `src/postbuild.py` applies the brand) · Test: `npm ci && npm run e2e` (Playwright, `tests/e2e/`; runs in CI on every change, see below) · Publish: push to GitHub, Settings → Pages → branch `main`, folder `/docs`, then add the custom domain. `docs/CNAME`, `docs/.nojekyll` and `docs/404.html` are written by the build; the 404 page also sends old `/docs/…` links to their new address.
