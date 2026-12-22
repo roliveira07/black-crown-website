@@ -43,6 +43,10 @@ def _input(key, attrs=''):
     cap = f' maxlength={FORM_MAX[key]}' if key in FORM_MAX else ''
     return f'<input id=q-{key} name={key}{cap}{attrs}>'
 
+def _when(key, kind, hint):
+    # iOS shows nothing in an empty date or time box, so there the script shows this hint over it (never a value)
+    return f'<span class=when>{_input(key, f" type={kind} required")}<span class=hint aria-hidden=true>{e(hint)}</span></span>'
+
 def _place(end, label, t, L):
     options = _option('', t['choose']) + _place_options(L) + _option('other', t['other'])
     other = _field(f'{end}_other', t['address'], _input(f'{end}_other'), 'sub2', hidden=True)
@@ -96,10 +100,10 @@ def _journey(t, L, places):
             + _place('to', t['to'], t, L)
             + _field('hours', t['hours'], _select('hours', hours), 'f-hours', hidden=True)
             + event
-            + _field('date', t['date'], _input('date', ' type=date required'), 'f-date')
-            + _field('time', t['time'], _input('time', ' type=time required'), 'f-time')
-            + _field('rdate', t['rdate'], _input('rdate', ' type=date required'), 'f-date', hidden=True)
-            + _field('rtime', t['rtime'], _input('rtime', ' type=time required'), 'f-time', hidden=True)
+            + _field('date', t['date'], _when('date', 'date', t['hint_date']), 'f-date')
+            + _field('time', t['time'], _when('time', 'time', t['hint_time']), 'f-time')
+            + _field('rdate', t['rdate'], _when('rdate', 'date', t['hint_date']), 'f-date', hidden=True)
+            + _field('rtime', t['rtime'], _when('rtime', 'time', t['hint_time']), 'f-time', hidden=True)
             + _field('pax', t['pax'], _select('pax', pax), 'f-num')
             + _field('cases', t['cases'], _select('cases', cases), 'f-num')
             + _popular(t, places) + '</div>')
@@ -173,6 +177,9 @@ CSS = """.anchor{display:block;height:0}#quote{padding:32px 0 48px}
 .qrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 8px}.f{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px}.f .opt{color:var(--bc-ink-muted)}
 input,select{min-height:48px;height:52px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background-color:transparent;color:var(--bc-black);font:inherit;font-size:16px}
 .f input,.f select{width:100%;min-width:0}[aria-invalid=true]{border:2px solid var(--bc-black)}.err{margin:0;font-size:13px;line-height:1.4;font-weight:500}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;max-width:100%}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+.when{display:block;position:relative;min-width:0}.hint{display:none;position:absolute;inset:0;overflow:hidden;white-space:nowrap;padding:0 13px;font-size:16px;line-height:52px;color:var(--bc-ink-muted);pointer-events:none}.ios .when.empty .hint{display:block}
 .qrow>.f,.qrow>.place{flex:1 1 110px;min-width:0}.qrow>.place{flex:2 1 190px;display:flex;flex-direction:column;gap:12px}.qrow>.f-date{flex:1.3 1 150px}.qrow>.f-time{flex:1 1 132px}.qrow>.f-hours{flex:1.5 1 190px}.qrow>.f-seats{flex:0 1 160px}
 .plain,.chip{min-height:44px;padding:8px 14px;border:1px solid var(--bc-line);border-radius:2px;background:transparent;color:var(--bc-black);font:400 14px/1.3 var(--bc-font-body);font-family:var(--bc-font-body);cursor:pointer}
 .swap{margin-top:28px;min-height:52px}

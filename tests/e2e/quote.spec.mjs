@@ -608,3 +608,109 @@ for (const [lang, start] of HOMES) {
     await expect(page.locator(`footer a[href="mailto:${company.email}"]`)).toBeVisible();
   });
 }
+
+// Date and time boxes. An iPhone showed them 26px wider and taller than the other fields: Safari adds padding and border
+// on top of width and height while a date or time input keeps its native appearance. Neither Chromium nor Linux WebKit
+// does that, so the computed style is what catches it here; only a real iPhone shows the effect.
+test.describe('date and time boxes', () => {
+  test.beforeEach(async ({ page }) => { await blockExternal(page); });
+  const DATES = ['date', 'time', 'rdate', 'rtime'];
+  const size = (page, name) => page.locator(`#bf [name=${name}]`).evaluate((n) => {
+    const r = n.getBoundingClientRect();
+    return { left: r.left, right: r.right, width: r.width, height: r.height };
+  });
+
+  /** Every date and time box is as tall as a select and as wide as its column, and stays on the screen. */
+  async function expectSameBoxes(page, width) {
+    await page.setViewportSize({ width, height: 800 });
+    const from = await size(page, 'from');
+    const half = await size(page, 'pax');
+    const column = width < 360 ? from : half; // under 360px date and time take a whole row each
+    for (const name of DATES) {
+      const box = await size(page, name);
+      expect(box.height, `${name} height at ${width}px`).toBe(half.height);
+      expect(Math.abs(box.width - column.width), `${name} width at ${width}px`).toBeLessThan(0.5);
+      expect(box.right, `${name} right edge at ${width}px`).toBeLessThanOrEqual(from.right + 0.5);
+      expect(box.left, `${name} left edge at ${width}px`).toBeGreaterThanOrEqual(from.left - 0.5);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `page width at ${width}px`).toBeLessThanOrEqual(width);
+  }
+
+  for (const [lang, url] of HOMES) {
+    test(`${lang}: no native appearance, and the same boxes as the selects at 320, 375, 390 and 430`, async ({ page }) => {
+      await page.goto(url);
+      await setJourney(page, { trip: 'return', from: 'lhr', to: 'london' });
+      for (const name of DATES) {
+        const style = await page.locator(`#bf [name=${name}]`).evaluate((n) => {
+          const s = getComputedStyle(n);
+          return { appearance: s.appearance, minWidth: s.minWidth, boxSizing: s.boxSizing };
+        });
+        expect(style, name).toEqual({ appearance: 'none', minWidth: '0px', boxSizing: 'border-box' });
+      }
+      for (const width of [320, 375, 390, 430]) {
+        await expectSameBoxes(page, width);
+        await setJourney(page, { date: inDays(30), time: '09:00', rdate: inDays(31), rtime: '18:30' });
+        await expectSameBoxes(page, width);
+        for (const name of DATES) await page.fill(`#bf [name=${name}]`, '');
+      }
+    });
+  }
+
+  test('a large intrinsic width inside the date and time inputs does not widen their boxes', async ({ page }) => {
+    await page.goto('./');
+    await setJourney(page, { trip: 'return', from: 'lhr', to: 'london' });
+    await page.addStyleTag({ content: '#bf input::-webkit-datetime-edit{min-width:600px;min-height:90px}' });
+    for (const width of [320, 375, 390, 430]) await expectSameBoxes(page, width);
+  });
+
+  /** Makes the page think it is, or is not, on iOS: only iOS knows -webkit-touch-callout. */
+  const asIOS = (page, ios) => page.addInitScript((yes) => {
+    const real = CSS.supports.bind(CSS);
+    CSS.supports = (...args) => (args[0] === '-webkit-touch-callout' ? yes : real(...args));
+  }, ios);
+  const hint = (page, name) => page.locator(`#bf [data-f=${name}] .hint`);
+
+  for (const [lang, url] of HOMES) {
+    test(`${lang}: on iOS an empty date or time box says what to choose, until a value is set`, async ({ page }) => {
+      await asIOS(page, true);
+      await page.goto(url);
+      await setJourney(page, { trip: 'return', from: 'lhr', to: 'london' });
+      const t = content[lang].quote;
+      const said = { date: t.hint_date, rdate: t.hint_date, time: t.hint_time, rtime: t.hint_time };
+      const values = { date: inDays(30), time: '09:00', rdate: inDays(31), rtime: '18:30' };
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const name of DATES) {
+          const input = page.locator(`#bf [name=${name}]`);
+          await expect(hint(page, name)).toBeVisible();
+          await expect(hint(page, name)).toHaveText(said[name]);
+          await expect(hint(page, name)).toHaveAttribute('aria-hidden', 'true');
+          await expect(input).toHaveValue('');
+          await expect(input).toHaveAccessibleName(t[name]); // the label only: the hint is not read with it
+          await input.scrollIntoViewIfNeeded();
+          const fits = await hint(page, name).evaluate((n) => {
+            const r = n.getBoundingClientRect(); const box = n.previousElementSibling.getBoundingClientRect();
+            const tapped = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { cut: n.scrollWidth > n.clientWidth, tap: tapped === n.previousElementSibling,
+              over: [r.left - box.left, r.top - box.top, r.right - box.right, r.bottom - box.bottom].map(Math.round) };
+          });
+          expect(fits, `${name} at ${width}px`).toEqual({ cut: false, tap: true, over: [0, 0, 0, 0] });
+          await input.fill(values[name]);
+          await expect(hint(page, name)).toBeHidden();
+          await input.fill('');
+          await expect(hint(page, name)).toBeVisible();
+        }
+      }
+    });
+  }
+
+  test('no hint where the browser shows its own empty date and time', async ({ page }) => {
+    await asIOS(page, false);
+    await page.goto('./');
+    await setJourney(page, { trip: 'return', from: 'lhr', to: 'london' });
+    for (const name of DATES) {
+      await expect(hint(page, name)).toHaveCount(1);
+      await expect(hint(page, name)).toBeHidden();
+    }
+  });
+});

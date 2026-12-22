@@ -116,7 +116,9 @@ function render() {
   said = line;
   return total;
 }
-function update() { layout(); tidy(); return render(); }
+/** Marks the empty date and time boxes, for the hint iOS needs. */
+function hints() { all('.when').forEach(function (box) { box.classList.toggle('empty', !box.firstElementChild.value); }); }
+function update() { layout(); tidy(); hints(); return render(); }
 
 // ---------- errors, each tied to its field
 function clearError(control) {
@@ -350,6 +352,7 @@ placePopular();
 document.addEventListener('keydown', function () { F.classList.add('keys'); }, true);
 document.addEventListener('pointerdown', function () { F.classList.remove('keys'); }, true);
 el('date').min = el('rdate').min = today();
+if (window.CSS && CSS.supports('-webkit-touch-callout', 'none')) F.classList.add('ios'); // only iOS has it
 F.classList.add('ready'); // the email line under the form waits for this, so it isn't painted first and then pushed down
 F.hidden = false; // without JavaScript the form stays away and the email address shows instead
 addEventListener('pageshow', update); // the browser may bring back what was typed

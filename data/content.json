@@ -114,6 +114,8 @@
    "time": "Time",
    "rdate": "Return date",
    "rtime": "Return time",
+   "hint_date": "Choose a date",
+   "hint_time": "Choose a time",
    "hours": "Hours",
    "hour_opts": {
     "4": "4 hours",
@@ -327,6 +329,8 @@
    "time": "Hora",
    "rdate": "Data de volta",
    "rtime": "Hora de volta",
+   "hint_date": "Escolha a data",
+   "hint_time": "Escolha a hora",
    "hours": "Horas",
    "hour_opts": {
     "4": "4 horas",
@@ -540,6 +544,8 @@
    "time": "Hora",
    "rdate": "Fecha de vuelta",
    "rtime": "Hora de vuelta",
+   "hint_date": "Elija la fecha",
+   "hint_time": "Elija la hora",
    "hours": "Horas",
    "hour_opts": {
     "4": "4 horas",
