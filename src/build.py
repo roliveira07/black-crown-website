@@ -84,7 +84,7 @@ def page(L):
 <section id=cruise><h2>{e(c['cruise_h'])}</h2><p class=sub>{e(c['cruise_p'])}</p></section>
 <section id=why><h2>{e(c['why_h'])}</h2><div class=cards>{why}</div></section>
 <section id=faq><h2>{e(c['faq_h'])}</h2>{faq}</section>
-<footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])}</footer></div>
+<footer>© {co['name']} · {e(co.get('licence_local', {}).get(L, co['licence']))} · {e(c['footer'])} · <a href="mailto:{co['email']}">{co['email']}</a></footer></div>
 </body></html>"""
 def main():
     out = R/'docs'

@@ -1,5 +1,9 @@
 // The quote on the homepages, as a visitor uses it: it shows a number only when data/prices.json covers the journey, and
 // that number; otherwise "a fixed price by email". The calculation's own tables are in quote-calc.spec.mjs.
+import { readFileSync } from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { company, content, prices, quoteData, usd, inDays, setJourney, addStop, blockExternal, serveVariant, ECLASS_ON, EXTRA_STOP,
   NIGHT } from './helpers.mjs';
@@ -540,3 +544,67 @@ test.describe('without JavaScript', () => {
     });
   }
 });
+
+// A slow connection paints the top of the page before the quote's script has arrived. Nothing under the hero may show
+// and then be pushed down when the form appears.
+const DOCS = fileURLToPath(new URL('../../docs/', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const SCRIPT = '<script>(function(){';
+
+/** Serves docs/, sending each homepage's script a while after the markup above it. */
+async function slowServer() {
+  const server = http.createServer((req, res) => {
+    let file = path.join(DOCS, new URL(req.url, 'http://localhost').pathname);
+    if (file.endsWith(path.sep)) file += 'index.html';
+    let body;
+    try { body = readFileSync(file); } catch { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    const at = body.indexOf(SCRIPT);
+    if (!file.endsWith('.html') || at < 0) { res.end(body); return; }
+    res.write(body.subarray(0, at));
+    setTimeout(() => res.end(body.subarray(at)), 1500);
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return server;
+}
+
+for (const [lang, start] of HOMES) {
+  const at = start === './' ? '' : start;
+
+  test(`/${lang} on a slow connection the email line waits for the form, so nothing jumps`, async ({ page }) => {
+    const server = await slowServer();
+    try {
+      await page.addInitScript(() => {
+        window.__cls = 0;
+        if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+          new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+        }
+      });
+      await page.goto(`http://127.0.0.1:${server.address().port}/${at}`, { waitUntil: 'commit' });
+      const line = page.locator('.qafter p.alt');
+      await line.waitFor({ state: 'attached' });
+      await page.waitForTimeout(500); // long enough to paint what has arrived
+      await expect(page.locator('#bf')).toBeHidden();
+      expect(await line.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+      await page.waitForLoadState('load');
+      await expect(page.locator('#bf')).toBeVisible();
+      await expect(line).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => window.__cls), 'layout shift').toBeLessThan(0.01); // always 0 in WebKit, which can't measure it
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
+  test(`/${lang} still has an email address on the page if the script never runs`, async ({ page }) => {
+    await blockExternal(page);
+    await page.route((url) => url.pathname.replace(/index\.html$/, '').endsWith(`/docs/${at}`), async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace(SCRIPT, '<script type="text/plain">(function(){') });
+    });
+    await page.goto(start);
+    await expect(page.locator('#bf')).toBeHidden();
+    await expect(page.locator(`footer a[href="mailto:${company.email}"]`)).toBeVisible();
+  });
+}

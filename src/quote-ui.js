@@ -350,6 +350,7 @@ placePopular();
 document.addEventListener('keydown', function () { F.classList.add('keys'); }, true);
 document.addEventListener('pointerdown', function () { F.classList.remove('keys'); }, true);
 el('date').min = el('rdate').min = today();
+F.classList.add('ready'); // the email line under the form waits for this, so it isn't painted first and then pushed down
 F.hidden = false; // without JavaScript the form stays away and the email address shows instead
 addEventListener('pageshow', update); // the browser may bring back what was typed
 update();

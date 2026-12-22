@@ -356,6 +356,7 @@ test.describe('with a booking endpoint', () => {
       await page.fill('#bf [name=to_address]', '1 Test Road');
       await submit(page);
       await expect(page.locator('#bfmsg')).toHaveText(content[lang].f_ok);
+      await expect(page.locator('#bfmsg')).toBeVisible(); // said below the form, which goes away
       await expect(page.locator('#bf')).toBeHidden();
       const data = new URLSearchParams(body);
       expect([...data.keys()]).toEqual(FIELDS);

@@ -66,6 +66,7 @@ input,select{min-height:48px;height:52px;padding:12px;border-radius:2px;border:1
 .qf h3{font:400 24px/1.2 var(--bc-font-display);font-family:var(--bc-font-display);margin:32px 0 12px}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-items:start;gap:14px}.qgrid .f-notes{grid-column:span 2}
 .qf .btn[type=submit]{margin-top:16px}.qafter p{margin:12px 0 0;overflow-wrap:anywhere}
+#bf:not(.ready)+.qafter{visibility:hidden}
 .qcopy pre{margin:8px 0 12px;padding:12px;border:1px solid var(--bc-line);border-radius:2px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-user-select:text;user-select:text}
 @media(min-width:641px){.journey>.f-date{max-width:200px}.journey>.f-time{max-width:170px}.journey>.f-num{max-width:140px}}
 @media(max-width:860px){.chip.wide{display:none}}
