@@ -209,16 +209,17 @@ for (const p of HOMES) {
     const errors = watchErrors(page);
     await blockExternal(page);
     const asked = pictureRequests(page);
+    let early;
+    page.once('load', () => { early = asked.length; });
+    await pauseClock(page);
     await page.goto(p || './');
     await toCards(page);
+    await expectStates(page, 'rolling', 'rolling');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
     for (const share of await painted(page)) expect(share).toBeGreaterThan(0.15);
     expect(asked).toHaveLength(62);
-    const early = await page.evaluate(() => {
-      const loaded = performance.getEntriesByType('navigation')[0].loadEventStart;
-      return performance.getEntriesByType('resource').filter((r) => r.name.includes('/brand/roll/') && r.startTime < loaded).length;
-    });
-    expect(early, 'pictures asked for before the load event').toBe(0);
+    expect(early, 'pictures asked for by the load event').toBe(0);
     expect(await page.content()).not.toContain('data:image/webp');
     for (const c of await canvases(page).all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
     // nothing is written under the cars: a card holds its name and seats
@@ -234,6 +235,7 @@ test.describe('cars in the quote cards', () => {
   test('nothing is fetched until the cards are near the screen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 260 });
     const asked = pictureRequests(page);
+    await pauseClock(page);
     await page.goto('./', { waitUntil: 'load' });
     await page.waitForTimeout(300);
     expect(asked).toEqual([]);
@@ -267,11 +269,16 @@ test.describe('cars in the quote cards', () => {
   test('a card alone on the screen starts alone; the other when it arrives', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 400 }); // upright, so stacked, and too short for both cars
     await logStates(page);
+    await pauseClock(page);
     await page.goto('./', { waitUntil: 'load' });
     const stage = (n, block) => page.locator('#bf .stage').nth(n).evaluate((e, b) => e.scrollIntoView({ block: b }), block);
     await stage(0, 'end');
+    await expectStates(page, 'rolling', '');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', '');
     await stage(1, 'start');
+    await expectStates(page, 'parked', 'rolling');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
     expect(await rolled(page)).toEqual(EACH_ROLLED);
   });
@@ -279,19 +286,25 @@ test.describe('cars in the quote cards', () => {
   test('on a sideways phone, where the cards are taller than the screen, both still roll', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 200 });
     await logStates(page);
+    await pauseClock(page);
     await page.goto('./', { waitUntil: 'load' });
     expect(await states(page)).toEqual(['', '']);
     await toCards(page);
+    await expectStates(page, 'rolling', 'rolling');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
     expect(await rolled(page)).toEqual(EACH_ROLLED);
   });
 
   test('turned on its side while rolling, both cars still park whole', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await pauseClock(page);
     await page.goto('./');
     await toCards(page);
     await expectStates(page, 'rolling', 'rolling');
+    await page.clock.runFor(800); // mid-roll
     await page.setViewportSize({ width: 844, height: 390 });
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
     for (const share of await painted(page)) expect(share).toBeGreaterThan(0.08);
     expect(await canvases(page).evaluateAll((cs) => cs.map((c) => {
@@ -395,11 +408,14 @@ test.describe('cars in the quote cards', () => {
         new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
       }
     });
+    await pauseClock(page);
     await page.goto('./');
     await toCards(page);
     const boxes = () => page.locator('#bf .vcard, #bf .qpanel').evaluateAll((es) => es.map((e) => [e.offsetTop, e.offsetHeight]));
     const before = await boxes();
     release();
+    await expectStates(page, 'rolling', 'rolling');
+    await page.clock.runFor(3000);
     await expectStates(page, 'parked', 'parked');
     expect(await boxes()).toEqual(before);
     expect(await page.evaluate(() => window.__cls), 'layout shift').toBeLessThan(0.01); // always 0 in WebKit
