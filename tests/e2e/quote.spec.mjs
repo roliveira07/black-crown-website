@@ -10,7 +10,7 @@ import { company, content, prices, quoteData, usd, inDays, setJourney, addStop, 
 
 const HOMES = ['en', 'pt', 'es'].map((lang) => [lang, lang === 'en' ? './' : `${lang}/`]);
 const fare = (id, vehicle = 'v') => prices.routes.find((r) => r.id === id)[vehicle];
-const card = (page, car) => page.locator(`#bf [data-car=${car}]`);
+const cards = (page) => page.locator('#bf .vgrid'); // the car cards: they never carry a price
 const vehicle = (page, model) => page.locator(`#bf [name=vehicle][value="${model}"]`);
 const panel = (page) => page.locator('#bf .qpanel');
 
@@ -19,6 +19,13 @@ async function expectPrice(page, total, lang = 'en') {
   await expect(page.locator('#qp')).toHaveText(`£${total}`);
   await expect(page.locator('#qu')).toHaveText(`${content[lang].quote.approx} $${usd(total)}`);
   await expect(page.locator('#qmsg')).toBeHidden();
+}
+/** The panel shows each car's total when that car is chosen; the V-Class is chosen again afterwards. */
+async function expectBothPrices(page, s, v) {
+  await setJourney(page, { vehicle: 'S-Class' });
+  await expectPrice(page, s);
+  await setJourney(page, { vehicle: 'V-Class' });
+  await expectPrice(page, v);
 }
 /** No number anywhere in the panel, and this message. */
 async function expectNoPrice(page, message) {
@@ -38,8 +45,6 @@ test.describe('quote', () => {
     await expect(page.locator('#bf [name=trip][value=oneway]')).toBeChecked();
     await expect(vehicle(page, 'V-Class')).toBeChecked();
     await expect(page.locator('#bf .vname')).toHaveText(['S-Class', 'V-Class']);
-    await expect(card(page, 's')).toHaveText('');
-    await expect(card(page, 'v')).toHaveText('');
     await expectNoPrice(page, t.incomplete.oneway);
     await expect(page.locator('#qlab')).toBeHidden();
     await setJourney(page, { from: 'lhr' });
@@ -57,10 +62,8 @@ test.describe('quote', () => {
     await expect(page.locator('#bf [name=cases] option')).toHaveText(['0', '1', '2', '3', '4', '5', '6', '7', '8 or more']);
   });
 
-  test('a priced journey shows each car its own price and the panel the chosen one', async ({ page }) => {
+  test('a priced journey shows the price of the chosen car under the cards', async ({ page }) => {
     await setJourney(page, { from: 'lhr', to: 'london', date: inDays(30), time: '09:00' });
-    await expect(card(page, 's')).toHaveText(`£${fare('lhr', 's')}`);
-    await expect(card(page, 'v')).toHaveText(`£${fare('lhr')}`);
     await expectPrice(page, fare('lhr'));
     await expect(page.locator('#qlab')).toHaveText('Your fixed price');
     await expect(page.locator('#qinc p')).toHaveText([t.included, t.licence]);
@@ -80,8 +83,7 @@ test.describe('quote', () => {
       for (const [from, to] of [[a, b], [b, a]]) {
         await setJourney(page, { from: '', to: '' });
         await setJourney(page, { from, to });
-        await expectPrice(page, fare(id));
-        await expect(card(page, 's')).toHaveText(`£${fare(id, 's')}`);
+        await expectBothPrices(page, fare(id, 's'), fare(id));
       }
     }
   });
@@ -117,7 +119,6 @@ test.describe('quote', () => {
       await setJourney(page, { from: '', to: '' });
       await setJourney(page, { from, to });
       await expectNoPrice(page, t.unpriced);
-      await expect(card(page, 'v')).toHaveText('');
     }
   });
 
@@ -127,7 +128,6 @@ test.describe('quote', () => {
       await setJourney(page, over);
       await expect(vehicle(page, 'V-Class')).toBeChecked();
       await expect(vehicle(page, 'S-Class')).toBeDisabled();
-      await expect(card(page, 's')).toHaveText('');
       await expect(page.locator('#bf .small-note')).toHaveText(t.small_note);
       await expectPrice(page, fare('lhr'));
     }
@@ -332,8 +332,7 @@ test.describe('quote', () => {
     const expected = { 4: ['hour', 4], 5: ['half', 1], 6: ['hour', 6], 7: ['hour', 7], 8: ['hour', 8], 10: ['day', 1] };
     for (const [hours, [id, times]] of Object.entries(expected)) {
       await setJourney(page, { hours });
-      await expectPrice(page, fare(id) * times);
-      await expect(card(page, 's')).toHaveText(`£${fare(id, 's') * times}`);
+      await expectBothPrices(page, fare(id, 's') * times, fare(id) * times);
     }
     await setJourney(page, { hours: '11+' });
     await expectNoPrice(page, t.unpriced);
@@ -404,11 +403,11 @@ test.describe('with the E-Class switched on', () => {
       await expect(page.locator('.hero .sub')).toHaveText(content[lang].hero_sub_eclass);
       await setJourney(page, { from: 'lhr', to: 'london', vehicle: 'E-Class' });
       await expect(vehicle(page, 'E-Class')).toBeChecked();
-      await expect(card(page, 'e')).toHaveText(t.by_email);
       await expectNoPrice(page, t.unpriced);
+      await expect(page.locator('#qcentral')).toBeHidden(); // a note about a price, and there is none
       for (const trip of ['return', 'hour', 'event']) {
         await setJourney(page, { trip, event: trip === 'event' ? 'wimbledon' : undefined });
-        await expect(card(page, 'e')).toHaveText(t.by_email);
+        await expect(cards(page)).not.toContainText('£');
         await expect(page.locator('#qp')).toBeHidden();
       }
       await setJourney(page, { pax: '4' });
@@ -460,6 +459,19 @@ for (const [lang, start] of HOMES) {
       await expect(page.locator('#bf [name=vehicle]')).toHaveCount(2);
       await setJourney(page, { from: 'lhr', to: 'london', pax: '4' });
       await expect(page.locator('#bf .small-note')).toHaveText(t.small_note);
+    });
+
+    test('the car cards carry the name and seats and no price; the price of the chosen car is below them', async ({ page }) => {
+      await setJourney(page, { from: 'lhr', to: 'london', time: '09:00' });
+      for (const [model, car, seats] of [['S-Class', 's', 3], ['V-Class', 'v', 6]]) {
+        await setJourney(page, { vehicle: model });
+        await expectPrice(page, fare('lhr', car), lang);
+        // what a screen reader is told about the choice
+        await expect(page.getByRole('radio', { name: `${t.cars[car]} ${t.upto.replace('{n}', seats)}`, exact: true })).toBeChecked();
+      }
+      expect((await cards(page).innerText()).split(/\n+/)).toEqual([t.cars.s, t.upto.replace('{n}', 3), t.cars.v, t.upto.replace('{n}', 6)]);
+      const bottom = await cards(page).evaluate((e) => e.getBoundingClientRect().bottom);
+      expect(await page.locator('#qp').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(bottom);
     });
 
     test('what the price includes is worded as agreed', async ({ page }) => {

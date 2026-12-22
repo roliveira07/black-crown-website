@@ -141,7 +141,6 @@
     "e": "E-Class"
    },
    "upto": "Up to {n} passengers",
-   "by_email": "Price by email",
    "small_note": "The S-Class takes up to 3 passengers and 3 large cases.",
    "small_note_eclass": "S-Class and E-Class take up to 3 passengers and 3 large cases.",
    "extras": "Add a stop or child seats",
@@ -356,7 +355,6 @@
     "e": "Classe E"
    },
    "upto": "Até {n} passageiros",
-   "by_email": "Preço por email",
    "small_note": "A Classe S leva até 3 passageiros e 3 malas grandes.",
    "small_note_eclass": "A Classe S e a Classe E levam até 3 passageiros e 3 malas grandes.",
    "extras": "Adicionar paragem ou cadeiras",
@@ -571,7 +569,6 @@
     "e": "Clase E"
    },
    "upto": "Hasta {n} pasajeros",
-   "by_email": "Precio por email",
    "small_note": "La Clase S admite hasta 3 pasajeros y 3 maletas grandes.",
    "small_note_eclass": "La Clase S y la Clase E admiten hasta 3 pasajeros y 3 maletas grandes.",
    "extras": "Añadir parada o sillas",
