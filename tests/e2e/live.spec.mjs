@@ -100,7 +100,7 @@ test('404 page: branded at any depth, noindex, root-absolute paths, a way home',
     expect(ref).toMatch(/^\/(?!\/)/);
     expect((await request.get(ROOT + ref.replace(/#.*/, ''))).status(), ref).toBe(200);
   }
-  expect(await page.locator('.logo img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  expect((await page.locator('.logo svg').boundingBox()).width).toBeGreaterThan(100);
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Jost');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'no sideways scroll').toBeLessThanOrEqual(0);
   expect(errors.filter((e) => !/status of 404/.test(e)), 'only the page itself is a 404').toEqual([]);

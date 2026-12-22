@@ -37,6 +37,55 @@ for (const p of ['', 'pt/']) {
   });
 }
 
+// The logo is part of the page, not a second request, so it is there on the first paint (son, 22 Dec: it "glitched"
+// for a split second when changing page). Every image request is refused here, and the ivory lock-up is still painted.
+for (const p of ['', 'airports/', 'pt/cruise/dover/', 'legal/terms/']) {
+  test(`/${p} logo is painted with every image request refused`, async ({ page }) => {
+    await page.route(/\.(svg|png|webp|jpe?g)$/, (r) => r.abort());
+    await page.goto(p || './');
+    const box = await page.locator('header a.logo').boundingBox();
+    const shot = await page.screenshot({ clip: box, scale: 'css' });
+    const pixel = pngPixels(shot);
+    let ivory = 0;
+    for (let y = 0; y < shot.readUInt32BE(20); y++) for (let x = 0; x < shot.readUInt32BE(16); x++) if (/^rgb\(2[0-4]\d, 2[0-4]\d, 2[0-4]\d\)$/.test(pixel(x, y))) ivory++;
+    expect(ivory, 'ivory pixels in the logo box').toBeGreaterThan(100);
+    await expect(page.locator('header a.logo')).toHaveAccessibleName('Black Crown');
+    await expect(page.locator('header img')).toHaveCount(0);
+  });
+}
+
+// Between pages the header stays where it is (a cross-document view transition), except for readers who prefer less motion.
+for (const [reducedMotion, expected] of [['no-preference', true], ['reduce', false]]) {
+  test(`moving between pages with motion "${reducedMotion}" ${expected ? 'keeps the header still' : 'has no transition'}`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'pagereveal is checked in Chromium');
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => addEventListener('pagereveal', (e) => { window.__transition = !!e.viewTransition; }));
+    await page.goto('./');
+    await page.locator('header nav.menu a').nth(1).click();
+    await page.waitForURL(/airports/);
+    await expect.poll(() => page.evaluate(() => window.__transition)).toBe(expected);
+    expect(await page.locator('header').evaluate((h) => getComputedStyle(h).viewTransitionName)).toBe('site-header');
+  });
+}
+
+// The menu never changes face after it is first drawn: with slow fonts it keeps what it painted first.
+for (const delay of [30, 800]) {
+  test(`menu text does not swap when the fonts arrive ${delay}ms late`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'first-paint timing is checked in Chromium');
+    await page.route(/\.woff2$/, async (r) => { await new Promise((done) => setTimeout(done, delay)); await r.continue(); });
+    await page.addInitScript(() => {
+      const widths = () => [...document.querySelectorAll('header nav.menu a')].map((a) => a.getBoundingClientRect().width);
+      new PerformanceObserver((list) => { if (list.getEntriesByName('first-contentful-paint').length) window.__first = widths(); })
+        .observe({ type: 'paint', buffered: true });
+    });
+    await page.goto('./');
+    await page.waitForFunction(() => window.__first);
+    await page.waitForTimeout(delay + 300);
+    const [first, later] = await page.evaluate(() => [window.__first, [...document.querySelectorAll('header nav.menu a')].map((a) => a.getBoundingClientRect().width)]);
+    expect(later).toEqual(first);
+  });
+}
+
 // Text autosizing off: mobile browsers must not enlarge text on their own (iOS Safari does it in landscape, and
 // iPhone WebKit's autosizing left the long home pages with an unstyled body in getComputedStyle).
 test('text autosizing is off (text-size-adjust 100% on html)', async ({ page }) => {
@@ -55,16 +104,11 @@ for (const p of SAMPLE) {
 
     test('header is one row at desktop widths, logo aligned with the content', async ({ page }) => {
       test.skip((page.viewportSize()?.width ?? 0) < 1024, 'desktop layout only');
-      const g = await page.evaluate(async () => {
+      const g = await page.evaluate(() => {
         const box = (s) => document.querySelector(s)?.getBoundingClientRect();
-        const img = document.querySelector('header .logo img'); await img.decode();
-        // find the leftmost visible pixel of the rendered lock-up (independent of the ratio in the CSS)
-        const r = img.getBoundingClientRect(), W = Math.round(r.width * 4), H = Math.round(r.height * 4);
-        const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
-        const d = ctx.getImageData(0, 0, W, H).data; let min = W;
-        for (let y = 0; y < H; y++) for (let x = 0; x < min; x++) if (d[(y * W + x) * 4 + 3] > 8) { min = x; break; }
-        return { header: box('header').height, logo: box('header .logo'), nav: box('header nav'), lang: box('header .lang'), h1: box('h1'),
-          inkLeft: r.left + min / 4 };
+        // the leftmost ink of the lock-up (independent of the ratio in the CSS)
+        const inkLeft = Math.min(...[...document.querySelectorAll('header .logo path')].map((path) => path.getBoundingClientRect().left));
+        return { header: box('header').height, logo: box('header .logo'), nav: box('header nav'), lang: box('header .lang'), h1: box('h1'), inkLeft };
       });
       expect(g.header, 'header height').toBeLessThanOrEqual(100);
       if (p === 'pt/' && page.viewportSize().width === 1280) {
@@ -95,13 +139,14 @@ for (const p of SAMPLE) {
     });
 
     test('header uses the horizontal lock-up, not live text', async ({ page }) => {
-      const img = page.locator('header a.logo img');
-      await expect(img).toHaveCount(1);
-      expect(await img.getAttribute('src')).toMatch(/brand\/logo\/lockup-horizontal-ivory\.svg$/);
-      await expect(img).toHaveAttribute('alt', 'Black Crown');
-      expect(await img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBeTruthy();
-      const box = await img.boundingBox();
+      const logo = page.locator('header a.logo svg');
+      await expect(logo).toHaveCount(1);
+      await expect(logo).toHaveAttribute('role', 'img');
+      await expect(logo).toHaveAttribute('aria-label', 'Black Crown');
+      expect(await logo.locator('path').count(), 'mark and wordmark').toBe(2);
+      const box = await logo.boundingBox();
       expect(box.width, 'lock-up minimum size').toBeGreaterThanOrEqual(120);
+      expect(box.width / box.height, 'lock-up proportions').toBeCloseTo(1226.4 / 266, 1);
       expect((await page.locator('header a.logo').innerText()).trim()).toBe('');
       expect(await page.locator('header').innerText()).not.toMatch(/BLACK CROWN/i);
       // ivory lock-up sits on the black band

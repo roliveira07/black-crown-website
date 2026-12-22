@@ -14,7 +14,7 @@ EXTRA_STOP=15; NIGHT=20
 # Booking form maxlength: the same caps as LIMITS in backend/Code.gs (backend/test/simulate.js checks they match).
 FORM_MAX = {'name': 80, 'email': 120, 'phone': 30, 'from': 500, 'to': 500, 'pax': 80, 'flight': 40, 'notes': 500}
 MAIL_LABELS = {'name': 'f_name', 'email': 'f_mail', 'phone': 'f_phone', 'date': 'f_date', 'time': 'f_time', 'from': 'f_from', 'to': 'f_to', 'pax': 'f_pax', 'flight': 'f_flight', 'vehicle': 'f_vehicle', 'notes': 'mail_notes'}
-# .logo img margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
+# .logo svg margin-left: -0.0571 x its width cancels the lock-up's built-in left margin, so the ink lines up with the content
 # edge. 0.0571 = leftmost ink at x=70.0 of the SVG's 1226.4-unit viewBox (brand/logo/lockup-horizontal-ivory.svg, measured by
 # rendering it in Chromium). tests/e2e/brand.spec.mjs measures the rendered ink itself, so a new lock-up file fails that test.
 # Every font shorthand that takes its family from a var() is followed by the same family as a plain font-family longhand:
@@ -28,7 +28,9 @@ a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid curre
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{background-color:var(--bc-black);background-image:var(--bc-hero-dark);color:var(--bc-ivory);--fg:var(--bc-ivory);--accent:var(--bc-ivory);--muted:var(--bc-graphite-900)}.top>.wrap{position:relative}
 header{display:flex;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px 24px}
-.logo{display:block;line-height:0;padding:8px 0}.logo img{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0571)}
+.logo{display:block;line-height:0;padding:8px 0}.logo svg{--w:184px;display:block;width:var(--w);height:auto;margin-left:calc(var(--w) * -0.0571)}
+/* Between pages the header stays put and the rest cross-fades; no motion for readers who ask for less. */
+@view-transition{navigation:auto}header{view-transition-name:site-header}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .menu{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin-left:auto}@media(min-width:960px){header,.menu{flex-wrap:nowrap;white-space:nowrap}}
 .skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{clip:auto;width:auto;height:auto;left:16px;top:16px;z-index:10;padding:12px 16px;background:var(--bc-ivory);color:var(--bc-black)}.menu a,.lang a{color:inherit;text-decoration:none;font:500 12px/16px var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;padding:14px 0;display:inline-block}
 .menu a{min-width:44px}.lang{display:flex}.lang a{min-width:44px;text-align:center;padding:14px 4px}.menu a[aria-current],.lang a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
@@ -56,7 +58,7 @@ details{border-bottom:1px solid var(--bc-line)}summary{cursor:pointer;font-weigh
 .card p>a:only-child,td>a,footer a,.alt a{display:inline-block;padding:10px 0;min-height:44px}footer a{padding:12px 0}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}label{display:flex;flex-direction:column;font-size:14px;gap:6px}input,select{min-height:48px;height:52px;padding:12px;border-radius:2px;border:1px solid var(--bc-ink-muted);background:transparent;color:var(--bc-black);font:inherit;font-size:16px}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--bc-black)}
 @media(max-width:959px){header{row-gap:0}.lang{margin-left:auto}.menu{order:1;width:100%;margin:0}}
-@media(max-width:640px){.logo img{--w:150px}.menu{gap:0 16px}}@media(max-width:389px){.menu{gap:0 8px}}@media(max-width:359px){header{column-gap:8px}.logo img{--w:134px}.menu{gap:0 6px}.menu a{letter-spacing:.08em}}
+@media(max-width:640px){.logo svg{--w:150px}.menu{gap:0 16px}}@media(max-width:389px){.menu{gap:0 8px}}@media(max-width:359px){header{column-gap:8px}.logo svg{--w:134px}.menu{gap:0 6px}.menu a{letter-spacing:.08em}}
 .qbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}.qout{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:24px;border:1px solid var(--bc-black);border-radius:2px}.qlab{font:500 12px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);letter-spacing:var(--bc-tracking-caps);text-transform:uppercase;color:var(--bc-ink-muted)}.qprice{font:400 44px/1.15 var(--bc-font-display);font-family:var(--bc-font-display)}.qusd{color:var(--bc-ink-muted);font-size:14px}.qnote{font-size:13px;color:var(--bc-ink-muted)}
 footer{padding:40px 0;font-size:13px;color:var(--bc-ink-muted);border-top:1px solid var(--bc-line)}
 """

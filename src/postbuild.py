@@ -11,10 +11,14 @@ man=json.loads((K/'icons/site.webmanifest').read_text())
 for i in man['icons']: i['src']=i['src'].lstrip('/')  # relative to the manifest, so it works under /black-crown-website/docs/
 man.update(start_url='./', scope='./', theme_color=b['theme_color'], background_color=b['theme_color'])
 (D/'site.webmanifest').write_text(json.dumps(man, indent=1)+'\n')
-(D/'brand/logo').mkdir(parents=True, exist_ok=True)
-shutil.copy(K/b['header_logo'], D/'brand'/b['header_logo'])
-for old in (D/'brand/logo').iterdir():
-    if old.name != pathlib.Path(b['header_logo']).name: old.unlink()
+# The header lock-up is written into each page (not an <img>), so it is there on the first paint and never pops in when
+# changing page. The kit file's embedded metadata (a third of its size) is left out of the inline copy.
+logo=re.sub(r'<metadata>.*?</metadata>', '', (K/b['header_logo']).read_text(), flags=re.S)
+logo=logo.replace(' xmlns="http://www.w3.org/2000/svg"', '').replace(' xmlns:c2pa="http://c2pa.org/manifest"', '').strip()
+assert logo.startswith('<svg ') and 'c2pa' not in logo, 'header logo layout changed: update the clean-up above'
+logo=logo.replace('<svg ', f'<svg role="img" aria-label="{b["logo_alt"]}" width="184" height="40" ', 1)
+(D/'brand').mkdir(exist_ok=True)
+shutil.rmtree(D/'brand/logo', ignore_errors=True)
 # Hero cars: off until real photos exist (brand/cars/README.md). Off = nothing under docs/brand/cars ships.
 CARS=b['cars']['enabled']; shutil.rmtree(D/'brand/cars', ignore_errors=True)
 if CARS:
@@ -70,7 +74,7 @@ for f in D.rglob('*.html'):
     h=langs(f, h, L)
     if 'rel="manifest"' not in h:
         h=re.sub(r'<link rel="stylesheet" href="[^"]*styles\.css">', lambda m: head(up)+m.group(0), h, count=1)
-    h=LOGO.sub(lambda m: f'<a class=logo href="{m.group(1)}"><img src="{up}brand/{b["header_logo"]}" alt="{b["logo_alt"]}" width="184" height="40"></a>', h, count=1)
+    h=LOGO.sub(lambda m: f'<a class=logo href="{m.group(1)}">{logo}</a>', h, count=1)
     if '<div class=top>' not in h:
         # header (+ breadcrumb + hero) sit in a full-width dark studio-lit band; the rest of the page is ivory
         h=h.replace('<div class=wrap><header>','<div class=top><div class=wrap><header>',1)
