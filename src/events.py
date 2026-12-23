@@ -45,7 +45,7 @@ def page(ev):
     a2=f"{ev['name']} 2027: {ev['dates']}, {'in' if ev['venue']=='London' else 'at'} {ev['venue']}." if ev['slug']!='weddings' else "Three months ahead for summer Saturdays; earlier dates are usually fine with a few weeks' notice."
     faq=[(q1,a1),(q2,a2)]
     ld={"@context":"https://schema.org","@graph":[
-      {"@type":"Service","name":f"Chauffeur for {ev['name']}","provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":"London",
+      {"@type":"Service","name":f"Chauffeur for {the}{ev['name']}","provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":"London",
        "offers":[{"@type":"Offer","name":f"{l} (Mercedes {car})","price":x,"priceCurrency":"GBP"} for l,v,s in raw for x,car in ((v,'V-Class'),(s,'S-Class'))]},
       {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
     msg=f"Event booking request ({ev['name']}):\nDate:\nPickup:\nPassengers:"
@@ -57,7 +57,7 @@ def page(ev):
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head><body>
 <div class=wrap><header><a class=logo href="../../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/events/'+ev['slug']+'/')}</header>
 <div class=crumb><a href="../../index.html">Home</a> › <a href="../index.html">Events</a> › {e(ev['name'])}</div>
-<div class=hero><div class=kicker>{e(ev['dates'])}</div><h1>Chauffeur for {e(ev['name'])}</h1><p class=sub>{e(ev['intro'])}</p>
+<div class=hero><div class=kicker>{e(ev['dates'])}</div><h1>Chauffeur for {the}{e(ev['name'])}</h1><p class=sub>{e(ev['intro'])}</p>
 <div class=btns><a class=btn href="{contact.href(msg)}">Reserve your date by email</a></div></div>
 <section><h2>Price</h2><div class=tw><table><tr><th>Package</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div>{'' if ev['slug']=='weddings' else f'<p>{e(BYHOUR)}</p>'}<p>{e(ev['tip'].format(**F))}</p></section>
 <section><h2>What's included</h2><ul>{''.join(f'<li>{e(i)}</li>' for i in ev['incl'])}</ul><p>Venue: {e(ev['venue'])}.</p></section>

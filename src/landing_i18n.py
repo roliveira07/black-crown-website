@@ -98,10 +98,13 @@ for L in ['pt','es']:
     cards=''
     for slug,(name,d) in EVT.items():
         t=d[L]; n=name or t['name']
+        # "the BAFTA Film Awards": the only event name that takes an article
+        art=({'pt':('os ','dos '),'es':('los ','de los ')}[L] if slug=='baftas' else ('','de '))
+        for_n=art[0]+n; of_n=art[1]+n
         price=table(L,['half','day']) if slug=='weddings' else f"<div class=tw><table><tr><th>{u['journey']}</th><th>{u['v']}</th><th>{u['s']}</th></tr><tr><td>{e(n)}</td><td class=n>£{EV}<small>{u['approx']} ${usd(EV)}</small></td><td class=n>£{ES_}<small>{u['approx']} ${usd(ES_)}</small></td></tr></table></div>"
-        qs=[((f'Quanto custa um motorista para {n}?' if L=='pt' else f'¿Cuánto cuesta un chófer para {n}?'),(f'Uma Mercedes Classe V para o dia de {n} a partir de Londres custa £{EV} por 10 horas, com espera todo o dia; cada hora extra custa £{HR}. Uma Classe S custa £{ES_}, e £{HRS} por hora extra.' if L=='pt' else f'Una Mercedes Clase V para el día de {n} desde Londres cuesta £{EV} por 10 horas, con espera todo el día; cada hora extra cuesta £{HR}. Una Clase S cuesta £{ES_}, y £{HRS} por hora extra.') if slug!='weddings' else (f'Meio dia £{FE["half"]} ou dia inteiro £{FE["day"]} em Classe V.' if L=='pt' else f'Medio día £{FE["half"]} o día completo £{FE["day"]} en Clase V.'))]
+        qs=[((f'Quanto custa um motorista para {for_n}?' if L=='pt' else f'¿Cuánto cuesta un chófer para {for_n}?'),(f'Uma Mercedes Classe V para o dia {of_n} a partir de Londres custa £{EV} por 10 horas, com espera todo o dia; cada hora extra custa £{HR}. Uma Classe S custa £{ES_}, e £{HRS} por hora extra.' if L=='pt' else f'Una Mercedes Clase V para el día {of_n} desde Londres cuesta £{EV} por 10 horas, con espera todo el día; cada hora extra cuesta £{HR}. Una Clase S cuesta £{ES_}, y £{HRS} por hora extra.') if slug!='weddings' else (f'Meio dia £{FE["half"]} ou dia inteiro £{FE["day"]} em Classe V.' if L=='pt' else f'Medio día £{FE["half"]} o día completo £{FE["day"]} en Clase V.'))]
         others=''.join(f'<a href="../{s}/index.html">{EVT[s][0] or EVT[s][1][L]["name"]}</a>' for s in EVT if s!=slug)
-        h1=f"{u['ev_h']} {n}" if slug!='weddings' else n
+        h1=f"{u['ev_h']} {for_n}" if slug!='weddings' else n
         msg=u["msg_event"].format(n=n)  # same fields as the EN event pages, in the page language
         body=f"""{crumb(L,up,'events',u['events'],n)}<div class=hero><div class=kicker>{e(t['dates'])}</div><h1>{e(h1)}</h1><p class=sub>{e(t['intro'])}</p><div class=btns><a class=btn href="{contact.href(msg)}">{u['reserve']}</a></div></div>
 <section><h2>{u['fixed'] if slug=='weddings' else u['price']}</h2>{price}{'' if slug=='weddings' else f'<p>{e(BYHOUR[L])}</p>'}<p>{e(t['tip'].format(**FE))}</p></section><section><h2>{u['incl']}</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in t['incl'])}</ul><p>{u['venue']}: {e(t['venue'])}. {u['tickets']}</p></section>
