@@ -173,7 +173,7 @@
    ],
    [
     "Can I book a chauffeur for a few hours only?",
-    "Yes. Tours, days out and shorter visits are £{hour.v} an hour in a V-Class, with a minimum of 4 hours. For a single Wimbledon session, that can cost less than the full day."
+    "Yes, for tours, days out and other journeys: £{hour.v} an hour in a V-Class, with a minimum of 4 hours. Event days have a 10-hour minimum."
    ],
    [
     "When should I book for summer 2027?",
@@ -187,7 +187,7 @@
    ],
    [
     "Posso reservar só algumas horas?",
-    "Sim. Passeios e visitas mais curtas custam £{hour.v} por hora em Classe V, com um mínimo de 4 horas. Para uma só sessão em Wimbledon, pode sair mais barato do que o dia inteiro."
+    "Sim, para passeios, saídas e outros percursos: £{hour.v} por hora em Classe V, com um mínimo de 4 horas. Os dias de evento têm um mínimo de 10 horas."
    ],
    [
     "Quando devo reservar para o verão de 2027?",
@@ -201,7 +201,7 @@
    ],
    [
     "¿Puedo reservar solo unas horas?",
-    "Sí. Las excursiones y las visitas más cortas cuestan £{hour.v} por hora en Clase V, con un mínimo de 4 horas. Para una sola sesión en Wimbledon, puede salir más barato que el día completo."
+    "Sí, para excursiones, salidas y otros trayectos: £{hour.v} por hora en Clase V, con un mínimo de 4 horas. Los días de evento tienen un mínimo de 10 horas."
    ],
    [
     "¿Cuándo conviene reservar para el verano de 2027?",

@@ -54,7 +54,7 @@ def page(a):
 <div class=hero><div class=kicker>{e(a['name'])} · Fixed price</div><h1>{e(a['h1'])}</h1><p class=sub>{e(a['intro'])}</p>
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
 <div class=trust>{''.join(f'<div>✓ {e(t)}</div>' for t in trust)}</div>
-<section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr></table></div>
+<section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr>{extras.jet_rows('en', a['rid'])}</table></div>
 <p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote. {extras.night('en')}</p></section>
 {extras.arriving(a['slug'],a['name'],'en')}
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>

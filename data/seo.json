@@ -48,7 +48,7 @@
  },
  "/events/baftas/": {
   "title": "BAFTA Film Awards 2027 chauffeur | Black Crown",
-  "desc": "A Mercedes V-Class for the BAFTA Film Awards on 21 February 2027: £{event.v} for 10 hours, or by the hour from £{hour.v}, minimum 4 hours."
+  "desc": "A Mercedes V-Class for the BAFTA Film Awards on 21 February 2027: £{event.v} for 10 hours, then £{hour.v} for each extra hour."
  },
  "/events/royal-ascot/": {
   "title": "Royal Ascot 2027 chauffeur, from £{event.v} | Black Crown",
@@ -124,11 +124,11 @@
  },
  "/pt/events/": {
   "title": "Motorista para Ascot, Wimbledon e Goodwood | Black Crown",
-  "desc": "Um dia de evento com motorista a partir de Londres custa £{event.v} em Mercedes Classe V, preço fixo: Royal Ascot, Wimbledon, Goodwood e Silverstone 2027."
+  "desc": "Um dia de evento com motorista a partir de Londres custa £{event.v} por 10 horas em Mercedes Classe V: Royal Ascot, Wimbledon, Goodwood e Silverstone 2027."
  },
  "/pt/events/baftas/": {
   "title": "Motorista para os BAFTA 2027 | Black Crown",
-  "desc": "Mercedes Classe V para os BAFTA, 21 de fevereiro de 2027: £{event.v} por 10 horas, ou à hora desde £{hour.v}, mínimo 4 horas."
+  "desc": "Mercedes Classe V para os BAFTA, 21 de fevereiro de 2027: £{event.v} por 10 horas, depois £{hour.v} por cada hora extra."
  },
  "/pt/events/royal-ascot/": {
   "title": "Motorista para Royal Ascot 2027, £{event.v} | Black Crown",
@@ -204,11 +204,11 @@
  },
  "/es/events/": {
   "title": "Chófer para Ascot, Wimbledon y Goodwood | Black Crown",
-  "desc": "Un día de evento con chófer desde Londres cuesta £{event.v} en Mercedes Clase V, precio fijo: Royal Ascot, Wimbledon, Goodwood y Silverstone 2027."
+  "desc": "Un día de evento con chófer desde Londres cuesta £{event.v} por 10 horas en Mercedes Clase V: Royal Ascot, Wimbledon, Goodwood y Silverstone 2027."
  },
  "/es/events/baftas/": {
   "title": "Chófer para los BAFTA 2027 | Black Crown",
-  "desc": "Mercedes Clase V para los BAFTA, 21 de febrero de 2027: £{event.v} por 10 horas, o por horas desde £{hour.v}, mínimo 4 horas."
+  "desc": "Mercedes Clase V para los BAFTA, 21 de febrero de 2027: £{event.v} por 10 horas, después £{hour.v} por cada hora extra."
  },
  "/es/events/royal-ascot/": {
   "title": "Chófer para Royal Ascot 2027, £{event.v} | Black Crown",

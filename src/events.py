@@ -8,15 +8,15 @@ EVENTS=[
  dict(slug='baftas',name='BAFTA Film Awards',dates='Sunday 21 February 2027',venue='London',
   intro='A chauffeur for BAFTA night: no hunting for a taxi in evening dress. We drop you as close to the venue as road closures allow and collect you when your evening ends.',
   incl=['Pickup from your London hotel or home','Drop-off as close to the venue as road closures allow','Chauffeur on standby during the ceremony','Collection afterwards, or on to dinner or a party'],
-  tip='Only need part of the evening? Book by the hour from £{hour} an hour, minimum 4 hours.'),
+  tip='Dinner or a party afterwards? Your chauffeur stays with you and drives you on.'),
  dict(slug='royal-ascot',name='Royal Ascot',dates='Tuesday 15 – Saturday 19 June 2027',venue='Ascot Racecourse, Berkshire',
   intro='Arrive at Royal Ascot without the train crowds or the car-park queue. Your chauffeur drops you at the gate, waits through the racing and has you on your way back to London while others are still looking for their car.',
   incl=['Pickup from your London hotel or home, any time in the morning','Drop-off and collection at the racecourse','Chauffeur waits on site all day','Chilled water, umbrellas and a garment bag for your outfit change','Return to London in the evening, or on to dinner'],
   tip='Gates open around 10:30. For the Royal Enclosure, leave central London by 10:00.'),
  dict(slug='wimbledon',name='Wimbledon',dates='Monday 28 June – Sunday 11 July 2027',venue='All England Lawn Tennis Club, London SW19',
   intro='Wimbledon in comfort: door-to-door from your hotel, with no Tube crowds on a summer afternoon and a cool car waiting when play ends, however late it runs.',
-  incl=['Pickup from your London hotel','Drop-off as close to the gates as traffic rules allow','Chauffeur on standby nearby all day','Collection when play ends, even after a five-set match','Hourly booking available for a single session'],
-  tip='For one session only, an hourly booking (from £{hour} per hour, minimum 4 hours) can cost less than the full event day.'),
+  incl=['Pickup from your London hotel','Drop-off as close to the gates as traffic rules allow','Chauffeur on standby nearby all day','Collection when play ends, even after a five-set match'],
+  tip='Matches can finish late. Your chauffeur stays on standby and collects you when play ends.'),
  dict(slug='goodwood',name='Goodwood',dates='Members\' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027',venue='Goodwood, Chichester, West Sussex',
   intro='Goodwood is about 65 miles from London. Spend the day at the Festival of Speed or the Revival, not in traffic on the A3 and A286: your chauffeur drives, parks and waits.',
   incl=['Pickup from London early morning','Drop-off at your enclosure or car park','Chauffeur waits on site all day','Room to change into Revival period dress','Return to London in the evening'],
@@ -31,7 +31,7 @@ EVENTS=[
   tip='Half day £{half} or full day £{day} in a V-Class (S-Class £{half_s} / £{day_s}). Book 3 months ahead for summer Saturdays.'),
 ]
 HR,HRS=P['hour']['v'],P['hour']['s']
-BYHOUR=f'Event days are charged by the hour, with a 10-hour minimum: £{HR} an hour in a V-Class (£{EV}) and £{HRS} an hour in an S-Class (£{ES}). Each extra hour is charged at the same rate. Tours, days out and shorter visits are by the hour too, with a 4-hour minimum.'
+BYHOUR=f'Event days are charged by the hour, with a 10-hour minimum: £{HR} an hour in a V-Class (£{EV}) and £{HRS} an hour in an S-Class (£{ES}). Each extra hour is charged at the same rate. Tours and days out are by the hour too, with a 4-hour minimum.'
 F={'hour':P['hour']['v'],'half':HV,'day':DV,'half_s':HS,'day_s':DS}
 def price_rows(ev):
     if ev['slug']=='weddings': rows=[('Half day (5 hours)',HV,HS),('Full day (10 hours)',DV,DS)]
@@ -39,8 +39,9 @@ def price_rows(ev):
     return ''.join(f'<tr><td>{e(l)}</td><td class=n>£{v}<small>approx. ${usd(v)}</small></td><td class=n>£{s}<small>approx. ${usd(s)}</small></td></tr>' for l,v,s in rows), rows
 def page(ev):
     url=f"{base}/events/{ev['slug']}/"; rows,raw=price_rows(ev)
-    q1=f"How much is a chauffeur for {ev['name']}?"; a1=(f"A Mercedes V-Class for the {ev['name']} day from London is £{EV} for 10 hours (about ${usd(EV)}), including waiting all day and parking logistics, then £{HR} for each extra hour. An S-Class is £{ES}, then £{HRS} an hour." if ev['slug']!='weddings' else f"Half day £{HV} or full day £{DV} in a Mercedes V-Class; S-Class £{HS} / £{DS}. Fixed prices, chauffeur included.")
-    q2=f"When is {ev['name']} 2027?" if ev['slug']!='weddings' else "How far ahead should we book a wedding car?"
+    the='the ' if ev['slug']=='baftas' else ''
+    q1=f"How much is a chauffeur for {the}{ev['name']}?"; a1=(f"A Mercedes V-Class for the {ev['name']} day from London is £{EV} for 10 hours (about ${usd(EV)}), including waiting all day and parking logistics, then £{HR} for each extra hour. An S-Class is £{ES}, then £{HRS} an hour." if ev['slug']!='weddings' else f"Half day £{HV} or full day £{DV} in a Mercedes V-Class; S-Class £{HS} / £{DS}. Fixed prices, chauffeur included.")
+    q2=f"When {'are' if the else 'is'} {the}{ev['name']} 2027?" if ev['slug']!='weddings' else "How far ahead should we book a wedding car?"
     a2=f"{ev['name']} 2027: {ev['dates']}, {'in' if ev['venue']=='London' else 'at'} {ev['venue']}." if ev['slug']!='weddings' else "Three months ahead for summer Saturdays; earlier dates are usually fine with a few weeks' notice."
     faq=[(q1,a1),(q2,a2)]
     ld={"@context":"https://schema.org","@graph":[

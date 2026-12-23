@@ -66,7 +66,7 @@ def page(p):
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a></div></div>
 <div class=trust><div>✓ We track your ship</div><div>✓ Meet you at the terminal</div><div>✓ Room for 6 passengers and 7 large cases</div><div>✓ Fixed price, no surge</div></div>
 <section><h2>Fixed prices from {p['name']}</h2><p>Per vehicle, not per person. Includes parking, waiting for normal disembarkation and help with luggage. {e(p['time'])}</p>
-<div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>
+<div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div><p>{e(extras.HUB["stops"]["en"])}</p></section>
 <section><h2>{p['name']} cruise terminals we cover</h2><ul class=list>{''.join(f'<li>{e(t)}</li>' for t in p['terminals'])}</ul></section>
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>

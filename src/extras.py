@@ -23,10 +23,10 @@ def time(rid, L):
     """The journey time under a place name in an overview table."""
     return f'<br><small>{e(HUB["times"][L][rid])}</small>'
 
-def jet_rows(L):
+def jet_rows(L, at=None):
     """Private jet terminals that have a price but no page of their own: rows for the airport overview table."""
     return ''.join(f'<tr><td>{e(j["name"][L])}<br><small>{e(j["at"][L])}</small></td><td class=n>£{seo.P[j["rid"]]["v"]}</td><td class=n>£{seo.P[j["rid"]]["s"]}</td></tr>'
-                   for j in HUB['jets'])
+                   for j in HUB['jets'] if at in (None, j['rid'].split('-')[0]))
 
 def other_jets(L):
     return f'<p>{e(HUB["other_jets"][L])}</p>'
