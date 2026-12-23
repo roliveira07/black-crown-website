@@ -44,23 +44,27 @@
  },
  "/events/": {
   "title": "Ascot, Wimbledon & Goodwood chauffeur 2027 | Black Crown",
-  "desc": "An event-day chauffeur from London is £{event.v} fixed (≈ ${usd(event.v)}) in a Mercedes V-Class: Royal Ascot, Wimbledon, Goodwood and the British Grand Prix 2027."
+  "desc": "An event-day chauffeur from London is £{event.v} for 10 hours (≈ ${usd(event.v)}) in a Mercedes V-Class: Royal Ascot, Wimbledon, Goodwood and the British Grand Prix 2027."
+ },
+ "/events/baftas/": {
+  "title": "BAFTA Film Awards 2027 chauffeur | Black Crown",
+  "desc": "A Mercedes V-Class for the BAFTA Film Awards on 21 February 2027: £{event.v} for 10 hours, or by the hour from £{hour.v}, minimum 4 hours."
  },
  "/events/royal-ascot/": {
-  "title": "Royal Ascot 2027 chauffeur, £{event.v} fixed | Black Crown",
-  "desc": "A Mercedes V-Class for Royal Ascot from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 15–19 June 2027."
+  "title": "Royal Ascot 2027 chauffeur, from £{event.v} | Black Crown",
+  "desc": "A Mercedes V-Class for Royal Ascot from London is £{event.v} for 10 hours (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 15–19 June 2027."
  },
  "/events/wimbledon/": {
-  "title": "Wimbledon 2027 chauffeur, £{event.v} fixed | Black Crown",
-  "desc": "A Mercedes V-Class for Wimbledon from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 28 June – 11 July 2027."
+  "title": "Wimbledon 2027 chauffeur, from £{event.v} | Black Crown",
+  "desc": "A Mercedes V-Class for Wimbledon from London is £{event.v} for 10 hours (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 28 June – 11 July 2027."
  },
  "/events/goodwood/": {
-  "title": "Goodwood 2027 chauffeur, £{event.v} fixed | Black Crown",
-  "desc": "A Mercedes V-Class for Goodwood from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. Festival of Speed and Revival 2027."
+  "title": "Goodwood 2027 chauffeur, from £{event.v} | Black Crown",
+  "desc": "A Mercedes V-Class for Goodwood from London is £{event.v} for 10 hours (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. Festival of Speed and Revival 2027."
  },
  "/events/silverstone/": {
   "title": "Silverstone Grand Prix 2027 chauffeur | Black Crown",
-  "desc": "A Mercedes V-Class for the British Grand Prix from London is £{event.v} fixed (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 2–4 July 2027."
+  "desc": "A Mercedes V-Class for the British Grand Prix from London is £{event.v} for 10 hours (≈ ${usd(event.v)}), S-Class £{event.s}. Your chauffeur waits all day. 2–4 July 2027."
  },
  "/events/weddings/": {
   "title": "Wedding chauffeur in London, from £{half.v} | Black Crown",
@@ -122,21 +126,25 @@
   "title": "Motorista para Ascot, Wimbledon e Goodwood | Black Crown",
   "desc": "Um dia de evento com motorista a partir de Londres custa £{event.v} em Mercedes Classe V, preço fixo: Royal Ascot, Wimbledon, Goodwood e Silverstone 2027."
  },
+ "/pt/events/baftas/": {
+  "title": "Motorista para os BAFTA 2027 | Black Crown",
+  "desc": "Mercedes Classe V para os BAFTA, 21 de fevereiro de 2027: £{event.v} por 10 horas, ou à hora desde £{hour.v}, mínimo 4 horas."
+ },
  "/pt/events/royal-ascot/": {
   "title": "Motorista para Royal Ascot 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Classe V para Royal Ascot a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 15–19 de junho de 2027."
+  "desc": "Mercedes Classe V para Royal Ascot a partir de Londres: £{event.v} por 10 horas; Classe S £{event.s}. O motorista espera todo o dia. 15–19 de junho de 2027."
  },
  "/pt/events/wimbledon/": {
   "title": "Motorista para Wimbledon 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Classe V para Wimbledon a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 28 jun – 11 jul 2027."
+  "desc": "Mercedes Classe V para Wimbledon a partir de Londres: £{event.v} por 10 horas; Classe S £{event.s}. O motorista espera todo o dia. 28 jun – 11 jul 2027."
  },
  "/pt/events/goodwood/": {
   "title": "Motorista para Goodwood 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Classe V para Goodwood a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. Festival of Speed e Revival 2027."
+  "desc": "Mercedes Classe V para Goodwood a partir de Londres: £{event.v} por 10 horas; Classe S £{event.s}. O motorista espera todo o dia. Festival of Speed e Revival 2027."
  },
  "/pt/events/silverstone/": {
   "title": "Motorista para o GP de Silverstone 2027 | Black Crown",
-  "desc": "Mercedes Classe V para o GP de Silverstone a partir de Londres: £{event.v}, preço fixo; Classe S £{event.s}. O motorista espera todo o dia. 2–4 de julho de 2027."
+  "desc": "Mercedes Classe V para o GP de Silverstone a partir de Londres: £{event.v} por 10 horas; Classe S £{event.s}. O motorista espera todo o dia. 2–4 de julho de 2027."
  },
  "/pt/events/weddings/": {
   "title": "Motorista para casamentos em Londres | Black Crown",
@@ -198,21 +206,25 @@
   "title": "Chófer para Ascot, Wimbledon y Goodwood | Black Crown",
   "desc": "Un día de evento con chófer desde Londres cuesta £{event.v} en Mercedes Clase V, precio fijo: Royal Ascot, Wimbledon, Goodwood y Silverstone 2027."
  },
+ "/es/events/baftas/": {
+  "title": "Chófer para los BAFTA 2027 | Black Crown",
+  "desc": "Mercedes Clase V para los BAFTA, 21 de febrero de 2027: £{event.v} por 10 horas, o por horas desde £{hour.v}, mínimo 4 horas."
+ },
  "/es/events/royal-ascot/": {
   "title": "Chófer para Royal Ascot 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Clase V para Royal Ascot desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 15–19 de junio de 2027."
+  "desc": "Mercedes Clase V para Royal Ascot desde Londres: £{event.v} por 10 horas; Clase S £{event.s}. El chófer espera todo el día. 15–19 de junio de 2027."
  },
  "/es/events/wimbledon/": {
   "title": "Chófer para Wimbledon 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Clase V para Wimbledon desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 28 jun – 11 jul 2027."
+  "desc": "Mercedes Clase V para Wimbledon desde Londres: £{event.v} por 10 horas; Clase S £{event.s}. El chófer espera todo el día. 28 jun – 11 jul 2027."
  },
  "/es/events/goodwood/": {
   "title": "Chófer para Goodwood 2027, £{event.v} | Black Crown",
-  "desc": "Mercedes Clase V para Goodwood desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. Festival of Speed y Revival 2027."
+  "desc": "Mercedes Clase V para Goodwood desde Londres: £{event.v} por 10 horas; Clase S £{event.s}. El chófer espera todo el día. Festival of Speed y Revival 2027."
  },
  "/es/events/silverstone/": {
   "title": "Chófer para el GP de Silverstone 2027 | Black Crown",
-  "desc": "Mercedes Clase V para el GP de Silverstone desde Londres: £{event.v}, precio fijo; Clase S £{event.s}. El chófer espera todo el día. 2–4 de julio de 2027."
+  "desc": "Mercedes Clase V para el GP de Silverstone desde Londres: £{event.v} por 10 horas; Clase S £{event.s}. El chófer espera todo el día. 2–4 de julio de 2027."
  },
  "/es/events/weddings/": {
   "title": "Chófer para bodas en Londres, desde £{half.v} | Black Crown",
@@ -260,6 +272,6 @@
  },
  "/legal/terms/": {
   "title": "Booking terms | Black Crown",
-  "desc": "Free cancellation more than 24 hours before pickup. Fixed prices per vehicle, 60 minutes' free waiting at airports and ports, and how payment works."
+  "desc": "Free cancellation more than 24 hours before pickup. Fixed prices per vehicle, 90 minutes' free waiting at airports, 60 at ports, and how payment works."
  }
 }

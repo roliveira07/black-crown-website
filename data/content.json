@@ -17,7 +17,7 @@
   "trust": [
    "Fixed, all-inclusive prices",
    "Flight & ship tracking",
-   "60 min free airport waiting",
+   "90 min free airport waiting",
    "Book in English · Português · Español"
   ],
   "cruise_h": "Cruise transfers, ship to door",
@@ -45,7 +45,7 @@
   "faq": [
    [
     "How much is a chauffeur from Heathrow to central London?",
-    "A fixed price per car, not per person, including parking, the airport drop-off charge, meet and greet and 60 minutes of free waiting. Choose your journey in the quote above.",
+    "A fixed price per car, not per person, including parking, the airport drop-off charge, meet and greet and 90 minutes of free waiting. Choose your journey in the quote above.",
     [
      "airports/heathrow/",
      "See Heathrow prices"
@@ -65,7 +65,7 @@
    ],
    [
     "Do you track my flight if it is delayed?",
-    "Yes. We track every flight and ship, and adjust the pickup time at no extra cost. Airport pickups include 60 minutes of free waiting after landing."
+    "Yes. We track every flight and ship, and adjust the pickup time at no extra cost. Airport pickups include 90 minutes of free waiting after landing."
    ],
    [
     "Do you have Portuguese- or Spanish-speaking chauffeurs?",
@@ -190,6 +190,7 @@
     "name": "Enter your name.",
     "email": "Enter your email address.",
     "email_bad": "Check your email address.",
+    "phone": "Enter your phone number.",
     "from_address": "Enter the pickup address.",
     "to_address": "Enter the drop-off address."
    },
@@ -247,7 +248,7 @@
   "trust": [
    "Preços fixos com tudo incluído",
    "Acompanhamento de voos e navios",
-   "60 min de espera grátis no aeroporto",
+   "90 min de espera grátis no aeroporto",
    "Reservas em Português · English · Español"
   ],
   "cruise_h": "Transferes de cruzeiro, do navio à porta",
@@ -275,7 +276,7 @@
   "faq": [
    [
     "Quanto custa um motorista de Heathrow para o centro de Londres?",
-    "Preço fixo por viatura, não por pessoa, com estacionamento, taxa de aeroporto, receção com placa e 60 minutos de espera grátis. Escolha o percurso no orçamento acima.",
+    "Preço fixo por viatura, não por pessoa, com estacionamento, taxa de aeroporto, receção com placa e 90 minutos de espera grátis. Escolha o percurso no orçamento acima.",
     [
      "airports/heathrow/",
      "Ver preços de Heathrow"
@@ -404,6 +405,7 @@
     "name": "Indique o seu nome.",
     "email": "Indique o seu email.",
     "email_bad": "Verifique o endereço de email.",
+    "phone": "Indique o seu número de telefone.",
     "from_address": "Indique a morada de recolha.",
     "to_address": "Indique a morada de destino."
    },
@@ -461,7 +463,7 @@
   "trust": [
    "Precios fijos con todo incluido",
    "Seguimiento de vuelos y barcos",
-   "60 min de espera gratis en el aeropuerto",
+   "90 min de espera gratis en el aeropuerto",
    "Reservas en Español · English · Português"
   ],
   "cruise_h": "Traslados de cruceros, del barco a la puerta",
@@ -489,7 +491,7 @@
   "faq": [
    [
     "¿Cuánto cuesta un chófer de Heathrow al centro de Londres?",
-    "Precio fijo por vehículo, no por persona, con aparcamiento, tasa de aeropuerto, recepción con cartel y 60 minutos de espera gratis. Elija su trayecto en el presupuesto de arriba.",
+    "Precio fijo por vehículo, no por persona, con aparcamiento, tasa de aeropuerto, recepción con cartel y 90 minutos de espera gratis. Elija su trayecto en el presupuesto de arriba.",
     [
      "airports/heathrow/",
      "Ver precios de Heathrow"
@@ -618,6 +620,7 @@
     "name": "Indique su nombre.",
     "email": "Indique su email.",
     "email_bad": "Revise la dirección de email.",
+    "phone": "Indique su número de teléfono.",
     "from_address": "Indique la dirección de recogida.",
     "to_address": "Indique la dirección de destino."
    },

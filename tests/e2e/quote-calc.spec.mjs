@@ -26,7 +26,8 @@ test.describe('quote calculation', () => {
   // and Southampton with Heathrow.
   const PAIRS = [['london', 'lhr', 'lhr'], ['london', 'lgw', 'lgw'], ['london', 'stn', 'stn'], ['london', 'ltn', 'ltn'], ['london', 'lcy', 'lcy'],
     ['london', 'southampton', 'sou'], ['london', 'dover', 'dov'], ['london', 'tilbury', 'til'], ['london', 'stpancras', 'stp'],
-    ['london', 'farnborough', 'fab'], ['london', 'bigginhill', 'bqh'], ['southampton', 'lhr', 'sou-lhr']];
+    ['london', 'farnborough', 'fab'], ['london', 'bigginhill', 'bqh'], ['southampton', 'lhr', 'sou-lhr'],
+    ['dover', 'lhr', 'dov-lhr'], ['tilbury', 'lhr', 'til-lhr'], ['london', 'lutonjet', 'ltn-jet'], ['london', 'stanstedjet', 'stn-jet']];
 
   test('the supplements are in data/quote.json', () => {
     expect(quoteData.supplements).toEqual({ extra_stop: 15, night: 20 });

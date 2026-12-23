@@ -58,7 +58,7 @@ def _place(end, label, t, L):
 
 def _trip_tabs(t):
     tabs = ''.join(f'<label class=tab><input type=radio name=trip value={k}{" checked" if k == "oneway" else ""}><span>{e(v)}</span></label>'
-                   for k, v in t['trips'].items())
+                   for k, v in t['trips'].items() if k in Q['trips'])
     return f'<fieldset class=tabs><legend class=vh>{e(t["legend"])}</legend>{tabs}</fieldset>'
 
 def _popular(t, places):
@@ -128,7 +128,7 @@ def _details(t, L):
     return (f'<h3>{e(t["details"])}</h3><div class=qgrid>'
             + _field('name', t['name'], _input('name', ' required autocomplete=name'))
             + _field('email', t['email'], _input('email', email_attrs))
-            + _field('phone', t['phone'], _input('phone', ' type=tel autocomplete=tel'), optional=opt)
+            + _field('phone', t['phone'], _input('phone', ' type=tel required autocomplete=tel'))
             + _field('from_address', t['from_address'], _input('from_address'), optional=opt, hidden=True)
             + _field('to_address', t['to_address'], _input('to_address'), optional=opt, hidden=True)
             + _field('flight', t['flight'], _input('flight'), optional=opt, hidden=True)

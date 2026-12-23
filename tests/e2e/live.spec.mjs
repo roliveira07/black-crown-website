@@ -8,7 +8,7 @@ import { company, buildVariant, sitemapPaths, watchErrors, EMAIL_ONLY, WITH_PHON
 const DOCS = fileURLToPath(new URL('../../docs/', import.meta.url));
 /** Every text file of a built site: {'pt/index.html': '...', 'llms.txt': '...'}. */
 const textFiles = (dir) => Object.fromEntries(readdirSync(dir, { recursive: true }).map(String)
-  .filter((f) => /\.(html|css|txt|xml|webmanifest|svg)$|CNAME$/.test(f)).sort().map((f) => [f, readFileSync(path.join(dir, f), 'utf8')]));
+  .map((f) => f.split(path.sep).join('/')).filter((f) => /\.(html|css|txt|xml|webmanifest|svg)$|CNAME$/.test(f)).sort().map((f) => [f, readFileSync(path.join(dir, f), 'utf8')]));
 const hits = (files, re) => Object.entries(files).flatMap(([f, s]) => (s.match(re) ? [`${f}: ${s.match(re)[0]}`] : []));
 const count = (s, re) => (s.match(re) || []).length;
 const PLACEHOLDER = /example\.(com|org)|0000\s?000000|github\.io/i;
@@ -40,7 +40,7 @@ test.describe('contact details', () => {
     const files = textFiles(DOCS);
     const mailButton = new RegExp(`<a class=btn href="mailto:${company.email.replaceAll('.', '\\.')}["?]`, 'g');
     const buttons = Object.values(files).reduce((n, f) => n + count(f, mailButton), 0);
-    expect(buttons, '48 landing pages with two, the three cruise guides four between them; the home pages use the form and a plain address').toBe(48 * 2 + 4);
+    expect(buttons, '51 landing pages with two, the three cruise guides four between them; the home pages use the form and a plain address').toBe(51 * 2 + 4);
   });
 
   test('there is no WhatsApp switch: the field is gone and putting one back changes nothing', () => {

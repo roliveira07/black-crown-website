@@ -224,7 +224,7 @@ for (const p of HOMES) {
     for (const c of await canvases(page).all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
     // nothing is written under the cars: a card holds its name and seats
     expect(await page.locator('#bf .vcard').evaluateAll((cs) => cs.map((c) => [...c.children].map((e) => e.className))))
-      .toEqual([['stage', 'vname', 'vseats'], ['stage', 'vname', 'vseats']]);
+      .toEqual([['stage', 'vname', 'vseats'], ['stage', 'vname', 'vseats'], ['vname', 'vseats']]);
     expect(errors).toEqual([]);
   });
 }
@@ -455,7 +455,7 @@ test.describe('cars in the quote cards', () => {
       // each car fitted to its card on its own would differ by 2.8% (5.27 m and 5.12 m pictures at one width)
       expect(Math.abs(s / v - 1), `one scale for both cars at ${width}px`).toBeLessThan(0.015);
       // the V-Class gets its widest, or 90% of its card: the cards are tall enough never to be what holds it back
-      expect(cars[1].drawn, `not needlessly small at ${width}px`).toBeGreaterThan(Math.min(metres.v.max, cars[1].card * 0.9) * 0.98);
+      expect(cars[1].drawn, `not needlessly small at ${width}px`).toBeGreaterThan(Math.min(metres.v.max, cars[1].card * 0.9) * 0.98 - 1); // 1px: a narrow card's solid edge rounds to a whole pixel
       const tops = await page.locator('#bf .vcard').evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().top)));
       const sideBySide = width > 860 || (width > height && height <= 500); // wide screens, and phones on their side
       expect(tops[0] === tops[1], `cards ${sideBySide ? 'side by side' : 'stacked'} at ${width}x${height}`).toBe(sideBySide);

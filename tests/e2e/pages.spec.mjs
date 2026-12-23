@@ -6,8 +6,8 @@ const SKIP = { en: 'Skip to content', pt: 'Saltar para o conteúdo', es: 'Saltar
 
 const keyOf = (p) => p.replace(/^(pt|es)\//, '');
 
-test('the sitemap lists all 65 pages', () => {
-  expect(sitemapPaths.length).toBe(65);
+test('the sitemap lists all 68 pages', () => {
+  expect(sitemapPaths.length).toBe(68);
   expect(new Set(sitemapPaths).size).toBe(sitemapPaths.length);
 });
 
