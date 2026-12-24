@@ -63,7 +63,7 @@ def answer(a, link=None):
     return f'{e(a)} <a href="{path}index.html">{e(text)}</a>.', f'{a} {text}.'
 def page(L):
     c = ct[L]
-    answers = [(item[0], *answer(*item[1:])) for item in c['faq']]
+    answers = [(item[0], *answer(*item[1:])) for item in c['faq'] + ([c['faq_eclass']] if quote_section.ECLASS else [])]
     faq = ''.join(f"<details><summary>{e(q)}</summary><p>{shown}</p></details>" for q, shown, _ in answers)
     why = ''.join(f"<div class=card><h3>{e(h)}</h3><p>{e(p)}</p></div>" for h, p in c['why'])
     trust = ''.join(f"<div>✓ {e(t)}</div>" for t in c['trust'])

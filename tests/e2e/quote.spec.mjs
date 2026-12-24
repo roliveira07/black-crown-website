@@ -412,6 +412,10 @@ test.describe('the E-Class', () => {
       await page.goto(start);
       await expect(page.locator('#bf .vname')).toHaveText([t.cars.s, t.cars.v, t.cars.e]);
       await expect(page.locator('.hero .sub')).toHaveText(content[lang].hero_sub_eclass);
+      // the E-Class luggage figure is said once, in the FAQ, not beside the cars
+      const [question, answer] = content[lang].faq_eclass;
+      await expect(page.locator('#faq summary').last()).toHaveText(question);
+      await expect(page.locator('#faq details p').last()).toHaveText(answer);
       // no empty place for a car we have no picture of; side by side, the three names still line up
       await expect(page.locator('#bf .stage')).toHaveCount(2);
       if (page.viewportSize().width > 860) {
