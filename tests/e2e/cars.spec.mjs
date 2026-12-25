@@ -224,7 +224,7 @@ for (const p of HOMES) {
     for (const c of await canvases(page).all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
     // nothing is written under the cars: a card holds its name and seats
     expect(await page.locator('#bf .vcard').evaluateAll((cs) => cs.map((c) => [...c.children].map((e) => e.className))))
-      .toEqual([['stage', 'vname', 'vseats'], ['stage', 'vname', 'vseats'], ['vname', 'vseats']]);
+      .toEqual([['stage', 'vname', 'vseats'], ['stage', 'vname', 'vseats'], ['vname', 'vseats', 'vprice']]);
     expect(errors).toEqual([]);
   });
 }

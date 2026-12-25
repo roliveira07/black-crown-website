@@ -45,9 +45,9 @@
   {"rid": "ltn-jet", "name": {"en": "Luton private jet", "pt": "Luton, jato privado", "es": "Luton, jet privado"},
    "at": {"en": "Signature or Harrods Aviation", "pt": "Signature ou Harrods Aviation", "es": "Signature o Harrods Aviation"}},
   {"rid": "stn-jet", "name": {"en": "Stansted private jet", "pt": "Stansted, jato privado", "es": "Stansted, jet privado"},
-   "at": {"en": "Harrods Aviation or Inflite", "pt": "Harrods Aviation ou Inflite", "es": "Harrods Aviation o Inflite"}}
+   "at": {"en": "such as Harrods Aviation or Inflite", "pt": "por exemplo, Harrods Aviation ou Inflite", "es": "por ejemplo, Harrods Aviation o Inflite"}}
  ],
- "other_jets": {"en": "Another private jet terminal? Email us for a fixed price.", "pt": "Outro terminal de jatos privados? Escreva-nos para saber o preço.", "es": "¿Otro terminal de jets privados? Escríbanos para saber el precio."},
+ "other_jets": {"en": "Another private jet terminal? Email us for a fixed price.", "pt": "Outro terminal de jatos privados? Escreva-nos para saber o preço.", "es": "¿Otra terminal de jets privados? Escríbanos para saber el precio."},
  "to_lhr": {"en": "Fixed prices to Heathrow", "pt": "Preços fixos até Heathrow", "es": "Precios fijos a Heathrow"},
  "stops": {"en": "Want to stop at Stonehenge, Bath or Windsor on the way? Just ask: write it in the notes when you book and we confirm the price.",
   "pt": "Quer parar em Stonehenge, Bath ou Windsor pelo caminho? É só pedir: escreva nas notas ao reservar e confirmamos o preço.",

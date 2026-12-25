@@ -71,9 +71,10 @@ def _vehicles(t):
     def card(key, model, seats):
         # the canvas is decorative (the card names the car); a car without pictures (the E-Class) gets no empty place
         car = f'<span class=stage><canvas data-roll={key} aria-hidden=true></canvas></span>' if key in ROLL else ''
+        price = f'<span class=vprice>{e(t["price_by_email"])}</span>' if key == 'e' else ''  # no list price: say so on the card
         return (f'<label class=veh><input type=radio name=vehicle value="{model}"{" checked" if key == "v" else ""}>'
-                f'<span class=vcard>{car}<span class=vname>{e(t["cars"][key])}</span><span class=vseats>{e(t["upto"].format(n=seats))}</span>'
-                f'</span></label>')
+                f'<span class="vcard{"" if car else " plain"}">{car}<span class=vname>{e(t["cars"][key])}</span>'
+                f'<span class=vseats>{e(t["upto"].format(n=seats))}</span>{price}</span></label>')
     cards = card('s', 'S-Class', 3) + card('v', 'V-Class', 6) + (card('e', 'E-Class', 3) if ECLASS else '')
     small = t['small_note_eclass' if ECLASS else 'small_note']
     return (f'<fieldset class=vehicles><legend class=vh>{e(t["vehicle"])}</legend><div class=vgrid>{cards}</div>'
@@ -198,7 +199,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 /* the car's place, as tall before the pictures arrive as after, edge to edge in the card */
 .stage{display:block;flex:none;height:196px;margin:-14px -16px 4px;overflow:hidden}.stage canvas{display:block;width:100%;height:100%}
 .veh input:checked+.vcard{border:2px solid var(--bc-black);padding:15px}.veh input:disabled{cursor:default}.veh input:disabled+.vcard{opacity:.5}
-.vname{font:400 clamp(18px,2.6vw,26px)/1.2 var(--bc-font-display);font-family:var(--bc-font-display)}.vseats{font-size:13px;color:var(--bc-ink-muted)}
+.vname{font:400 clamp(18px,2.6vw,26px)/1.2 var(--bc-font-display);font-family:var(--bc-font-display)}.vseats{font-size:13px;color:var(--bc-ink-muted)}.vcard.plain{justify-content:center}.vprice{font-size:13px;font-weight:500}
 .small-note{font-size:13px;margin:8px 0 0}
 .extras{margin-top:16px;border:0}.extras summary{text-decoration:underline}.stops{margin:8px 0 16px!important}.stops legend{font-weight:500;padding:0 0 8px}
 .stop{display:grid;grid-template-columns:1fr 1fr auto;align-items:start;gap:8px;margin-bottom:12px}.stop .remove{margin-top:28px;min-height:52px}.extras .qrow{margin-bottom:16px}

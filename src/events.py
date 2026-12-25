@@ -71,7 +71,7 @@ def hub():
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/events/')}<link rel="canonical" href="{base}/events/">
 <link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/events/')}</header>
-<div class=hero><div class=kicker>Events 2027</div><h1>The British season, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event days by the hour: £{HR} in a V-Class, 10 hours minimum (£{EV}).</p></div>
+<div class=hero><div class=kicker>Events 2027</div><h1>The British season, chauffeured</h1><p class=sub>A Mercedes and a chauffeur for the whole day: dropped at the gate, collected when you are ready. Event days by the hour: £{HR} an hour in a V-Class, 10 hours minimum (£{EV}).</p></div>
 <section><div class=cards>{cards}</div></section>{extras.questions('events','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'events'
 for ev in EVENTS:

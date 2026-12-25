@@ -129,7 +129,8 @@ AMERICANS = dict(
                 p('Your cruise documents name the port and terminal. Fixed prices to or from central London, per car:')
                 + table('ports', ['Port', 'V-Class, up to 6', 'S-Class, up to 3'],
                         [(name, fare(f'{rid}.v'), fare(f'{rid}.s')) for name, rid in (('Southampton', 'sou'), ('Dover', 'dov'), ('Tilbury', 'til'))], prices=True)
-                + p('Southampton to Heathrow is £{sou-lhr.v} (≈ ${usd(sou-lhr.v)}) in a V-Class. Other journeys are quoted by email. '
+                + p('Southampton to Heathrow is £{sou-lhr.v} (≈ ${usd(sou-lhr.v)}) in a V-Class, Dover to Heathrow £{dov-lhr.v} '
+                    '(≈ ${usd(dov-lhr.v)}) and Tilbury to Heathrow £{til-lhr.v} (≈ ${usd(til-lhr.v)}). Other journeys are quoted by email. '
                     'Night journeys (23:00 to 05:00) carry a supplement. Dollar figures are approximate.',
                     'Dover has Cruise Terminals 1 and 2. It also has WD4, a port-of-call berth with no indoor terminal. Tilbury is about '
                     'an hour from central London, depending on traffic.')),
