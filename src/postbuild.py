@@ -68,7 +68,7 @@ def langs(f, h, cur):
         alt=''.join(f'<link rel="alternate" hreflang="{L}" href="{url(p)}">' for L,p in v.items())
         h=re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1)+alt, h, count=1)
     if 'class=lang' not in h:  # language switch that keeps the reader on the same page
-        sw=''.join(f'<a href="{os.path.relpath(p, f.parent)}" hreflang="{L}" lang="{L}"'+(' aria-current="page"' if L==cur else '')+f'>{L.upper()}</a>' for L,p in v.items())
+        sw=''.join(f'<a href="{os.path.relpath(p, f.parent).replace(os.sep, '/')}" hreflang="{L}" lang="{L}"'+(' aria-current="page"' if L==cur else '')+f'>{L.upper()}</a>' for L,p in v.items())
         h=h.replace('</header>',f'<div class=lang>{sw}</div></header>',1)
     return h
 n=0

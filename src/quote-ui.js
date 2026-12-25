@@ -161,6 +161,7 @@ function problems() {
   });
   need('name', E.name);
   if (!need('email', E.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el('email').value.trim())) out.push([el('email'), E.email_bad]);
+  need('phone', E.phone);
   ['from', 'to'].forEach(function (end) {
     var control = el(end + '_address');
     if (control.required && !field(end + '_address').hidden) need(end + '_address', E[end + '_address']);

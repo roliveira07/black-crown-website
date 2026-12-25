@@ -1,6 +1,7 @@
 {
- "_note": "The homepage quote: places, and which data/prices.json route covers which journey. No fares here: they come from prices.json. supplements: pounds added for each extra stop and for each night pickup. A journey not listed here has no price (the page says 'by email'). eclass: true offers the E-Class as a third car, which never has a price.",
- "eclass": false,
+ "_note": "The homepage quote: places, and which data/prices.json route covers which journey. No fares here: they come from prices.json. supplements: pounds added for each extra stop and for each night pickup. A journey not listed here has no price (the page says 'by email'). eclass: true offers the E-Class as a third car, which never has a price. trips: the trip types shown, from oneway, return, hour, event (hour and event are off since 23 Dec 2026).",
+ "eclass": true,
+ "trips": ["oneway", "return"],
  "supplements": {"extra_stop": 15, "night": 20},
  "groups": [
   {"name": {"en": "Airports", "pt": "Aeroportos", "es": "Aeropuertos"}, "travel": true, "places": [
@@ -13,6 +14,8 @@
   {"name": {"en": "Rail", "pt": "Comboio", "es": "Tren"}, "travel": true, "places": [
    {"id": "stpancras", "name": "St Pancras (Eurostar)"}]},
   {"name": {"en": "Private jets", "pt": "Jatos privados", "es": "Jets privados"}, "travel": true, "places": [
+   {"id": "lutonjet", "name": {"en": "Luton (private jet)", "pt": "Luton (jato privado)", "es": "Luton (jet privado)"}},
+   {"id": "stanstedjet", "name": {"en": "Stansted (private jet)", "pt": "Stansted (jato privado)", "es": "Stansted (jet privado)"}},
    {"id": "farnborough", "name": "Farnborough"}, {"id": "bigginhill", "name": "Biggin Hill"}]},
   {"name": {"en": "Days out", "pt": "Passeios", "es": "Excursiones"}, "places": [
    {"id": "windsor", "name": "Windsor"}, {"id": "ascot", "name": "Ascot"}, {"id": "oxford", "name": "Oxford"},
@@ -22,7 +25,8 @@
  "pairs": [
   ["london", "lhr", "lhr"], ["london", "lgw", "lgw"], ["london", "stn", "stn"], ["london", "ltn", "ltn"], ["london", "lcy", "lcy"],
   ["london", "southampton", "sou"], ["london", "dover", "dov"], ["london", "tilbury", "til"], ["london", "stpancras", "stp"],
-  ["london", "farnborough", "fab"], ["london", "bigginhill", "bqh"], ["southampton", "lhr", "sou-lhr"]
+  ["london", "farnborough", "fab"], ["london", "bigginhill", "bqh"], ["southampton", "lhr", "sou-lhr"], ["dover", "lhr", "dov-lhr"], ["tilbury", "lhr", "til-lhr"],
+  ["london", "lutonjet", "ltn-jet"], ["london", "stanstedjet", "stn-jet"]
  ],
  "via": {"route": "sou-tour", "ends": ["southampton", "london"], "stops": ["stonehenge", "windsor"]},
  "event": {"route": "event", "pickups": ["london"], "names": {"royal-ascot": "Royal Ascot", "wimbledon": "Wimbledon", "goodwood": "Goodwood", "silverstone": "Silverstone"}},

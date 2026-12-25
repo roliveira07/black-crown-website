@@ -26,7 +26,7 @@ def faq(a):
     q=[(f"How much is a chauffeur from {a['name']} to central London?",f"A Mercedes V-Class from {a['name']} to central London is £{v} fixed (about ${usd(v)}), for up to 6 passengers and 7 large cases. An S-Class for up to 3 is £{s}. Parking, drop-off charges, meet and greet and waiting time are included.")]
     if a['kind']=='airport':
         q+=[(f"Where will the chauffeur meet me at {a['name']}?",f"Inside the arrivals hall at {a['terminals']}, holding a sign with your name. We send you the chauffeur's name and mobile number the day before."),
-            ("What happens if my flight is delayed?","We track your flight and adjust the pickup at no cost. You get 60 minutes of free waiting from the time you actually land."),
+            ("What happens if my flight is delayed?","We track your flight and adjust the pickup at no cost. You get 90 minutes of free waiting from the time you actually land."),
             ("How long does the journey take?",f"Usually {a['time']}, depending on traffic.")]
     elif a['kind']=='rail':
         q+=[("Where will the chauffeur meet me?","At the Eurostar arrivals exit, holding a sign with your name. We track your train."),("How long does the journey take?",f"Usually {a['time']}.")]
@@ -41,7 +41,7 @@ def page(a):
     ld={"@context":"https://schema.org","@graph":[{"@type":"Service","name":a['h1'],"provider":{"@id":base+"/#business","@type":"LocalBusiness","name":co['name']},"areaServed":[a['name'],"London"],
         "offers":[{"@type":"Offer","name":r['name']['en']+' (Mercedes V-Class)',"price":r['v'],"priceCurrency":"GBP"},{"@type":"Offer","name":r['name']['en']+' (Mercedes S-Class)',"price":r['s'],"priceCurrency":"GBP"}]},
         {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":x}} for q,x in qs]}]}
-    trust={'airport':['Flight tracking','Meet inside arrivals','60 min free waiting','Fixed price, no surge'],'rail':['Train tracking','Meet at Eurostar arrivals','Help with luggage','Fixed price'],'private':['Tail number and slot tracked','Discreet, NDA on request','Immaculate S-Class or V-Class','Fixed price']}[a['kind']]
+    trust={'airport':['Flight tracking','Meet inside arrivals','90 min free waiting','Fixed price, no surge'],'rail':['Train tracking','Meet at Eurostar arrivals','Help with luggage','Fixed price'],'private':['Tail number and slot tracked','Discreet, NDA on request','Immaculate S-Class or V-Class','Fixed price']}[a['kind']]
     msg=f"Transfer request ({a['name']}):\nDate & time:\nFlight / train:\nPassengers & cases:\nDestination:"
     others=''.join(f'<a href="../{o["slug"]}/index.html">{o["name"]}</a>' for o in A if o is not a)
     mark=co['brand'].get('mark','')
@@ -54,7 +54,7 @@ def page(a):
 <div class=hero><div class=kicker>{e(a['name'])} · Fixed price</div><h1>{e(a['h1'])}</h1><p class=sub>{e(a['intro'])}</p>
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a><a class="btn ghost" href="../../index.html#book">Book online</a></div></div>
 <div class=trust>{''.join(f'<div>✓ {e(t)}</div>' for t in trust)}</div>
-<section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr></table></div>
+<section><h2>Fixed price</h2><div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr><tr><td>{e(r['name']['en'])}</td><td class=n>£{r['v']}<small>approx. ${usd(r['v'])}</small></td><td class=n>£{r['s']}<small>approx. ${usd(r['s'])}</small></td></tr>{extras.jet_rows('en', a['rid'])}</table></div>
 <p>Per vehicle, all-inclusive. Other destinations, return journeys and hourly bookings: ask for a fixed quote. {extras.night('en')}</p></section>
 {extras.arriving(a['slug'],a['name'],'en')}
 <section><h2>Questions</h2>{''.join(f'<details><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q,x in qs)}</section>
@@ -66,7 +66,7 @@ def hub():
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{seo.head('/airports/')}<link rel="canonical" href="{base}/airports/"><link rel="stylesheet" href="../styles.css"></head><body>
 <div class=wrap><header><a class=logo href="../index.html">{mark}<span>BLACK CROWN</span></a>{nav.menu('en', '/airports/')}</header>
 <div class=hero><div class=kicker>Airports, rail and private jets</div><h1>London airport chauffeur prices</h1><p class=sub>Fixed, all-inclusive prices to central London. Flight tracking and meet and greet as standard.</p></div>
-<section><div class=tw><table><tr><th>From</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>{extras.questions('airports','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
+<section><div class=tw><table><tr><th>From</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}{extras.jet_rows('en')}</table></div>{extras.other_jets('en')}</section>{extras.questions('airports','en')}<footer>© {co['name']} · {e(co['licence'])}</footer></div></body></html>"""
 out=R/'docs'/'airports'
 for a in A: d=out/a['slug']; d.mkdir(parents=True,exist_ok=True); (d/'index.html').write_text(page(a))
 (out/'index.html').write_text(hub())

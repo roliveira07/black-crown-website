@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { company, content, prices, serveVariant, EMAIL_ONLY, ECLASS_ON, NIGHT, EXTRA_STOP, inDays, setJourney, addStop } from './helpers.mjs';
+import { company, content, prices, serveVariant, EMAIL_ONLY, ALL_TRIPS, NIGHT, EXTRA_STOP, inDays, setJourney, addStop } from './helpers.mjs';
 
 const FIELDS = ['name', 'email', 'phone', 'date', 'time', 'from', 'to', 'pax', 'flight', 'vehicle', 'notes', 'website', 'lang'];
 const ENDPOINT = 'https://booking.invalid/exec'; // .invalid never resolves; the test answers it
@@ -21,9 +21,11 @@ async function openWithEmail(page, lang, data) {
   await serveVariant(page, lang === 'en' ? '' : `${lang}/`, EMAIL_ONLY, { data, edit: catchOpen });
   await page.goto(lang === 'en' ? './' : `${lang}/`);
 }
-const person = async (page, { name = 'Test Passenger', email = 'test.passenger@example.com' } = {}) => {
+const PHONE = '07700 900123';
+const person = async (page, { name = 'Test Passenger', email = 'test.passenger@example.com', phone = PHONE } = {}) => {
   await page.fill('#bf [name=name]', name);
   await page.fill('#bf [name=email]', email);
+  await page.fill('#bf [name=phone]', phone);
 };
 const submit = (page) => page.click('#bf button[type=submit]');
 /** Presses the button and reads the email it would open: {to, subject, lines}. */
@@ -54,10 +56,10 @@ test.describe('errors', () => {
 
   test('an empty request marks each missing field and focuses the first', async ({ page }) => {
     await submit(page);
-    for (const [name, message] of [['from', E.from], ['to', E.to], ['date', E.date], ['time', E.time], ['name', E.name], ['email', E.email]]) {
+    for (const [name, message] of [['from', E.from], ['to', E.to], ['date', E.date], ['time', E.time], ['name', E.name], ['email', E.email], ['phone', E.phone]]) {
       expect(await errorOf(page, name), name).toBe(message);
     }
-    await expect(page.locator('#bf [aria-invalid=true]')).toHaveCount(6);
+    await expect(page.locator('#bf [aria-invalid=true]')).toHaveCount(7);
     await expect(page.locator('#bf [name=from]')).toBeFocused();
     await expect(page.locator('#bf [name=from]')).toBeInViewport();
     await setJourney(page, { from: 'lhr' });
@@ -127,6 +129,7 @@ test.describe('errors', () => {
   });
 
   test('event, event name, a stop with no address, and a bad email', async ({ page }) => {
+    await openWithEmail(page, 'en', ALL_TRIPS);
     await setJourney(page, { trip: 'event', date: DATE, time: '10:00' });
     await person(page, { email: 'a@b' });
     await page.fill('#bf [name=from_address]', '1 Test Road');
@@ -153,7 +156,7 @@ test.describe('errors', () => {
       await submit(page);
       const shown = await page.locator('#bf .err:visible').allTextContents();
       const e = content[lang].quote.errors;
-      expect(shown).toEqual([e.from, e.to, e.date, e.time, e.name, e.email]);
+      expect(shown).toEqual([e.from, e.to, e.date, e.time, e.name, e.email, e.phone]);
     }
   });
 });
@@ -202,7 +205,7 @@ test.describe('the BC1 email', () => {
       'Return stop 1 / Paragem de volta 1: Test Street 2', `Date / Data: ${DATE}`, 'Time / Hora: 07:30', `Return date / Data de volta: ${BACK}`,
       'Return time / Hora de volta: 23:00', 'Passengers / Passageiros: 2', 'Large cases / Malas grandes: 2', 'Child seats / Cadeiras de criança: 1',
       'Vehicle / Viatura: V-Class', 'Price shown / Preço apresentado: to be quoted / a confirmar', 'Name / Nome: Test Passenger',
-      'Email / Email: test.passenger@example.com', 'Notes / Notas: a=b&body=c; £5 100% +1 #2?', 'Language / Idioma: PT', 'Format: BC1']);
+      'Email / Email: test.passenger@example.com', 'Phone / Telefone: 07700 900123', 'Notes / Notas: a=b&body=c; £5 100% +1 #2?', 'Language / Idioma: PT', 'Format: BC1']);
   });
 
   test('a return price in the email is the price on screen, night and stops included', async ({ page }) => {
@@ -219,7 +222,7 @@ test.describe('the BC1 email', () => {
   });
 
   test('Spanish by the hour, E-Class switched on: hourly subject and labels, no destination', async ({ page }) => {
-    await openWithEmail(page, 'es', ECLASS_ON);
+    await openWithEmail(page, 'es', ALL_TRIPS);
     await setJourney(page, { trip: 'hour', hours: '6', date: DATE, time: '09:00', vehicle: 'E-Class' });
     await person(page);
     await page.fill('#bf [name=from_address]', '1 Test Road');
@@ -229,6 +232,7 @@ test.describe('the BC1 email', () => {
       'From address / Dirección de recogida: 1 Test Road', `Date / Fecha: ${DATE}`, 'Time / Hora: 09:00', 'Hours / Horas: 6',
       'Passengers / Pasajeros: 2', 'Large cases / Maletas grandes: 2', 'Vehicle / Vehículo: E-Class',
       'Price shown / Precio mostrado: to be quoted / por confirmar', 'Name / Nombre: Test Passenger', 'Email / Email: test.passenger@example.com',
+      'Phone / Teléfono: 07700 900123',
       'Language / Idioma: ES', 'Format: BC1']);
   });
 
@@ -301,7 +305,7 @@ test.describe('the BC1 email', () => {
   });
 
   test('event and typed places: the typed name stands in for the list, and left-over fields stay out', async ({ page }) => {
-    await openWithEmail(page, 'en');
+    await openWithEmail(page, 'en', ALL_TRIPS);
     await setJourney(page, { trip: 'event', event: 'royal-ascot', date: DATE, time: '10:00' });
     await person(page);
     await page.fill('#bf [name=from_address]', '1 Test Road');
@@ -414,7 +418,7 @@ const FIELD_LINES = {
 const EN_LABELS = /\b(Cruise|Ship|Date|Flight|Passengers|Destination|Transfer|request|train|cases|suitcases|Event|booking|Pickup)\b/;
 for (const lang of ['pt', 'es']) {
   for (const [kind, p] of [['labels', `${lang}/cruise/southampton/`], ['labels', `${lang}/cruise/dover/`], ['air', `${lang}/airports/heathrow/`], ['air', `${lang}/airports/st-pancras/`],
-    ...['royal-ascot', 'wimbledon', 'goodwood', 'silverstone', 'weddings'].map((ev) => ['event', `${lang}/events/${ev}/`])]) {
+    ...['baftas', 'royal-ascot', 'wimbledon', 'goodwood', 'silverstone', 'weddings'].map((ev) => ['event', `${lang}/events/${ev}/`])]) {
     test(`/${p} email text is in ${lang} with the EN fields`, async ({ page }) => {
       await page.goto(p);
       const texts = await page.locator('a.btn[href^="mailto:"]').evaluateAll((as) => as.map((a) => {

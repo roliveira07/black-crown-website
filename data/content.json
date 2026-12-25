@@ -17,7 +17,7 @@
   "trust": [
    "Fixed, all-inclusive prices",
    "Flight & ship tracking",
-   "60 min free airport waiting",
+   "90 min free airport waiting",
    "Book in English · Português · Español"
   ],
   "cruise_h": "Cruise transfers, ship to door",
@@ -42,10 +42,14 @@
    ]
   ],
   "faq_h": "Questions travellers ask",
+  "faq_eclass": [
+   "How much luggage fits in an E-Class?",
+   "Up to three large cases, with up to three passengers. With more or bulkier bags, choose the V-Class."
+  ],
   "faq": [
    [
     "How much is a chauffeur from Heathrow to central London?",
-    "A fixed price per car, not per person, including parking, the airport drop-off charge, meet and greet and 60 minutes of free waiting. Choose your journey in the quote above.",
+    "A fixed price per car, not per person, including parking, the airport drop-off charge, meet and greet and 90 minutes of free waiting. Choose your journey in the quote above.",
     [
      "airports/heathrow/",
      "See Heathrow prices"
@@ -65,7 +69,7 @@
    ],
    [
     "Do you track my flight if it is delayed?",
-    "Yes. We track every flight and ship, and adjust the pickup time at no extra cost. Airport pickups include 60 minutes of free waiting after landing."
+    "Yes. We track every flight and ship, and adjust the pickup time at no extra cost. Airport pickups include 90 minutes of free waiting after landing."
    ],
    [
     "Do you have Portuguese- or Spanish-speaking chauffeurs?",
@@ -141,8 +145,9 @@
     "e": "E-Class"
    },
    "upto": "Up to {n} passengers",
+   "price_by_email": "Price by email",
    "small_note": "The S-Class takes up to 3 passengers and 3 large cases.",
-   "small_note_eclass": "S-Class and E-Class take up to 3 passengers and 3 large cases.",
+   "small_note_eclass": "The S-Class takes up to 3 passengers and 3 large cases. The E-Class takes up to 3 passengers.",
    "extras": "Add a stop or child seats",
    "stops_out": "Stops on the way out",
    "stops_back": "Stops on the way back",
@@ -190,6 +195,7 @@
     "name": "Enter your name.",
     "email": "Enter your email address.",
     "email_bad": "Check your email address.",
+    "phone": "Enter your phone number.",
     "from_address": "Enter the pickup address.",
     "to_address": "Enter the drop-off address."
    },
@@ -247,7 +253,7 @@
   "trust": [
    "Preços fixos com tudo incluído",
    "Acompanhamento de voos e navios",
-   "60 min de espera grátis no aeroporto",
+   "90 min de espera grátis no aeroporto",
    "Reservas em Português · English · Español"
   ],
   "cruise_h": "Transferes de cruzeiro, do navio à porta",
@@ -272,10 +278,14 @@
    ]
   ],
   "faq_h": "Perguntas frequentes",
+  "faq_eclass": [
+   "Quanta bagagem cabe na Classe E?",
+   "Até três malas grandes, com até três passageiros. Com mais bagagem ou volumes grandes, escolha a Classe V."
+  ],
   "faq": [
    [
     "Quanto custa um motorista de Heathrow para o centro de Londres?",
-    "Preço fixo por viatura, não por pessoa, com estacionamento, taxa de aeroporto, receção com placa e 60 minutos de espera grátis. Escolha o percurso no orçamento acima.",
+    "Preço fixo por viatura, não por pessoa, com estacionamento, taxa de aeroporto, receção com placa e 90 minutos de espera grátis. Escolha o percurso no orçamento acima.",
     [
      "airports/heathrow/",
      "Ver preços de Heathrow"
@@ -355,8 +365,9 @@
     "e": "Classe E"
    },
    "upto": "Até {n} passageiros",
+   "price_by_email": "Preço por email",
    "small_note": "A Classe S leva até 3 passageiros e 3 malas grandes.",
-   "small_note_eclass": "A Classe S e a Classe E levam até 3 passageiros e 3 malas grandes.",
+   "small_note_eclass": "A Classe S leva até 3 passageiros e 3 malas grandes. A Classe E leva até 3 passageiros.",
    "extras": "Adicionar paragem ou cadeiras",
    "stops_out": "Paragens na ida",
    "stops_back": "Paragens na volta",
@@ -404,6 +415,7 @@
     "name": "Indique o seu nome.",
     "email": "Indique o seu email.",
     "email_bad": "Verifique o endereço de email.",
+    "phone": "Indique o seu número de telefone.",
     "from_address": "Indique a morada de recolha.",
     "to_address": "Indique a morada de destino."
    },
@@ -461,7 +473,7 @@
   "trust": [
    "Precios fijos con todo incluido",
    "Seguimiento de vuelos y barcos",
-   "60 min de espera gratis en el aeropuerto",
+   "90 min de espera gratis en el aeropuerto",
    "Reservas en Español · English · Português"
   ],
   "cruise_h": "Traslados de cruceros, del barco a la puerta",
@@ -486,10 +498,14 @@
    ]
   ],
   "faq_h": "Preguntas frecuentes",
+  "faq_eclass": [
+   "¿Cuánto equipaje cabe en la Clase E?",
+   "Hasta tres maletas grandes, con un máximo de tres pasajeros. Si lleva más equipaje o bultos grandes, elija la Clase V."
+  ],
   "faq": [
    [
     "¿Cuánto cuesta un chófer de Heathrow al centro de Londres?",
-    "Precio fijo por vehículo, no por persona, con aparcamiento, tasa de aeropuerto, recepción con cartel y 60 minutos de espera gratis. Elija su trayecto en el presupuesto de arriba.",
+    "Precio fijo por vehículo, no por persona, con aparcamiento, tasa de aeropuerto, recepción con cartel y 90 minutos de espera gratis. Elija su trayecto en el presupuesto de arriba.",
     [
      "airports/heathrow/",
      "Ver precios de Heathrow"
@@ -569,8 +585,9 @@
     "e": "Clase E"
    },
    "upto": "Hasta {n} pasajeros",
+   "price_by_email": "Precio por email",
    "small_note": "La Clase S admite hasta 3 pasajeros y 3 maletas grandes.",
-   "small_note_eclass": "La Clase S y la Clase E admiten hasta 3 pasajeros y 3 maletas grandes.",
+   "small_note_eclass": "La Clase S admite hasta 3 pasajeros y 3 maletas grandes. La Clase E admite hasta 3 pasajeros.",
    "extras": "Añadir parada o sillas",
    "stops_out": "Paradas a la ida",
    "stops_back": "Paradas a la vuelta",
@@ -618,6 +635,7 @@
     "name": "Indique su nombre.",
     "email": "Indique su email.",
     "email_bad": "Revise la dirección de email.",
+    "phone": "Indique su número de teléfono.",
     "from_address": "Indique la dirección de recogida.",
     "to_address": "Indique la dirección de destino."
    },

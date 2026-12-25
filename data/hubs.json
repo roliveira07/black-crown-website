@@ -41,6 +41,17 @@
    "til": "alrededor de 1 hora"
   }
  },
+ "jets": [
+  {"rid": "ltn-jet", "name": {"en": "Luton private jet", "pt": "Luton, jato privado", "es": "Luton, jet privado"},
+   "at": {"en": "Signature or Harrods Aviation", "pt": "Signature ou Harrods Aviation", "es": "Signature o Harrods Aviation"}},
+  {"rid": "stn-jet", "name": {"en": "Stansted private jet", "pt": "Stansted, jato privado", "es": "Stansted, jet privado"},
+   "at": {"en": "such as Harrods Aviation or Inflite", "pt": "por exemplo, Harrods Aviation ou Inflite", "es": "por ejemplo, Harrods Aviation o Inflite"}}
+ ],
+ "other_jets": {"en": "Another private jet terminal? Email us for a fixed price.", "pt": "Outro terminal de jatos privados? Escreva-nos para saber o preço.", "es": "¿Otra terminal de jets privados? Escríbanos para saber el precio."},
+ "to_lhr": {"en": "Fixed prices to Heathrow", "pt": "Preços fixos até Heathrow", "es": "Precios fijos a Heathrow"},
+ "stops": {"en": "Want to stop at Stonehenge, Bath or Windsor on the way? Just ask: write it in the notes when you book and we confirm the price.",
+  "pt": "Quer parar em Stonehenge, Bath ou Windsor pelo caminho? É só pedir: escreva nas notas ao reservar e confirmamos o preço.",
+  "es": "¿Quiere parar en Stonehenge, Bath o Windsor por el camino? Solo tiene que pedirlo: escríbalo en las notas al reservar y le confirmamos el precio."},
  "h": {
   "en": "Questions",
   "pt": "Perguntas frequentes",
@@ -74,7 +85,7 @@
    ],
    [
     "What does the price include?",
-    "Parking, airport charges, the Congestion Charge, meet and greet, and 60 minutes of free waiting after you land. At St Pancras, free waiting is 15 minutes from the booked time. The price is per car, not per person. Night journeys (23:00 to 05:00) carry a supplement."
+    "Parking, airport charges, the Congestion Charge, meet and greet, and 90 minutes of free waiting after you land. At St Pancras, free waiting is 15 minutes from the booked time. The price is per car, not per person. Night journeys (23:00 to 05:00) carry a supplement."
    ],
    [
     "Do I need a V-Class or an S-Class?",
@@ -88,7 +99,7 @@
    ],
    [
     "O que está incluído no preço?",
-    "Estacionamento, taxas do aeroporto, Congestion Charge, receção nas chegadas e 60 minutos de espera grátis após a aterragem. Em St Pancras, a espera grátis é de 15 minutos a partir da hora marcada. O preço é por viatura, não por pessoa. Os percursos noturnos (23:00 às 05:00) têm um suplemento."
+    "Estacionamento, taxas do aeroporto, Congestion Charge, receção nas chegadas e 90 minutos de espera grátis após a aterragem. Em St Pancras, a espera grátis é de 15 minutos a partir da hora marcada. O preço é por viatura, não por pessoa. Os percursos noturnos (23:00 às 05:00) têm um suplemento."
    ],
    [
     "Preciso de uma Classe V ou de uma Classe S?",
@@ -102,7 +113,7 @@
    ],
    [
     "¿Qué incluye el precio?",
-    "Aparcamiento, tasas del aeropuerto, Congestion Charge, recepción en llegadas y 60 minutos de espera gratis tras el aterrizaje. En St Pancras, la espera gratis es de 15 minutos desde la hora reservada. El precio es por vehículo, no por persona. Los trayectos nocturnos (23:00 a 05:00) llevan un suplemento."
+    "Aparcamiento, tasas del aeropuerto, Congestion Charge, recepción en llegadas y 90 minutos de espera gratis tras el aterrizaje. En St Pancras, la espera gratis es de 15 minutos desde la hora reservada. El precio es por vehículo, no por persona. Los trayectos nocturnos (23:00 a 05:00) llevan un suplemento."
    ],
    [
     "¿Necesito una Clase V o una Clase S?",
@@ -158,11 +169,11 @@
   "en": [
    [
     "How much is a chauffeur for an event day?",
-    "£{event.v} in a V-Class for up to 6 passengers, or £{event.s} in an S-Class for up to 3, from London. The chauffeur waits all day. Event tickets are not included."
+    "From London, £{event.v} for 10 hours in a V-Class for up to 6 passengers, or £{event.s} in an S-Class for up to 3. Each extra hour is £{hour.v} (S-Class £{hour.s}). The chauffeur waits all day. Event tickets are not included."
    ],
    [
     "Can I book a chauffeur for a few hours only?",
-    "Yes. Hourly hire is £{hour.v} per hour in a V-Class, with a minimum of 4 hours. For a single Wimbledon session, that can cost less than the full day."
+    "Yes, for tours, days out and other journeys: £{hour.v} an hour in a V-Class, with a minimum of 4 hours. Event days have a 10-hour minimum."
    ],
    [
     "When should I book for summer 2027?",
@@ -172,11 +183,11 @@
   "pt": [
    [
     "Quanto custa um motorista para um dia de evento?",
-    "£{event.v} em Classe V, para até 6 passageiros, ou £{event.s} em Classe S, para até 3, a partir de Londres. O motorista espera todo o dia. Os bilhetes do evento não estão incluídos."
+    "A partir de Londres, £{event.v} por 10 horas em Classe V, para até 6 passageiros, ou £{event.s} em Classe S, para até 3. Cada hora extra custa £{hour.v} (Classe S £{hour.s}). O motorista espera todo o dia. Os bilhetes do evento não estão incluídos."
    ],
    [
     "Posso reservar só algumas horas?",
-    "Sim. A reserva à hora custa £{hour.v} por hora em Classe V, com um mínimo de 4 horas. Para uma só sessão em Wimbledon, pode sair mais barato do que o dia inteiro."
+    "Sim, para passeios, saídas e outros percursos: £{hour.v} por hora em Classe V, com um mínimo de 4 horas. Os dias de evento têm um mínimo de 10 horas."
    ],
    [
     "Quando devo reservar para o verão de 2027?",
@@ -186,11 +197,11 @@
   "es": [
    [
     "¿Cuánto cuesta un chófer para un día de evento?",
-    "£{event.v} en Clase V, para hasta 6 pasajeros, o £{event.s} en Clase S, para hasta 3, desde Londres. El chófer espera todo el día. Las entradas al evento no están incluidas."
+    "Desde Londres, £{event.v} por 10 horas en Clase V, para hasta 6 pasajeros, o £{event.s} en Clase S, para hasta 3. Cada hora extra cuesta £{hour.v} (Clase S £{hour.s}). El chófer espera todo el día. Las entradas al evento no están incluidas."
    ],
    [
     "¿Puedo reservar solo unas horas?",
-    "Sí. La reserva por horas cuesta £{hour.v} por hora en Clase V, con un mínimo de 4 horas. Para una sola sesión en Wimbledon, puede salir más barato que el día completo."
+    "Sí, para excursiones, salidas y otros trayectos: £{hour.v} por hora en Clase V, con un mínimo de 4 horas. Los días de evento tienen un mínimo de 10 horas."
    ],
    [
     "¿Cuándo conviene reservar para el verano de 2027?",

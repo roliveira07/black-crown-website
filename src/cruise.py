@@ -19,19 +19,19 @@ PORTS=[
   desc='Private chauffeur from Dover cruise port to central London. Mercedes V-Class from £{dov}, fixed price, ship tracking.',
   intro='Dover\'s cruise terminals sit beneath the White Cliffs, about 75 miles from central London. We meet you at the terminal, load your luggage and drive you directly to your hotel, airport or next stop.',
   terminals=['Cruise Terminal 1 (the restored Dover Marine station, Western Docks)','Cruise Terminal 2 (Western Docks)','WD4 (port-of-call berth, no indoor terminal)'],
-  routes=[('dov','Dover ↔ central London')],
-  time='About 2 hours to central London, depending on traffic. Heathrow, Gatwick and Canterbury on request.',
+  routes=[('dov','Dover ↔ central London'),('dov-lhr','Dover ↔ Heathrow')],
+  time='About 2 hours to central London, depending on traffic. Gatwick and Canterbury on request.',
   faq=[('How much is a private transfer from Dover cruise terminal to London?','A Mercedes V-Class from Dover to central London is £{dov} fixed (about ${dov_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{dov_s}.'),
-       ('Can you take us from Dover to Heathrow or Gatwick?','Yes. Send us your flight time and we reply with a fixed price.'),
+       ('Can you take us from Dover to Heathrow or Gatwick?','Yes. Dover to Heathrow is £{dovlhr} in a V-Class or £{dovlhr_s} in an S-Class. For Gatwick, send us your flight time and we reply with a fixed price.'),
        ('Which terminal will you meet us at?','Usually Cruise Terminal 1 or 2. Some port-of-call ships use berth WD4, which has no indoor terminal. Send us your ship name and date and we confirm where to meet.')]),
  dict(slug='tilbury',name='Tilbury',h1='London Tilbury cruise terminal transfers',
   desc='Private chauffeur from London International Cruise Terminal, Tilbury, to central London and the airports. Mercedes V-Class from £{til}, fixed price.',
   intro='Tilbury is on the Thames in Essex, about an hour from central London, depending on traffic. A private car means no train changes with your luggage.',
   terminals=['London International Cruise Terminal, Ferry Road, Tilbury'],
-  routes=[('til','Tilbury ↔ central London')],
-  time='About 1 hour to central London, depending on traffic. Heathrow, Gatwick, Stansted and City Airport on request.',
+  routes=[('til','Tilbury ↔ central London'),('til-lhr','Tilbury ↔ Heathrow')],
+  time='About 1 hour to central London, depending on traffic. Gatwick, Stansted and City Airport on request.',
   faq=[('How much is a private transfer from Tilbury cruise terminal to central London?','A Mercedes V-Class from Tilbury to central London is £{til} fixed (about ${til_usd}), for up to 6 passengers and 7 large suitcases. An S-Class is £{til_s}.'),
-       ('Can you take us from Tilbury to an airport?','Yes, to Heathrow, Gatwick, Stansted or London City. Send us your flight time for a fixed quote.')]),
+       ('Can you take us from Tilbury to an airport?','Yes. Tilbury to Heathrow is £{tillhr} in a V-Class or £{tillhr_s} in an S-Class. For Gatwick, Stansted or London City, send us your flight time for a fixed quote.')]),
 ]
 # add tilbury/dover ids if missing
 def rid(name):
@@ -39,7 +39,8 @@ def rid(name):
         if r['name']['en'].lower().startswith(name): return r
 P.setdefault('til',rid('tilbury')); P.setdefault('dov',P.get('dov') or rid('dover'))
 F={'sou':P['sou']['v'],'sou_s':P['sou']['s'],'sou_usd':usd(P['sou']['v']),'soulhr':P['sou-lhr']['v'],'tour':P['sou-tour']['v'],
-   'dov':P['dov']['v'],'dov_s':P['dov']['s'],'dov_usd':usd(P['dov']['v']),'til':P['til']['v'],'til_s':P['til']['s'],'til_usd':usd(P['til']['v'])}
+   'dov':P['dov']['v'],'dov_s':P['dov']['s'],'dov_usd':usd(P['dov']['v']),'til':P['til']['v'],'til_s':P['til']['s'],'til_usd':usd(P['til']['v']),
+   'dovlhr':P['dov-lhr']['v'],'dovlhr_s':P['dov-lhr']['s'],'tillhr':P['til-lhr']['v'],'tillhr_s':P['til-lhr']['s']}
 f=lambda s: s.format(**F)
 EXTRA_CSS='.crumb{font-size:13px;opacity:.7;margin-top:8px}.crumb a{color:inherit}.list{columns:2;gap:24px}@media(max-width:640px){.list{columns:1}}.portnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.portnav a{border:1px solid var(--muted);padding:8px 14px;border-radius:2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg);font-size:14px}'
 GUIDE='<p class=alt><a href="../american-visitors/index.html">Guide for American cruise passengers</a></p>'
@@ -65,7 +66,7 @@ def page(p):
 <div class=btns><a class=btn href="{contact.href(msg)}">Get a fixed quote by email</a></div></div>
 <div class=trust><div>✓ We track your ship</div><div>✓ Meet you at the terminal</div><div>✓ Room for 6 passengers and 7 large cases</div><div>✓ Fixed price, no surge</div></div>
 <section><h2>Fixed prices from {p['name']}</h2><p>Per vehicle, not per person. Includes parking, waiting for normal disembarkation and help with luggage. {e(p['time'])}</p>
-<div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div></section>
+<div class=tw><table><tr><th>Journey</th><th>V-Class (up to 6)</th><th>S-Class (up to 3)</th></tr>{rows}</table></div><p>{e(extras.HUB["stops"]["en"])}</p></section>
 <section><h2>{p['name']} cruise terminals we cover</h2><ul class=list>{''.join(f'<li>{e(t)}</li>' for t in p['terminals'])}</ul></section>
 <section><h2>Questions cruise passengers ask</h2>{faq}</section>
 <section id=book><h2>Book your transfer</h2><p>Send your ship name, date, number of passengers and suitcases, and where you are going. We reply with a fixed price.</p>

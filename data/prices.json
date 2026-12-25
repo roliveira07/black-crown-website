@@ -55,8 +55,30 @@
     "pt": "London City ↔ centro de Londres",
     "es": "London City ↔ centro de Londres"
    },
-   "v": 120,
-   "s": 130
+   "v": 140,
+   "s": 150
+  },
+  {
+   "id": "ltn-jet",
+   "cat": "jet",
+   "name": {
+    "en": "Luton private jets ↔ central London",
+    "pt": "Luton (jatos privados) ↔ Londres",
+    "es": "Luton (jets privados) ↔ Londres"
+   },
+   "v": 220,
+   "s": 230
+  },
+  {
+   "id": "stn-jet",
+   "cat": "jet",
+   "name": {
+    "en": "Stansted private jets ↔ central London",
+    "pt": "Stansted (jatos privados) ↔ Londres",
+    "es": "Stansted (jets privados) ↔ Londres"
+   },
+   "v": 230,
+   "s": 240
   },
   {
    "id": "fab",
@@ -136,6 +158,28 @@
    "s": 200
   },
   {
+   "id": "dov-lhr",
+   "cat": "cruise",
+   "name": {
+    "en": "Dover cruise terminal ↔ Heathrow",
+    "pt": "Dover ↔ Heathrow",
+    "es": "Dover ↔ Heathrow"
+   },
+   "v": 330,
+   "s": 340
+  },
+  {
+   "id": "til-lhr",
+   "cat": "cruise",
+   "name": {
+    "en": "Tilbury cruise terminal ↔ Heathrow",
+    "pt": "Tilbury ↔ Heathrow",
+    "es": "Tilbury ↔ Heathrow"
+   },
+   "v": 240,
+   "s": 250
+  },
+  {
    "id": "stp",
    "cat": "rail",
    "name": {
@@ -143,8 +187,8 @@
     "pt": "St Pancras (Eurostar) ↔ centro de Londres",
     "es": "St Pancras (Eurostar) ↔ centro de Londres"
    },
-   "v": 95,
-   "s": 105
+   "v": 110,
+   "s": 115
   },
   {
    "id": "hour",
@@ -183,9 +227,9 @@
    "id": "event",
    "cat": "event",
    "name": {
-    "en": "Event day: Ascot, Wimbledon, Goodwood, Silverstone",
-    "pt": "Dia de evento: Ascot, Wimbledon, Goodwood, Silverstone",
-    "es": "Día de evento: Ascot, Wimbledon, Goodwood, Silverstone"
+    "en": "Event day, 10 hours minimum",
+    "pt": "Dia de evento, mínimo 10 horas",
+    "es": "Día de evento, mínimo 10 horas"
    },
    "v": 650,
    "s": 750

@@ -7,7 +7,9 @@
 - Gatwick ↔ central London: V-Class £195, S-Class £205
 - Stansted ↔ central London: V-Class £210, S-Class £220
 - Luton ↔ central London: V-Class £200, S-Class £210
-- London City Airport ↔ central London: V-Class £120, S-Class £130
+- London City Airport ↔ central London: V-Class £140, S-Class £150
+- Luton private jets ↔ central London: V-Class £220, S-Class £230
+- Stansted private jets ↔ central London: V-Class £230, S-Class £240
 - Farnborough private jets ↔ central London: V-Class £220, S-Class £230
 - Biggin Hill private jets ↔ central London: V-Class £170, S-Class £180
 - Southampton cruise terminal ↔ central London: V-Class £320, S-Class £330
@@ -15,17 +17,19 @@
 - Southampton ↔ London via Stonehenge or Windsor: V-Class £495, S-Class £520
 - Dover cruise terminal ↔ central London: V-Class £330, S-Class £340
 - Tilbury cruise terminal ↔ central London: V-Class £190, S-Class £200
-- St Pancras (Eurostar) ↔ central London: V-Class £95, S-Class £105
+- Dover cruise terminal ↔ Heathrow: V-Class £330, S-Class £340
+- Tilbury cruise terminal ↔ Heathrow: V-Class £240, S-Class £250
+- St Pancras (Eurostar) ↔ central London: V-Class £110, S-Class £115
 - Chauffeur by the hour (min 4 h), per hour: V-Class £65, S-Class £75
 - Half day (5 hours): V-Class £300, S-Class £350
 - Full day (10 h): V-Class £550, S-Class £650
-- Event day: Ascot, Wimbledon, Goodwood, Silverstone: V-Class £650, S-Class £750
+- Event day, 10 hours minimum: V-Class £650, S-Class £750
 
 ## Booking
 - Email: bookings@blackcrownchauffeurs.co.uk
 
 ## Policies
-- 60 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals
+- 90 minutes free airport waiting; flight and ship tracking; meet & greet inside arrivals
 - Free cancellation >24 h; 50% 12-24 h; 100% <12 h or no-show
 
 ## Cruise pages
@@ -39,6 +43,7 @@
 - How to get from Southampton cruise port to London: https://blackcrownchauffeurs.co.uk/cruise/southampton-to-london/
 
 ## Event pages (2027)
+- BAFTA Film Awards (Sunday 21 February 2027): https://blackcrownchauffeurs.co.uk/events/baftas/
 - Royal Ascot (Tuesday 15 – Saturday 19 June 2027): https://blackcrownchauffeurs.co.uk/events/royal-ascot/
 - Wimbledon (Monday 28 June – Sunday 11 July 2027): https://blackcrownchauffeurs.co.uk/events/wimbledon/
 - Goodwood (Members' Meeting 10–11 April · Festival of Speed 15–18 July · Revival 17–19 September 2027): https://blackcrownchauffeurs.co.uk/events/goodwood/

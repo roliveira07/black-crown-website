@@ -39,7 +39,7 @@ export function buildVariant(overrides, data = {}) {
     for (const [name, values] of Object.entries({ ...data, company: overrides })) {
       writeFileSync(path.join(dir, `data/${name}.json`), JSON.stringify({ ...json(`data/${name}.json`), ...values }));
     }
-    execFileSync('./build.sh', { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync('sh', ['build.sh'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
     variants.set(key, path.join(dir, 'docs'));
   }
   return variants.get(key);
@@ -47,8 +47,10 @@ export function buildVariant(overrides, data = {}) {
 // Contact set-ups to build: email only, and with the optional phone number (an Ofcom drama number, never a real one).
 export const EMAIL_ONLY = { phone: '', booking_endpoint: '' };
 export const WITH_PHONE = { phone: '+44 7700 900123', booking_endpoint: '' };
-/** The E-Class switch in data/quote.json, turned on (it ships off). */
-export const ECLASS_ON = { quote: { eclass: true } };
+/** The E-Class switch in data/quote.json (it ships on since 23 Dec), turned off. */
+export const ECLASS_OFF = { quote: { eclass: false } };
+/** All four trip types (data/quote.json "trips"): "By the hour" and "Event" ship switched off since 23 Dec. */
+export const ALL_TRIPS = { quote: { trips: ['oneway', 'return', 'hour', 'event'] } };
 
 /** Serves one homepage (e.g. '' or 'pt/') from a variant build, optionally edited on the way. */
 export async function serveVariant(page, p, overrides, { data, edit = (h) => h } = {}) {
