@@ -491,7 +491,7 @@ for (const [lang, start] of HOMES) {
         // what a screen reader is told about the choice
         await expect(page.getByRole('radio', { name: `${t.cars[car]} ${t.upto.replace('{n}', seats)}`, exact: true })).toBeChecked();
       }
-      expect((await cards(page).innerText()).split(/\n+/)).toEqual([t.cars.s, t.upto.replace('{n}', 3), t.cars.v, t.upto.replace('{n}', 6), t.cars.e, t.upto.replace('{n}', 3)]);
+      expect((await cards(page).innerText()).split(/\n+/)).toEqual([t.cars.s, t.upto.replace('{n}', 3), t.cars.v, t.upto.replace('{n}', 6), t.cars.e, t.upto.replace('{n}', 3), t.price_by_email]);
       const bottom = await cards(page).evaluate((e) => e.getBoundingClientRect().bottom);
       expect(await page.locator('#qp').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(bottom);
     });

@@ -199,7 +199,9 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 /* the car's place, as tall before the pictures arrive as after, edge to edge in the card */
 .stage{display:block;flex:none;height:196px;margin:-14px -16px 4px;overflow:hidden}.stage canvas{display:block;width:100%;height:100%}
 .veh input:checked+.vcard{border:2px solid var(--bc-black);padding:15px}.veh input:disabled{cursor:default}.veh input:disabled+.vcard{opacity:.5}
-.vname{font:400 clamp(18px,2.6vw,26px)/1.2 var(--bc-font-display);font-family:var(--bc-font-display)}.vseats{font-size:13px;color:var(--bc-ink-muted)}.vcard.plain{justify-content:center}.vprice{font-size:13px;font-weight:500}
+.vname{font:400 clamp(18px,2.6vw,26px)/1.2 var(--bc-font-display);font-family:var(--bc-font-display)}.vseats{font-size:13px;color:var(--bc-ink-muted)}.vprice{font-size:13px;font-weight:500}
+/* a car without pictures: side by side, its note fills the picture's place so the names still line up; stacked, it goes last */
+.vcard.plain .vprice{order:-1;flex:1;display:flex;align-items:center;justify-content:center}
 .small-note{font-size:13px;margin:8px 0 0}
 .extras{margin-top:16px;border:0}.extras summary{text-decoration:underline}.stops{margin:8px 0 16px!important}.stops legend{font-weight:500;padding:0 0 8px}
 .stop{display:grid;grid-template-columns:1fr 1fr auto;align-items:start;gap:8px;margin-bottom:12px}.stop .remove{margin-top:28px;min-height:52px}.extras .qrow{margin-bottom:16px}
@@ -211,10 +213,10 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
 #bf:not(.ready)+.qafter{visibility:hidden}
 .qcopy pre{margin:8px 0 12px;padding:12px;border:1px solid var(--bc-line);border-radius:2px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.5 var(--bc-font-body);font-family:var(--bc-font-body);-webkit-user-select:text;user-select:text}
 @media(min-width:641px){.journey>.f-date{max-width:200px}.journey>.f-time{max-width:170px}.journey>.f-num{max-width:140px}}
-@media(max-width:860px){.chip.wide{display:none}.vgrid{grid-auto-flow:row;gap:10px}}
+@media(max-width:860px){.chip.wide{display:none}.vgrid{grid-auto-flow:row;gap:10px}.vcard.plain .vprice{order:0;flex:none;justify-content:flex-start}}
 @media(max-width:860px){.stage{height:clamp(150px,calc(32vw + 10px),196px)}}
 /* a phone on its side: the cards side by side and lower, so both cars and the price are nearer */
-@media(orientation:landscape) and (max-height:500px){.vgrid{grid-auto-flow:column;gap:16px}.stage{height:clamp(110px,calc(16vw + 16px),196px)}}
+@media(orientation:landscape) and (max-height:500px){.vgrid{grid-auto-flow:column;gap:16px}.stage{height:clamp(110px,calc(16vw + 16px),196px)}.vcard.plain .vprice{order:-1;flex:1;justify-content:center}}
 @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .journey>.place,.journey>.f-hours{flex-basis:100%}.journey>.f-date,.journey>.f-time,.journey>.f-num{flex:1 1 calc(50% - 4px)}
 .swap{position:relative;z-index:1;margin:-4px 0 -26px auto;min-height:44px}.pop .qlab{display:none}.pop .chip{flex:1 1 calc(50% - 4px)}
